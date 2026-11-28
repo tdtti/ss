@@ -127,6 +127,41 @@
         .cover-logo-login { background: rgba(255, 255, 255, 0.95); padding: 5px; border-radius: var(--radius-large); box-shadow: 0 4px 15px rgba(0,0,0,0.12); backdrop-filter: blur(8px); cursor: pointer; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; }
         .cover-logo-login:hover { transform: translateY(-2px); }
         .cover-logo-login img { width: 42px; height: 42px; object-fit: contain; border-radius: 8px; }
+        .cover-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cover-editorial-btn {
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            border: none;
+            padding: 9px 14px;
+            border-radius: var(--radius-large);
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .cover-editorial-btn:hover {
+            transform: translateY(-2px);
+            background: var(--accent-blue);
+            color: #ffffff;
+        }
+        .cover-editorial-btn i {
+            color: var(--accent-blue);
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+        .cover-editorial-btn:hover i {
+            color: #ffffff;
+        }
         .cover-photo { 
             width: 100%; height: 300px; object-fit: cover; display: block; background: #e5e7eb; pointer-events: none; 
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
@@ -142,6 +177,7 @@
             .cover-school-name { font-size: 0.9rem; padding: 6px 10px; }
             .live-viewers-badge { font-size: 0.7rem; padding: 4px 8px; }
             .cover-logo-login img { width: 34px; height: 34px; }
+            .cover-editorial-btn { font-size: 0.72rem; padding: 6px 10px; gap: 4px; }
             .profile-pic-container { flex-direction: column; align-items: center; text-align: center; margin-top: -65px; }
             .profile-pic { width: 110px; height: 110px; }
             .school-slogan { margin-left: 0; margin-top: 8px; margin-bottom: 0; font-size: 1.1rem;}
@@ -714,6 +750,188 @@
             opacity: 0.92;
         }
 
+        /* === EDITORIAL BOARD SUPER-STYLED MODAL === */
+        .ed-modal-box {
+            background: #f8fafc;
+            border-radius: 22px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 0;
+        }
+        .ed-modal-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0866FF 100%);
+            color: #ffffff;
+            padding: 24px 22px 20px 22px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+        }
+        .ed-hero-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ed-hero-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .ed-modal-hero h2 {
+            margin: 0;
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+        .ed-modal-hero p {
+            margin: 2px 0 0 0;
+            font-size: 0.78rem;
+            color: #bfdbfe;
+            font-weight: 600;
+        }
+        .ed-close-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.35rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .ed-close-btn:hover {
+            background: rgba(255, 255, 255, 0.32);
+            transform: rotate(90deg);
+        }
+        .ed-grid {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 16px;
+        }
+        .ed-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            padding: 20px 16px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ed-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0866FF, #38bdf8, #22c55e);
+        }
+        .ed-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 26px rgba(8, 102, 255, 0.12);
+        }
+        .ed-avatar-ring {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, #0866FF, #06b6d4, #22c55e);
+            margin-bottom: 12px;
+            box-shadow: 0 6px 16px rgba(8, 102, 255, 0.2);
+        }
+        .ed-avatar-ring img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #f1f5f9;
+            border: 3px solid #ffffff;
+            display: block;
+            pointer-events: none;
+        }
+        .ed-name {
+            margin: 0 0 8px 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .ed-roles-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        .ed-role-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .ed-role-badge.primary-role {
+            background: linear-gradient(135deg, #0866FF, #1e40af);
+            color: #ffffff;
+            border: none;
+        }
+        .ed-note {
+            font-size: 0.76rem;
+            color: #64748b;
+            line-height: 1.4;
+            margin: 0 0 14px 0;
+            flex: 1;
+        }
+        .ed-wa-btn {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .ed-wa-btn:hover {
+            transform: scale(1.02);
+            opacity: 0.94;
+        }
+
     </style>
 </head>
 <body class="web-protected">
@@ -762,15 +980,22 @@
                 </div>
             </div>
             
-            <div class="cover-logo-login" 
-                 onmousedown="startLoginPress(event)" 
-                 onmouseup="cancelLoginPress()" 
-                 onmouseleave="cancelLoginPress()" 
-                 ontouchstart="startLoginPress(event)" 
-                 ontouchend="cancelLoginPress()" 
-                 title="Admin Login"
-                 style="-webkit-touch-callout: none;">
-                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjGka-p7C45PTqBMBKqSjulqicQlHmW_Ee1BCfUPpaW888vYnoPjElzW9DVm8az1kCOjdlabjA3qb_vS00GpCApyVWh2C0aIcOcvb-BWeeTI8AdLojSf25iCvNpMS6aENxrWO-SgM5xjqePEMsHfCLy4HinnGk2xAnDlKaapXYFY05jXQM/s56-c/Logo2.png" alt="School Logo" decoding="async">
+            <div class="cover-right-actions">
+                <button type="button" class="cover-editorial-btn" onclick="openEditorialBoardModal()" title="View Editorial Board Team">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Editorial Board</span>
+                </button>
+
+                <div class="cover-logo-login" 
+                     onmousedown="startLoginPress(event)" 
+                     onmouseup="cancelLoginPress()" 
+                     onmouseleave="cancelLoginPress()" 
+                     ontouchstart="startLoginPress(event)" 
+                     ontouchend="cancelLoginPress()" 
+                     title="Admin Login"
+                     style="-webkit-touch-callout: none;">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjGka-p7C45PTqBMBKqSjulqicQlHmW_Ee1BCfUPpaW888vYnoPjElzW9DVm8az1kCOjdlabjA3qb_vS00GpCApyVWh2C0aIcOcvb-BWeeTI8AdLojSf25iCvNpMS6aENxrWO-SgM5xjqePEMsHfCLy4HinnGk2xAnDlKaapXYFY05jXQM/s56-c/Logo2.png" alt="School Logo" decoding="async">
+                </div>
             </div>
         </div>
         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='100%' height='100%' fill='%23e5e7eb'/></svg>" class="cover-photo" id="ui-cover" decoding="async">
@@ -1414,6 +1639,22 @@
                     <i class="fa-solid fa-download"></i> Save Image (to attach on Desktop)
                 </button>
             </div>
+        </div>
+    </div>
+    <!-- EDITORIAL BOARD MODAL -->
+    <div class="modal-overlay" id="editorialBoardModal" style="z-index: 16000;" onclick="if(event.target === this) closeEditorialBoardModal()">
+        <div class="ed-modal-box">
+            <div class="ed-modal-hero">
+                <div class="ed-hero-title-wrap">
+                    <div class="ed-hero-icon">✍️</div>
+                    <div>
+                        <h2>Editorial Board</h2>
+                        <p>TDTTI THURAVOOR • Live Portal Team</p>
+                    </div>
+                </div>
+                <button type="button" class="ed-close-btn" onclick="closeEditorialBoardModal()" title="Close">&times;</button>
+            </div>
+            <div class="ed-grid" id="editorialBoardGrid"></div>
         </div>
     </div>
 
@@ -5424,6 +5665,78 @@
                 showCustomAlert("Error: " + e.message);
             }
         });
+    }
+
+    // =========================================================================
+    // ✍️ EDITORIAL BOARD TEAM CONFIGURATION & MODAL
+    // =========================================================================
+    const EDITORIAL_BOARD_MEMBERS = [
+        {
+            name: "Asha V",
+            photo: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiRkN_fkpQ9rzeGYiaN7YahUs6pPmumJngjvCBYP004ffxlSzJ2gkzs1lHzRMx7aJs-SHDhfShCwl8FqJDitti_7aNAxE_tHEQsp7Z55nUKyBJ5V2gD2opBM5rfQFHU4hikmVxyVSpRusWYqVqc4r1qh4sg-J9wO99AOzpjBp7BGHZlxXwi2mAY34pDUcmT/s1238/va.jpeg",
+            designations: ["Patron & Chief Editor", "Principal"],
+            note: "Overall Editorial direction, School vision & Final approvals.",
+            whatsapp: ""
+        },
+        {
+            name: "Admin",
+            photo: "",
+            designations: ["Managing Editor", "Portal Coordinator"],
+            note: "Daily notices, birthdays, updates & technical management.",
+            whatsapp: ""
+        },
+        {
+            name: "Staff Editor Name",
+            photo: DEFAULT_PERSON_AVATAR,
+            designations: ["Senior Editor", "Academics & Arts"],
+            note: "Content review, student articles, fairs & literary events.",
+            whatsapp: ""
+        },
+        {
+            name: "Radio & Media Lead",
+            photo: DEFAULT_PERSON_AVATAR,
+            designations: ["School Radio Editor", "Media Coordinator"],
+            note: "School Radio broadcasts, photography & gallery coverage.",
+            whatsapp: ""
+        }
+    ];
+
+    function renderEditorialBoard() {
+        const grid = document.getElementById('editorialBoardGrid');
+        if (!grid) return;
+
+        grid.innerHTML = EDITORIAL_BOARD_MEMBERS.map(member => {
+            const roles = Array.isArray(member.designations) ? member.designations : [member.designations];
+            const cleanPhone = String(member.whatsapp || '').replace(/\D/g, '');
+            const waText = encodeURIComponent(`Hello ${member.name}, I am contacting you via the TDTTI Thuravoor Live Portal regarding the Editorial Board.`);
+            const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waText}` : '#';
+
+            return `
+            <div class="ed-card">
+                <div class="ed-avatar-ring">
+                    <img src="${member.photo || DEFAULT_PERSON_AVATAR}" alt="${member.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                </div>
+                <h4 class="ed-name">${member.name}</h4>
+                <div class="ed-roles-wrap">
+                    ${roles.map((role, idx) => `<span class="ed-role-badge ${idx === 0 ? 'primary-role' : ''}">${role}</span>`).join('')}
+                </div>
+                ${member.note ? `<p class="ed-note">${member.note}</p>` : ''}
+                ${cleanPhone ? `
+                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-btn">
+                        <i class="fa-brands fa-whatsapp"></i> Message on WhatsApp
+                    </a>
+                ` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    function openEditorialBoardModal() {
+        renderEditorialBoard();
+        document.getElementById('editorialBoardModal').classList.add('active');
+    }
+
+    function closeEditorialBoardModal() {
+        document.getElementById('editorialBoardModal').classList.remove('active');
     }
 
     </script>
