@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- WhatsApp / Social Link Preview Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TDTTI THURAVOOR | Live Portal">
+    <meta property="og:description" content="Empowering Minds.. Shaping Futures... Latest school news, notices, birthdays, and School Radio.">
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -611,6 +616,70 @@
         }
         .bg-cyan { background: linear-gradient(135deg, #06b6d4, #0284c7); color: white; }
 
+        .bday-special-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #fff1f2 0%, #ffffff 55%, #eff6ff 100%);
+            border: 1.5px solid #fecdd3;
+            border-radius: 12px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .bday-special-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fb7185, #ef4444);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+            margin-bottom: 2px;
+        }
+        .bday-special-card h4 {
+            margin: 0;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #be123c;
+        }
+        .bday-special-card p {
+            margin: 0;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #374151;
+            max-width: 520px;
+        }
+        .bday-special-sign {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-top: 2px;
+        }
+        .bday-special-wish-btn {
+            margin-top: 6px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+        }
+        .bday-special-wish-btn:hover {
+            opacity: 0.92;
+        }
+
     </style>
 </head>
 <body class="web-protected">
@@ -670,8 +739,7 @@
                 <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjGka-p7C45PTqBMBKqSjulqicQlHmW_Ee1BCfUPpaW888vYnoPjElzW9DVm8az1kCOjdlabjA3qb_vS00GpCApyVWh2C0aIcOcvb-BWeeTI8AdLojSf25iCvNpMS6aENxrWO-SgM5xjqePEMsHfCLy4HinnGk2xAnDlKaapXYFY05jXQM/s56-c/Logo2.png" alt="School Logo" decoding="async">
             </div>
         </div>
-        <img src="https://via.placeholder.com/1200x300.png?text=Loading+Cover..." class="cover-photo" id="ui-cover" decoding="async">
-        
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='100%' height='100%' fill='%23e5e7eb'/></svg>" class="cover-photo" id="ui-cover" decoding="async">
         <div class="profile-pic-container">
             <div class="profile-left-wrap">
                 <img src="" class="profile-pic" id="ui-profile" onclick="window.location.reload();" title="tdtti" decoding="async">
@@ -753,7 +821,7 @@
     </div>
     <!-- HIDDEN AUDIO & AUDIO-ONLY YOUTUBE PLAYERS FOR SCHOOL RADIO -->
     <audio id="html5RadioAudio" preload="auto" playsinline></audio>
-    <div id="ytRadioHiddenPlayerWrap" style="position:fixed; bottom:0; right:0; width:240px; height:135px; opacity:0.01; pointer-events:none; z-index:-1; overflow:hidden;">
+    <div id="ytRadioHiddenPlayerWrap" style="position:fixed; bottom:0; right:0; width:2px; height:2px; opacity:0.02; pointer-events:none; z-index:1; overflow:hidden;">
         <div id="ytRadioPlayer"></div>
     </div>
 
@@ -1276,6 +1344,39 @@
             <div class="modern-btn-group">
                 <button type="button" class="modern-btn btn-grad-red" id="btnConfirmYes">Yes, Proceed</button>
                 <button type="button" class="modern-btn btn-glass-cancel" onclick="closeCustomConfirm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHARE POST & IMAGE PREVIEW MODAL -->
+    <div class="modal-overlay" id="sharePostModal" style="z-index: 20500;">
+        <div class="modern-msg-box" style="max-width: 440px; text-align: left; padding: 22px;">
+            <button class="close-modal" onclick="closeShareModal()" style="top: 10px; right: 14px;">&times;</button>
+            <h3 class="modern-msg-title" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                📤 Share Post
+            </h3>
+
+            <!-- Preview Card -->
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; margin-bottom: 16px;">
+                <div id="sharePreviewImgWrap" style="display: none; background: #000; max-height: 230px; overflow: hidden;">
+                    <img id="sharePreviewImg" src="" alt="Share Preview" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
+                </div>
+                <div style="padding: 12px;">
+                    <h4 id="sharePreviewTitle" style="margin: 0 0 6px 0; font-size: 0.96rem; font-weight: 800; color: #0f172a;"></h4>
+                    <p id="sharePreviewText" style="margin: 0; font-size: 0.84rem; color: #475569; line-height: 1.45; white-space: pre-wrap; max-height: 110px; overflow-y: auto;"></p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button type="button" id="btnNativeShare" class="modern-btn btn-grad-green" onclick="executeNativeShare()" style="width: 100%;">
+                    <i class="fa-solid fa-share-nodes"></i> Share Image & Post (Mobile / WhatsApp)
+                </button>
+                <button type="button" class="modern-btn btn-grad-blue" onclick="executeWhatsappTextShare()" style="width: 100%;">
+                    <i class="fa-brands fa-whatsapp"></i> Open WhatsApp (Post + Link)
+                </button>
+                <button type="button" id="btnDownloadShareImg" class="modern-btn btn-glass-cancel" onclick="downloadShareImage()" style="width: 100%; display: none;">
+                    <i class="fa-solid fa-download"></i> Save Image (to attach on Desktop)
+                </button>
             </div>
         </div>
     </div>
@@ -2165,7 +2266,7 @@
     function renderAll(postsData, settingsData) {
         const container = document.getElementById('main-content');
         
-        let defaultCover = "https://via.placeholder.com/1200x300.png?text=Welcome+to+TDTTI+THURAVOOR";
+        let defaultCover = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='100%' height='100%' fill='%230866FF'/></svg>";
         let defaultLogo = AUTHOR_PROFILES[0].avatar; 
         
         let coverImg = settingsData["CoverPhoto"] || defaultCover;
@@ -2301,6 +2402,26 @@
 
         updateBirthdayGrid(); 
         updateTodayGrid(); 
+        scrollToSharedPostIfHash();
+    }
+
+    let hasScrolledToSharedHash = false;
+    function scrollToSharedPostIfHash() {
+        if (hasScrolledToSharedHash || !window.location.hash) return;
+        const targetId = window.location.hash.substring(1);
+        if (!targetId.startsWith('post-')) return;
+
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+            hasScrolledToSharedHash = true;
+            targetEl.classList.remove('is-hidden');
+            targetEl.style.display = 'flex';
+            setTimeout(() => {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                targetEl.style.outline = '3px solid #0866FF';
+                setTimeout(() => { targetEl.style.outline = ''; }, 3500);
+            }, 300);
+        }
     }
 
     // Helper function to render a post card cleanly
@@ -2721,37 +2842,161 @@
         return await urlOrBase64ToFile(src);
     }
 
+    let activeShareData = null;
+
     async function sharePost(btn, docId, collectionName) {
-        let post = btn.closest('.bday-item, .fb-post');
-        let shareUrl = window.location.href;
+        const post = btn.closest('.bday-item, .fb-post');
+        if (!post) return;
 
-        const docRef = db.collection(collectionName).doc(docId);
-        docRef.update({
-            Shares: firebase.firestore.FieldValue.increment(1)
-        }).catch(e => {});
+        // Build direct deep-link URL to this specific post
+        const baseUrl = window.location.href.split('#')[0];
+        const shareUrl = `${baseUrl}#${post.id}`;
 
-        startYtLoader(40);
+        // Extract title, body text, and image depending on Birthday vs Normal Post
+        let titleText = "";
+        let bodyText = "";
+
+        if (collectionName === 'birthdays') {
+            const bName = post.querySelector('.bday-info h5')?.innerText.trim() || "Student";
+            const bClass = post.querySelector('.bday-info p')?.innerText.trim() || "";
+            titleText = `🎂 Happy Birthday ${bName}!`;
+            bodyText = `Wishing ${bName} ${bClass ? '(' + bClass + ') ' : ''}a very Happy Birthday from TDTTI THURAVOOR! 🎉`;
+        } else {
+            const rawTitle = post.querySelector('.post-title-share')?.innerText.trim() || "";
+            const rawContent = post.querySelector('.fb-content p')?.innerText.trim() || "";
+            const authorMeta = post.querySelector('.fb-header-info strong')?.innerText.trim() || "TDTTI THURAVOOR";
+            titleText = rawTitle || authorMeta;
+            bodyText = rawContent;
+        }
+
+        // Grab preview image src
+        const imgEl = post.querySelector('.fb-media img, .bday-img-wrapper img');
+        const imgSrc = (imgEl && imgEl.src && !imgEl.src.startsWith('data:image/svg+xml')) ? imgEl.src : "";
+
+        startYtLoader(35);
         let imageFile = null;
         try {
             imageFile = await getShareFileFromPost(post);
         } catch(e) {}
         finishYtLoader();
 
-        if (navigator.share) {
-            try {
-                if (imageFile && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
-                    await navigator.share({ files: [imageFile], url: shareUrl });
-                    return;
-                } else {
-                    await navigator.share({ url: shareUrl });
-                    return;
-                }
-            } catch(err) {
-                if (err.name === 'AbortError') return; 
-            }
+        activeShareData = {
+            docId,
+            collectionName,
+            postEl: post,
+            titleText,
+            bodyText,
+            shareUrl,
+            imgSrc,
+            imageFile
+        };
+
+        // Populate Share Preview Popup
+        const imgWrap = document.getElementById('sharePreviewImgWrap');
+        const previewImg = document.getElementById('sharePreviewImg');
+        const dlBtn = document.getElementById('btnDownloadShareImg');
+        const nativeBtn = document.getElementById('btnNativeShare');
+
+        if (imgSrc) {
+            previewImg.src = imgSrc;
+            imgWrap.style.display = 'block';
+            if (dlBtn) dlBtn.style.display = 'inline-flex';
+        } else {
+            previewImg.src = "";
+            imgWrap.style.display = 'none';
+            if (dlBtn) dlBtn.style.display = 'none';
         }
 
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareUrl)}`, '_blank');
+        document.getElementById('sharePreviewTitle').innerText = titleText;
+        document.getElementById('sharePreviewText').innerText = bodyText || "View full post on TDTTI THURAVOOR Live Portal.";
+
+        if (nativeBtn) {
+            nativeBtn.style.display = navigator.share ? 'inline-flex' : 'none';
+        }
+
+        document.getElementById('sharePostModal').classList.add('active');
+    }
+
+    function closeShareModal() {
+        document.getElementById('sharePostModal').classList.remove('active');
+    }
+
+    function incrementShareCounter() {
+        if (!activeShareData) return;
+        const { docId, collectionName, postEl } = activeShareData;
+        db.collection(collectionName).doc(docId).update({
+            Shares: firebase.firestore.FieldValue.increment(1)
+        }).catch(() => {});
+
+        // Instant UI counter increment
+        const shareCountEl = postEl?.querySelector('.social-btn[title="Share Image"] span');
+        if (shareCountEl) {
+            shareCountEl.innerText = (parseInt(shareCountEl.innerText, 10) || 0) + 1;
+        }
+    }
+
+    function buildFormattedShareText(data) {
+        let parts = [];
+        if (data.titleText) parts.push(`*${data.titleText}*`);
+        if (data.bodyText) parts.push(data.bodyText);
+        parts.push(`👉 View Post: ${data.shareUrl}`);
+        return parts.join('\n\n');
+    }
+
+    async function executeNativeShare() {
+        if (!activeShareData || !navigator.share) {
+            executeWhatsappTextShare();
+            return;
+        }
+
+        const fullText = buildFormattedShareText(activeShareData);
+        const { titleText, shareUrl, imageFile } = activeShareData;
+
+        try {
+            if (imageFile && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+                // Note: Put link inside `text` when sharing `files` so WhatsApp keeps BOTH image and full text
+                await navigator.share({
+                    files: [imageFile],
+                    title: titleText,
+                    text: fullText
+                });
+            } else {
+                await navigator.share({
+                    title: titleText,
+                    text: activeShareData.bodyText ? `${titleText}\n\n${activeShareData.bodyText}` : titleText,
+                    url: shareUrl
+                });
+            }
+            incrementShareCounter();
+            closeShareModal();
+        } catch(err) {
+            if (err.name === 'AbortError') return;
+            executeWhatsappTextShare();
+        }
+    }
+
+    function executeWhatsappTextShare() {
+        if (!activeShareData) return;
+        const fullText = buildFormattedShareText(activeShareData);
+        incrementShareCounter();
+        closeShareModal();
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, '_blank');
+    }
+
+    function downloadShareImage() {
+        if (!activeShareData) return;
+        if (activeShareData.imageFile) {
+            const url = URL.createObjectURL(activeShareData.imageFile);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tdtti-post-${Date.now()}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        } else if (activeShareData.imgSrc) {
+            window.open(activeShareData.imgSrc, '_blank');
+        }
     }
 
     function filterFairs(category, btnElement) {
@@ -2798,7 +3043,25 @@
         });
         
         if (dayBirthdays.length === 0) {
-            gridContainer.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-gray); padding: 18px; font-size: 0.88rem;">No birthdays today.</p>`;
+            const isToday = (currentBdayViewStr.substring(0, 5) === getTodayDateStr().substring(0, 5));
+            const headingText = isToday
+                ? "Happy Birthday to You Today! 🎉"
+                : "Happy Birthday to Everyone Celebrating! 🎉";
+            const bodyText = isToday
+                ? "Is today your birthday, or someone special's in our TDTTI family? Wishing you a wonderful day filled with happiness, good health, and bright success ahead!"
+                : "Wishing a very Happy Birthday to everyone celebrating on this special day! May your year ahead be filled with joy, learning, and success.";
+
+            gridContainer.innerHTML = `
+                <div class="bday-special-card">
+                    <div class="bday-special-icon">🎂</div>
+                    <h4>${headingText}</h4>
+                    <p>${bodyText}</p>
+                    <div class="bday-special-sign">— Warm Wishes from Team TDTTI Thuravoor ✨</div>
+                    <button type="button" class="bday-special-wish-btn" onclick="shareGeneralBirthdayWish()">
+                        🎁 Send a Birthday Wish
+                    </button>
+                </div>
+            `;
             return;
         }
 
@@ -2894,6 +3157,15 @@
         gridContainer.innerHTML = html;
     }
     
+    function shareGeneralBirthdayWish() {
+        const text = `🎉 *Happy Birthday!* 🎂\n\nWishing you a fantastic day filled with joy, good health, and success!\n\n— Warm Wishes from *TEAM TDTTI THURAVOOR*\n\n👉 Visit Live Portal: ${window.location.href}`;
+        if (navigator.share) {
+            navigator.share({ title: 'Happy Birthday!', text: text, url: window.location.href }).catch(() => {});
+        } else {
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        }
+    }
+
     let currentWishData = null;
     function sendBirthdayWish(btn, studentName, docId) {
         currentWishData = { btn: btn, studentName: studentName, docId: docId };
@@ -4363,6 +4635,7 @@
     let hasAttemptedAutoPlay = false;
     let hasUserPausedRadio = false;
     let unlockFallbackAttached = false;
+    let unlockHandlerRef = null;
     let loadedYtVideoId = null;
 
     function preCueFirstRadioTrack() {
@@ -4387,15 +4660,6 @@
         }
     }
 
-    let radioSourceMode = 'youtube'; 
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let radioDraftAudioData = "";
-    let recInterval = null;
-    let recSeconds = 0;
-
-    // 1. Safe loader: works whether iframe_api loaded early or late
-    // 1. Safe loader: works whether iframe_api loaded early or late
     function ensureYouTubeApiAndInit(initialVideoId = '') {
         if (initialVideoId) pendingYtVideoId = initialVideoId;
 
@@ -4404,7 +4668,6 @@
             return;
         }
 
-        // Only inject script once if not already present
         if (!document.getElementById('yt-iframe-api-script')) {
             const tag = document.createElement('script');
             tag.id = 'yt-iframe-api-script';
@@ -4435,8 +4698,8 @@
         }
 
         ytRadioPlayer = new YT.Player('ytRadioPlayer', {
-            height: '135',
-            width: '240',
+            height: '200',
+            width: '200',
             videoId: pendingYtVideoId || '',
             playerVars: pVars,
             events: {
@@ -4505,35 +4768,52 @@
         playRadioTrackAtIndex(0, true);
     }
 
+    function cleanupAutoPlayUnlock() {
+        if (!unlockFallbackAttached || !unlockHandlerRef) return;
+        unlockFallbackAttached = false;
+        document.removeEventListener('click', unlockHandlerRef, true);
+        document.removeEventListener('keydown', unlockHandlerRef, true);
+        unlockHandlerRef = null;
+    }
+
     function attachAutoPlayUnlockFallback() {
-        if (unlockFallbackAttached) return;
+        if (unlockFallbackAttached || isRadioPlaying || hasUserPausedRadio) return;
         unlockFallbackAttached = true;
 
-        const cleanupUnlock = () => {
-            unlockFallbackAttached = false;
-            document.removeEventListener('click', unlockHandler, true);
-            document.removeEventListener('keydown', unlockHandler, true);
-        };
+        // Show subtle prompt above radio bar when browser blocks autoplay on load
+        const track = globalRadioTracks[currentRadioIndex];
+        const themeBox = document.getElementById('radioNowPlayingTheme');
+        if (themeBox && track && track.theme) {
+            const themeSpan = themeBox.querySelector('span');
+            if (themeSpan) themeSpan.textContent = `🔊 : ${track.theme}`;
+            themeBox.classList.add('visible');
+        }
 
-        const unlockHandler = (e) => {
+        unlockHandlerRef = (e) => {
             if (e && e.target && e.target.closest('#schoolRadioWidget')) {
-                cleanupUnlock();
+                cleanupAutoPlayUnlock();
                 return;
             }
-            cleanupUnlock();
             if (!isRadioPlaying && !hasUserPausedRadio && globalRadioTracks.length > 0) {
-                // Silent true so if an accidental non-activating tap fails, it re-arms cleanly
                 playRadioTrackAtIndex(currentRadioIndex, true);
             }
         };
 
-        // Use ONLY genuine taps/clicks & keys (NOT touchstart, which fires on scrolling)
-        document.addEventListener('click', unlockHandler, true);
-        document.addEventListener('keydown', unlockHandler, true);
+        document.addEventListener('click', unlockHandlerRef, true);
+        document.addEventListener('keydown', unlockHandlerRef, true);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         ensureYouTubeApiAndInit();
+
+        // Safety fallback: do not let slow external images/iframes stall autoplay
+        setTimeout(() => {
+            if (!isPageFullyLoaded) {
+                isPageFullyLoaded = true;
+                tryAutoPlayRadioOnLoad();
+            }
+        }, 1500);
+
         const audioEl = document.getElementById('html5RadioAudio');
         if (audioEl) {
             audioEl.muted = false;
@@ -4570,6 +4850,8 @@
 
     function setRadioUiPlaying(playing) {
         isRadioPlaying = playing;
+        if (playing) cleanupAutoPlayUnlock();
+
         const btn = document.getElementById('radioMainPlayBtn');
         const icon = document.getElementById('radioPlayIcon');
         const dot = document.getElementById('radioLiveDot');
@@ -4591,7 +4873,7 @@
             if (playing && track && track.theme) {
                 if (themeSpan) themeSpan.textContent = track.theme;
                 themeBox.classList.add('visible');
-            } else {
+            } else if (!unlockFallbackAttached || hasUserPausedRadio) {
                 themeBox.classList.remove('visible');
             }
         }
@@ -4610,6 +4892,7 @@
 
         if (isRadioPlaying) {
             hasUserPausedRadio = true;
+            cleanupAutoPlayUnlock();
             if (track.sourceType === 'youtube') {
                 if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.pauseVideo === 'function') {
                     ytRadioPlayer.pauseVideo();
@@ -4670,7 +4953,6 @@
             if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.playVideo === 'function') {
                 ytRadioPlayer.unMute();
                 ytRadioPlayer.setVolume(100);
-                // If already cued/loaded, call playVideo() synchronously so mobile keeps the user gesture
                 if (loadedYtVideoId === vidId) {
                     ytRadioPlayer.playVideo();
                 } else {
@@ -4689,7 +4971,6 @@
                 ensureYouTubeApiAndInit(vidId);
             }
         } else {
-            // Only reassign src if it changed (prevents iOS from losing synchronous gesture on preloaded audio)
             if (!wasAlreadyThisTrack || !audioEl.src) {
                 audioEl.src = track.mediaUrl;
             }
