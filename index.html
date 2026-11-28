@@ -499,13 +499,42 @@
       /* === SCHOOL RADIO HEADER WIDGET === */
         .profile-pic-container { justify-content: space-between; gap: 16px; flex-wrap: wrap; }
         .profile-left-wrap { display: flex; align-items: flex-end; }
-        .school-radio-outer-wrap {
+        .radio-sticky-anchor {
             margin-left: auto;
             margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+        }
+        .school-radio-outer-wrap {
+            margin: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             max-width: 100%;
+        }
+        .school-radio-outer-wrap.is-sticky-top-right {
+            position: fixed;
+            right: 12px;
+            z-index: 950;
+            align-items: flex-end;
+            margin: 0 !important;
+        }
+        .school-radio-outer-wrap.is-sticky-top-right .radio-playing-theme {
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.98), 0 0 3px #ffffff;
+            background: transparent;
+            backdrop-filter: blur(0.5px);
+            padding: 2px 8px;
+            border-radius: 1px;
+        }
+        .school-radio-outer-wrap.is-sticky-top-right .school-radio-widget {
+            padding: 6px 10px;
+            gap: 7px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+        }
+        .school-radio-outer-wrap.is-sticky-top-right .radio-ctrl-btn {
+            width: 30px;
+            height: 30px;
+            font-size: 0.82rem;
         }
         .radio-playing-theme {
             display: none;
@@ -575,12 +604,14 @@
         .radio-ctrl-btn:hover { transform: scale(1.08); }
         .btn-radio-play { background: #22c55e; color: #ffffff; }
         .btn-radio-play.is-playing { background: #ef4444; }
+        .btn-radio-next { background: rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 0.85rem; }
+        .btn-radio-next:hover { background: rgba(255, 255, 255, 0.35); }
         .btn-radio-plus { background: rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 1.1rem; }
         .btn-radio-plus:hover { background: rgba(255, 255, 255, 0.35); }
 
         @media (max-width: 650px) {
             .profile-left-wrap { flex-direction: column; align-items: center; width: 100%; }
-            .school-radio-outer-wrap { margin: 12px auto 0 auto; }
+            .radio-sticky-anchor { margin: 12px auto 0 auto; }
         }
 
         /* === SCHOOL RADIO PLAYLIST MODAL === */
@@ -746,22 +777,27 @@
                 <h2 class="school-slogan">Empowering Minds..<br>Shaping Futures...</h2>
             </div>
 
-            <!-- SCHOOL RADIO OUTER WRAPPER -->
-            <div class="school-radio-outer-wrap">
-                <div id="radioNowPlayingTheme" class="radio-playing-theme"><span></span></div>
+            <!-- SCHOOL RADIO STICKY ANCHOR -->
+            <div class="radio-sticky-anchor" id="radioStickyAnchor">
+                <div class="school-radio-outer-wrap" id="schoolRadioOuterWrap">
+                    <div id="radioNowPlayingTheme" class="radio-playing-theme"><span></span></div>
 
-                <!-- SCHOOL RADIO WIDGET (Play/Pause + Playlist Button) -->
-                <div class="school-radio-widget" id="schoolRadioWidget">
-                    <div class="radio-label">
-                        <span class="radio-live-dot" id="radioLiveDot"></span>
-                        <span>📻 School Radio</span>
+                    <!-- SCHOOL RADIO WIDGET (Play/Pause + Next + Playlist Button) -->
+                    <div class="school-radio-widget" id="schoolRadioWidget">
+                        <div class="radio-label">
+                            <span class="radio-live-dot" id="radioLiveDot"></span>
+                            <span>📻 School Radio</span>
+                        </div>
+                        <button type="button" class="radio-ctrl-btn btn-radio-play" id="radioMainPlayBtn" onclick="toggleSchoolRadio()" title="Play / Pause School Radio">
+                            <i class="fa-solid fa-play" id="radioPlayIcon"></i>
+                        </button>
+                        <button type="button" class="radio-ctrl-btn btn-radio-next" id="radioNextBtn" onclick="playNextRadioTrack()" title="Next Broadcast">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                        <button type="button" class="radio-ctrl-btn btn-radio-plus" onclick="openRadioPlaylistModal()" title="Open School Radio Playlist">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
                     </div>
-                    <button type="button" class="radio-ctrl-btn btn-radio-play" id="radioMainPlayBtn" onclick="toggleSchoolRadio()" title="Play / Pause School Radio">
-                        <i class="fa-solid fa-play" id="radioPlayIcon"></i>
-                    </button>
-                    <button type="button" class="radio-ctrl-btn btn-radio-plus" onclick="openRadioPlaylistModal()" title="Open School Radio Playlist">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
                 </div>
             </div>
         </div>
@@ -821,7 +857,7 @@
     </div>
     <!-- HIDDEN AUDIO & AUDIO-ONLY YOUTUBE PLAYERS FOR SCHOOL RADIO -->
     <audio id="html5RadioAudio" preload="auto" playsinline></audio>
-    <div id="ytRadioHiddenPlayerWrap" style="position:fixed; bottom:0; right:0; width:2px; height:2px; opacity:0.02; pointer-events:none; z-index:1; overflow:hidden;">
+    <div id="ytRadioHiddenPlayerWrap" style="position:fixed; bottom:0; right:0; width:200px; height:140px; opacity:0.01; pointer-events:none; z-index:1; overflow:hidden;">
         <div id="ytRadioPlayer"></div>
     </div>
 
@@ -1336,43 +1372,40 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="customConfirmModal" style="z-index: 21000;">
-        <div class="modern-msg-box">
-            <div class="msg-icon-orb orb-red">⚠️</div>
-            <h3 class="modern-msg-title" id="customConfirmTitle">Please Confirm</h3>
-            <div class="modern-msg-text" id="customConfirmMsg">Are you sure you want to proceed?</div>
-            <div class="modern-btn-group">
-                <button type="button" class="modern-btn btn-grad-red" id="btnConfirmYes">Yes, Proceed</button>
-                <button type="button" class="modern-btn btn-glass-cancel" onclick="closeCustomConfirm()">Cancel</button>
-            </div>
-        </div>
-    </div>
-
     <!-- SHARE POST & IMAGE PREVIEW MODAL -->
     <div class="modal-overlay" id="sharePostModal" style="z-index: 20500;">
         <div class="modern-msg-box" style="max-width: 440px; text-align: left; padding: 22px;">
             <button class="close-modal" onclick="closeShareModal()" style="top: 10px; right: 14px;">&times;</button>
             <h3 class="modern-msg-title" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                📤 Share Post
+                📤 Share Post Briefing
             </h3>
 
             <!-- Preview Card -->
             <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; margin-bottom: 16px;">
                 <div id="sharePreviewImgWrap" style="display: none; background: #000; max-height: 230px; overflow: hidden;">
-                    <img id="sharePreviewImg" src="" alt="Share Preview" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
+                    <img id="sharePreviewImg" src="" alt="Concerned Image" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
                 </div>
                 <div style="padding: 12px;">
-                    <h4 id="sharePreviewTitle" style="margin: 0 0 6px 0; font-size: 0.96rem; font-weight: 800; color: #0f172a;"></h4>
+                    <!-- Post Head -->
+                    <h4 id="sharePreviewTitle" style="margin: 0 0 8px 0; font-size: 0.98rem; font-weight: 800; color: #0f172a; line-height: 1.35;"></h4>
+                    
+                    <!-- Posted By & Date/Time Briefing Meta -->
+                    <div style="display: flex; flex-direction: column; gap: 3px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; font-size: 0.78rem; color: #334155;">
+                        <div><strong>👤 Posted by:</strong> <span id="sharePreviewAuthor"></span></div>
+                        <div><strong>📅 Date &amp; Time:</strong> <span id="sharePreviewDateTime"></span></div>
+                    </div>
+
+                    <!-- Post Briefing / Content -->
                     <p id="sharePreviewText" style="margin: 0; font-size: 0.84rem; color: #475569; line-height: 1.45; white-space: pre-wrap; max-height: 110px; overflow-y: auto;"></p>
                 </div>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 8px;">
                 <button type="button" id="btnNativeShare" class="modern-btn btn-grad-green" onclick="executeNativeShare()" style="width: 100%;">
-                    <i class="fa-solid fa-share-nodes"></i> Share Image & Post (Mobile / WhatsApp)
+                    <i class="fa-solid fa-share-nodes"></i> Share Image &amp; Briefing (WhatsApp / Mobile)
                 </button>
                 <button type="button" class="modern-btn btn-grad-blue" onclick="executeWhatsappTextShare()" style="width: 100%;">
-                    <i class="fa-brands fa-whatsapp"></i> Open WhatsApp (Post + Link)
+                    <i class="fa-brands fa-whatsapp"></i> Open WhatsApp (Briefing + Link)
                 </button>
                 <button type="button" id="btnDownloadShareImg" class="modern-btn btn-glass-cancel" onclick="downloadShareImage()" style="width: 100%; display: none;">
                     <i class="fa-solid fa-download"></i> Save Image (to attach on Desktop)
@@ -2149,7 +2182,6 @@
             });
             renderRadioPlaylist();
             renderAdminRadioList();
-            preCueFirstRadioTrack();
             tryAutoPlayRadioOnLoad();
         }, (error) => {
             console.error("Firestore Radio Error:", error);
@@ -2844,39 +2876,105 @@
 
     let activeShareData = null;
 
+    function formatShareDateTime(ts, createdAtObj) {
+        let ms = parseCustomDate(ts);
+        if (!ms && createdAtObj) {
+            ms = parseCustomDate(createdAtObj);
+        }
+        if (!ms) {
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const yyyy = now.getFullYear();
+            const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+            return `${dd}/${mm}/${yyyy} • ${t}`;
+        }
+
+        const d = new Date(ms);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+
+        const hasTimeStr = typeof ts === 'string' && /\d{1,2}:\d{2}/.test((ts.split(/\s+/)[1] || ''));
+        if (hasTimeStr) {
+            const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+            return `${dd}/${mm}/${yyyy} • ${timeStr}`;
+        } else if (createdAtObj) {
+            const cms = parseCustomDate(createdAtObj);
+            if (cms) {
+                const cd = new Date(cms);
+                const timeStr = cd.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+                return `${dd}/${mm}/${yyyy} • ${timeStr}`;
+            }
+        }
+        return `${dd}/${mm}/${yyyy}`;
+    }
+
     async function sharePost(btn, docId, collectionName) {
         const post = btn.closest('.bday-item, .fb-post');
         if (!post) return;
 
-        // Build direct deep-link URL to this specific post
         const baseUrl = window.location.href.split('#')[0];
         const shareUrl = `${baseUrl}#${post.id}`;
 
-        // Extract title, body text, and image depending on Birthday vs Normal Post
         let titleText = "";
+        let authorText = "TDTTI THURAVOOR";
+        let dateTimeText = "";
         let bodyText = "";
+        let imgSrc = "";
 
         if (collectionName === 'birthdays') {
-            const bName = post.querySelector('.bday-info h5')?.innerText.trim() || "Student";
-            const bClass = post.querySelector('.bday-info p')?.innerText.trim() || "";
-            titleText = `🎂 Happy Birthday ${bName}!`;
-            bodyText = `Wishing ${bName} ${bClass ? '(' + bClass + ') ' : ''}a very Happy Birthday from TDTTI THURAVOOR! 🎉`;
-        } else {
-            const rawTitle = post.querySelector('.post-title-share')?.innerText.trim() || "";
-            const rawContent = post.querySelector('.fb-content p')?.innerText.trim() || "";
-            const authorMeta = post.querySelector('.fb-header-info strong')?.innerText.trim() || "TDTTI THURAVOOR";
-            titleText = rawTitle || authorMeta;
-            bodyText = rawContent;
-        }
+            const studentObj = globalBirthdays.find(b => b.id === docId);
+            const bName = studentObj?.['Student Name'] || post.querySelector('.bday-info h5')?.innerText.trim() || "Student";
+            const bClass = studentObj ? `${studentObj.Class || ''}${studentObj.Division || ''}` : (post.querySelector('.bday-info p')?.innerText.trim() || "");
 
-        // Grab preview image src
-        const imgEl = post.querySelector('.fb-media img, .bday-img-wrapper img');
-        const imgSrc = (imgEl && imgEl.src && !imgEl.src.startsWith('data:image/svg+xml')) ? imgEl.src : "";
+            titleText = `🎂 Happy Birthday ${bName}!`;
+            authorText = "TDTTI THURAVOOR";
+            dateTimeText = formatShareDateTime(studentObj?.Date || currentBdayViewStr, studentObj?.createdAt);
+            bodyText = `Wishing ${bName}${bClass ? ' (' + bClass + ')' : ''} a very Happy Birthday filled with joy and success! 🎉`;
+
+            const bImgEl = post.querySelector('.bday-img-wrapper img');
+            if (bImgEl && bImgEl.src && !bImgEl.src.startsWith('data:image/svg+xml')) {
+                imgSrc = bImgEl.src;
+            }
+        } else {
+            const postObj = globalPosts.find(p => p.id === docId);
+            const rawTitle = postObj?.Title || post.querySelector('.post-title-share')?.innerText.trim() || "";
+            const sectionTag = postObj?.Section ? ` (${postObj.Section}${postObj.SubSection ? ' - ' + postObj.SubSection : ''})` : "";
+
+            titleText = rawTitle || `${postObj?.Section || 'School Update'}`;
+            authorText = (postObj?.Author || "TDTTI THURAVOOR") + sectionTag;
+            dateTimeText = formatShareDateTime(postObj?.Timestamp, postObj?.createdAt);
+            bodyText = postObj?.Content || post.querySelector('.fb-content p')?.innerText.trim() || "";
+
+            // 1. Try concerned post image from DOM
+            const domImg = post.querySelector('.fb-media img');
+            if (domImg && domImg.src && !domImg.src.startsWith('data:image/svg+xml')) {
+                imgSrc = domImg.src;
+            }
+            // 2. Fallback: check saved media array for image or YouTube thumbnail
+            if (!imgSrc && postObj) {
+                const mediaList = getMediaItems(postObj);
+                for (const m of mediaList) {
+                    if (m.startsWith('data:image') || /\.(jpeg|jpg|gif|png|webp)($|\?)/i.test(m) || m.includes('googleusercontent')) {
+                        imgSrc = m;
+                        break;
+                    }
+                    const ytId = extractYtVideoId(m);
+                    if (ytId) {
+                        imgSrc = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+                        break;
+                    }
+                }
+            }
+        }
 
         startYtLoader(35);
         let imageFile = null;
         try {
-            imageFile = await getShareFileFromPost(post);
+            if (imgSrc) {
+                imageFile = await urlOrBase64ToFile(imgSrc, `tdtti-${docId}.jpg`);
+            }
         } catch(e) {}
         finishYtLoader();
 
@@ -2885,13 +2983,15 @@
             collectionName,
             postEl: post,
             titleText,
+            authorText,
+            dateTimeText,
             bodyText,
             shareUrl,
             imgSrc,
             imageFile
         };
 
-        // Populate Share Preview Popup
+        // Populate Share Briefing Popup
         const imgWrap = document.getElementById('sharePreviewImgWrap');
         const previewImg = document.getElementById('sharePreviewImg');
         const dlBtn = document.getElementById('btnDownloadShareImg');
@@ -2908,7 +3008,9 @@
         }
 
         document.getElementById('sharePreviewTitle').innerText = titleText;
-        document.getElementById('sharePreviewText').innerText = bodyText || "View full post on TDTTI THURAVOOR Live Portal.";
+        document.getElementById('sharePreviewAuthor').innerText = authorText;
+        document.getElementById('sharePreviewDateTime').innerText = dateTimeText;
+        document.getElementById('sharePreviewText').innerText = bodyText || "View full update on TDTTI THURAVOOR Live Portal.";
 
         if (nativeBtn) {
             nativeBtn.style.display = navigator.share ? 'inline-flex' : 'none';
@@ -2928,7 +3030,6 @@
             Shares: firebase.firestore.FieldValue.increment(1)
         }).catch(() => {});
 
-        // Instant UI counter increment
         const shareCountEl = postEl?.querySelector('.social-btn[title="Share Image"] span');
         if (shareCountEl) {
             shareCountEl.innerText = (parseInt(shareCountEl.innerText, 10) || 0) + 1;
@@ -2936,11 +3037,14 @@
     }
 
     function buildFormattedShareText(data) {
-        let parts = [];
-        if (data.titleText) parts.push(`*${data.titleText}*`);
-        if (data.bodyText) parts.push(data.bodyText);
-        parts.push(`👉 View Post: ${data.shareUrl}`);
-        return parts.join('\n\n');
+        let lines = [];
+        lines.push(`*📌 ${data.titleText}*`);
+        lines.push(`👤 *Posted by:* ${data.authorText}\n📅 *Date & Time:* ${data.dateTimeText}`);
+        if (data.bodyText) {
+            lines.push(data.bodyText);
+        }
+        lines.push(`👉 *View Post:* ${data.shareUrl}`);
+        return lines.join('\n\n');
     }
 
     async function executeNativeShare() {
@@ -2954,7 +3058,6 @@
 
         try {
             if (imageFile && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
-                // Note: Put link inside `text` when sharing `files` so WhatsApp keeps BOTH image and full text
                 await navigator.share({
                     files: [imageFile],
                     title: titleText,
@@ -2963,7 +3066,7 @@
             } else {
                 await navigator.share({
                     title: titleText,
-                    text: activeShareData.bodyText ? `${titleText}\n\n${activeShareData.bodyText}` : titleText,
+                    text: fullText,
                     url: shareUrl
                 });
             }
@@ -4680,6 +4783,8 @@
         initYouTubeRadioPlayer();
     };
 
+    
+
     function initYouTubeRadioPlayer() {
         if (ytRadioPlayer) return;
         if (!window.YT || !window.YT.Player) return;
@@ -4709,25 +4814,29 @@
                     event.target.setVolume(100);
 
                     if (pendingYtVideoId) {
+                        const vidToLoad = pendingYtVideoId;
                         const wasAuto = pendingYtAutoPlay;
-                        loadedYtVideoId = pendingYtVideoId;
-                        event.target.loadVideoById(pendingYtVideoId);
-                        event.target.unMute();
-                        event.target.setVolume(100);
-                        event.target.playVideo();
+                        loadedYtVideoId = vidToLoad;
                         pendingYtVideoId = null;
                         pendingYtAutoPlay = false;
 
+                        const currentVid = event.target.getVideoData ? event.target.getVideoData().video_id : '';
+                        if (currentVid !== vidToLoad) {
+                            event.target.loadVideoById(vidToLoad);
+                        }
+                        event.target.unMute();
+                        event.target.setVolume(100);
+                        event.target.playVideo();
+
                         if (wasAuto) {
                             setTimeout(() => {
-                                if (!isRadioPlaying && !hasUserPausedRadio) attachAutoPlayUnlockFallback();
+                                if (!isRadioPlaying && !hasUserPausedRadio) {
+                                    attachAutoPlayUnlockFallback();
+                                }
                             }, 1200);
                         }
-                    } else {
-                        preCueFirstRadioTrack();
-                        if (!isRadioPlaying && !hasAttemptedAutoPlay) {
-                            tryAutoPlayRadioOnLoad();
-                        }
+                    } else if (!isRadioPlaying && !hasAttemptedAutoPlay) {
+                        tryAutoPlayRadioOnLoad();
                     }
                 },
                 onStateChange: (event) => {
@@ -4747,7 +4856,7 @@
                 onError: (e) => {
                     console.warn("YouTube Radio Player Error:", e.data);
                     setRadioUiPlaying(false);
-                    if (!hasAttemptedAutoPlay) {
+                    if (!pendingYtAutoPlay) {
                         showCustomAlert("⚠️ This YouTube video cannot be embedded or has audio restrictions (Error " + e.data + "). Try another YouTube link or upload an MP3/recording.");
                     }
                 }
@@ -4767,6 +4876,36 @@
         hasAttemptedAutoPlay = true;
         playRadioTrackAtIndex(0, true);
     }
+
+    function updateRadioStickyPosition() {
+        const anchor = document.getElementById('radioStickyAnchor');
+        const outerWrap = document.getElementById('schoolRadioOuterWrap');
+        const nav = document.querySelector('.nav-wrapper');
+        if (!anchor || !outerWrap) return;
+
+        const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+        const anchorRect = anchor.getBoundingClientRect();
+        const thresholdTop = navBottom + 6;
+
+        if (anchorRect.top <= thresholdTop) {
+            if (!outerWrap.classList.contains('is-sticky-top-right')) {
+                anchor.style.minHeight = outerWrap.offsetHeight + 'px';
+                anchor.style.minWidth = outerWrap.offsetWidth + 'px';
+                outerWrap.classList.add('is-sticky-top-right');
+            }
+            outerWrap.style.top = thresholdTop + 'px';
+        } else {
+            if (outerWrap.classList.contains('is-sticky-top-right')) {
+                outerWrap.classList.remove('is-sticky-top-right');
+                outerWrap.style.top = '';
+                anchor.style.minHeight = '';
+                anchor.style.minWidth = '';
+            }
+        }
+    }
+
+    window.addEventListener('scroll', updateRadioStickyPosition, { passive: true });
+    window.addEventListener('resize', updateRadioStickyPosition);
 
     function cleanupAutoPlayUnlock() {
         if (!unlockFallbackAttached || !unlockHandlerRef) return;
