@@ -96,7 +96,7 @@
         @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
         /* Header */
-        .site-profile-header { background: #ffffff; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; position: relative;}
+        .site-profile-header { background: #ffffff; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; position: relative; z-index: 9500; }
         .cover-overlay-top { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 5; max-width: 1000px; margin: 0 auto; }
         .cover-school-name-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .cover-school-name { 
@@ -132,7 +132,7 @@
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
         }
-        .profile-pic-container { max-width: 850px; margin: 0 auto; position: relative; display: flex; align-items: flex-end; padding: 0 16px; margin-top: -60px; z-index: 6;}
+        .profile-pic-container { max-width: 850px; margin: 0 auto; position: relative; display: flex; align-items: flex-end; padding: 0 16px; margin-top: -60px; z-index: 9500; }
         .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer;}
         .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px;}
         
@@ -148,7 +148,7 @@
         }
 
         /* Nav & Search */
-        .nav-wrapper { background: #ffffff; border-bottom: 1px solid #eef1f5; position: sticky; top: 0; z-index: 900; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+        .nav-wrapper { background: #ffffff; border-bottom: 1px solid #eef1f5; position: relative; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
         .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; max-width: 850px; margin: 0 auto; }
         .search-container input, .search-container select { 
             padding: 9px 14px; border-radius: 20px; border: 1px solid #d1d5db; background: #f9fafb; 
@@ -514,11 +514,14 @@
         }
         .school-radio-outer-wrap.is-sticky-top-right {
             position: fixed;
-            right: 12px;
-            z-index: 950;
+            top: 10px;
+            right: 10px;
+            z-index: 9500;
             align-items: flex-end;
             margin: 0 !important;
+            max-width: calc(100vw - 20px);
         }
+
         .school-radio-outer-wrap.is-sticky-top-right .radio-playing-theme {
             text-shadow: 0 0 6px rgba(255, 255, 255, 0.98), 0 0 3px #ffffff;
             background: transparent;
@@ -4880,12 +4883,10 @@
     function updateRadioStickyPosition() {
         const anchor = document.getElementById('radioStickyAnchor');
         const outerWrap = document.getElementById('schoolRadioOuterWrap');
-        const nav = document.querySelector('.nav-wrapper');
         if (!anchor || !outerWrap) return;
 
-        const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+        const thresholdTop = 10;
         const anchorRect = anchor.getBoundingClientRect();
-        const thresholdTop = navBottom + 6;
 
         if (anchorRect.top <= thresholdTop) {
             if (!outerWrap.classList.contains('is-sticky-top-right')) {
@@ -4893,11 +4894,9 @@
                 anchor.style.minWidth = outerWrap.offsetWidth + 'px';
                 outerWrap.classList.add('is-sticky-top-right');
             }
-            outerWrap.style.top = thresholdTop + 'px';
         } else {
             if (outerWrap.classList.contains('is-sticky-top-right')) {
                 outerWrap.classList.remove('is-sticky-top-right');
-                outerWrap.style.top = '';
                 anchor.style.minHeight = '';
                 anchor.style.minWidth = '';
             }
