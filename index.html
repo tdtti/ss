@@ -750,31 +750,33 @@
             opacity: 0.92;
         }
 
-        /* === EDITORIAL BOARD SUPER-STYLED MODAL === */
+        /* === EDITORIAL BOARD DUTY-BASED HIERARCHICAL UI === */
         .ed-modal-box {
-            background: #f8fafc;
+            background: #f1f5f9;
             border-radius: 22px;
             width: 100%;
-            max-width: 780px;
-            max-height: 90vh;
+            max-width: 960px;
+            max-height: 92vh;
             overflow-y: auto;
             position: relative;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.4);
             padding: 0;
         }
         .ed-modal-hero {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0866FF 100%);
             color: #ffffff;
-            padding: 24px 22px 20px 22px;
+            padding: 20px 22px 16px 22px;
             position: sticky;
             top: 0;
-            z-index: 5;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+        }
+        .ed-hero-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
         }
         .ed-hero-title-wrap {
             display: flex;
@@ -782,29 +784,19 @@
             gap: 12px;
         }
         .ed-hero-icon {
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
             border-radius: 14px;
             background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             flex-shrink: 0;
         }
-        .ed-modal-hero h2 {
-            margin: 0;
-            font-size: 1.22rem;
-            font-weight: 800;
-            letter-spacing: -0.2px;
-        }
-        .ed-modal-hero p {
-            margin: 2px 0 0 0;
-            font-size: 0.78rem;
-            color: #bfdbfe;
-            font-weight: 600;
-        }
+        .ed-modal-hero h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+        .ed-modal-hero p { margin: 2px 0 0 0; font-size: 0.76rem; color: #bfdbfe; font-weight: 600; }
         .ed-close-btn {
             background: rgba(255, 255, 255, 0.18);
             color: #ffffff;
@@ -821,115 +813,270 @@
             flex-shrink: 0;
             transition: background 0.2s ease, transform 0.2s ease;
         }
-        .ed-close-btn:hover {
-            background: rgba(255, 255, 255, 0.32);
-            transform: rotate(90deg);
+        .ed-close-btn:hover { background: rgba(255, 255, 255, 0.34); transform: rotate(90deg); }
+
+        .ed-filter-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-top: 12px;
+            scrollbar-width: none;
         }
-        .ed-grid {
-            padding: 20px;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-            gap: 16px;
+        .ed-filter-bar::-webkit-scrollbar { display: none; }
+        .ed-filter-pill {
+            background: rgba(255, 255, 255, 0.14);
+            color: #e0f2fe;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
         }
-        .ed-card {
+        .ed-filter-pill.active, .ed-filter-pill:hover {
             background: #ffffff;
-            border-radius: 16px;
+            color: #0f172a;
+            border-color: #ffffff;
+        }
+
+        .ed-body { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+
+        /* Division Container (2 Desks on Top, Supervising Teacher at Bottom) */
+        .ed-division-box {
+            background: #ffffff;
+            border-radius: 18px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-            padding: 20px 16px 16px 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
+        }
+        .ed-division-banner {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 16px;
+            display: flex;
             align-items: center;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
         }
-        .ed-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #0866FF, #38bdf8, #22c55e);
-        }
-        .ed-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 26px rgba(8, 102, 255, 0.12);
-        }
-        .ed-avatar-ring {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            padding: 3px;
-            background: linear-gradient(135deg, #0866FF, #06b6d4, #22c55e);
-            margin-bottom: 12px;
-            box-shadow: 0 6px 16px rgba(8, 102, 255, 0.2);
-        }
-        .ed-avatar-ring img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #f1f5f9;
-            border: 3px solid #ffffff;
-            display: block;
-            pointer-events: none;
-        }
-        .ed-name {
-            margin: 0 0 8px 0;
-            font-size: 1rem;
+        .ed-division-banner strong {
+            font-size: 0.88rem;
             font-weight: 800;
             color: #0f172a;
         }
-        .ed-roles-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 5px;
-            margin-bottom: 10px;
-        }
-        .ed-role-badge {
+        .ed-division-duty {
             font-size: 0.72rem;
             font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 20px;
+            color: var(--accent-blue);
             background: #eff6ff;
-            color: #1d4ed8;
+            padding: 3px 10px;
+            border-radius: 14px;
             border: 1px solid #bfdbfe;
         }
-        .ed-role-badge.primary-role {
-            background: linear-gradient(135deg, #0866FF, #1e40af);
-            color: #ffffff;
-            border: none;
+
+        .ed-desks-grid {
+            padding: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
         }
-        .ed-note {
-            font-size: 0.76rem;
-            color: #64748b;
-            line-height: 1.4;
-            margin: 0 0 14px 0;
-            flex: 1;
+        .ed-desk-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
-        .ed-wa-btn {
-            width: 100%;
-            padding: 9px 12px;
+        .ed-desk-header {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .ed-desk-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .ed-desk-duties {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+
+        /* Highlighted Student Reporters Spotlight (Top inside Desk) */
+        .ed-students-spotlight {
+            background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+            border: 1.5px solid #c7d2fe;
             border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.08);
+        }
+        .ed-tier-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .ed-tier-label.student-lbl { color: #4338ca; }
+        .ed-tier-label.deled-lbl { color: #0f766e; }
+        .ed-tier-label.teacher-lbl { color: #1d4ed8; }
+
+        .ed-avatar-ring {
+            border-radius: 50%;
+            padding: 3px;
+            flex-shrink: 0;
+        }
+        .ed-avatar-ring.student-ring { width: 52px; height: 52px; background: linear-gradient(135deg, #4f46e5, #a855f7); box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22); }
+        .ed-avatar-ring.deled-ring { width: 46px; height: 46px; background: linear-gradient(135deg, #0d9488, #22c55e); }
+        .ed-avatar-ring.teacher-ring { width: 52px; height: 52px; background: linear-gradient(135deg, #0866FF, #3b82f6); }
+        .ed-avatar-ring.leader-ring { width: 62px; height: 62px; background: linear-gradient(135deg, #f59e0b, #0866FF); }
+        .ed-avatar-ring img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e2e8f0;
+            border: 2px solid #ffffff;
+            display: block;
+            pointer-events: none;
+        }
+
+        .ed-member-row {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .ed-member-row.is-student { border-left: 4px solid #4f46e5; }
+        .ed-member-row.is-deled { border-left: 4px solid #0d9488; }
+        .ed-member-row.is-teacher { border-left: 4px solid #0866FF; }
+        .ed-member-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+        .ed-member-info { min-width: 0; flex: 1; }
+        .ed-name { margin: 0 0 4px 0; font-size: 0.9rem; font-weight: 800; color: #0f172a; }
+        .ed-member-info .ed-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .ed-roles-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+        .ed-role-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 16px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .ed-role-badge.role-student { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+        .ed-role-badge.role-deled { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; }
+        .ed-role-badge.role-teacher { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+        .ed-role-badge.role-leader { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; border: none; }
+
+        /* D.El.Ed Teacher Sub-block */
+        .ed-deled-block {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* Teacher Mentor Footer Bar (Bottom of each Division) */
+        .ed-division-teacher-bar {
+            background: linear-gradient(135deg, #f8fbff, #eff6ff);
+            border-top: 1px solid #dbeafe;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .ed-division-teacher-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 210px; }
+
+        /* Leadership & Overall Supervision Section (At the Bottom) */
+        .ed-leadership-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .ed-leadership-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .ed-leadership-header h3 { margin: 0; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .ed-leadership-header span { font-size: 0.74rem; color: #fde68a; font-weight: 700; }
+        .ed-leadership-grid {
+            padding: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 12px;
+        }
+        .ed-leader-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        }
+        .ed-leader-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3.5px;
+            background: linear-gradient(90deg, #0866FF, #f59e0b);
+        }
+        .ed-leader-top { display: flex; align-items: center; gap: 12px; }
+        .ed-note { font-size: 0.75rem; color: #475569; margin: 4px 0 0 0; line-height: 1.4; }
+
+        .ed-wa-pill {
+            padding: 7px 14px;
+            border-radius: 20px;
             background: linear-gradient(135deg, #22c55e, #16a34a);
             color: #ffffff;
             text-decoration: none;
             font-weight: 700;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 7px;
-            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
-            transition: transform 0.15s ease, opacity 0.15s ease;
+            gap: 6px;
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+            transition: transform 0.15s ease;
         }
-        .ed-wa-btn:hover {
-            transform: scale(1.02);
-            opacity: 0.94;
+        .ed-wa-pill:hover { transform: scale(1.03); }
+
+        @media (max-width: 520px) {
+            .ed-body { padding: 12px; gap: 14px; }
+            .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
         }
 
     </style>
@@ -1646,16 +1793,19 @@
     <div class="modal-overlay" id="editorialBoardModal" style="z-index: 16000;" onclick="if(event.target === this) closeEditorialBoardModal()">
         <div class="ed-modal-box">
             <div class="ed-modal-hero">
-                <div class="ed-hero-title-wrap">
-                    <div class="ed-hero-icon">✍️</div>
-                    <div>
-                        <h2>Editorial Board</h2>
-                        <p>TDTTI THURAVOOR • Live Portal Team</p>
+                <div class="ed-hero-top">
+                    <div class="ed-hero-title-wrap">
+                        <div class="ed-hero-icon">✍️</div>
+                        <div>
+                            <h2>Editorial Board</h2>
+                            <p>Student Journalism • Editorial Mentorship • Campus Leadership</p>
+                        </div>
                     </div>
+                    <button type="button" class="ed-close-btn" onclick="closeEditorialBoardModal()" title="Close">&times;</button>
                 </div>
-                <button type="button" class="ed-close-btn" onclick="closeEditorialBoardModal()" title="Close">&times;</button>
+                <div class="ed-filter-bar" id="edFilterBar"></div>
             </div>
-            <div class="ed-grid" id="editorialBoardGrid"></div>
+            <div class="ed-body" id="editorialBoardBody"></div>
         </div>
     </div>
 
@@ -5774,70 +5924,333 @@
     }
 
     // =========================================================================
-    // ✍️ EDITORIAL BOARD TEAM CONFIGURATION & MODAL
+    // ✍️ EDITORIAL BOARD (DUTY-BASED DESKS • STUDENTS FIRST • LEADERSHIP AT END)
     // =========================================================================
-    const EDITORIAL_BOARD_MEMBERS = [
-        {
-            name: "Asha V",
-            photo: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiRkN_fkpQ9rzeGYiaN7YahUs6pPmumJngjvCBYP004ffxlSzJ2gkzs1lHzRMx7aJs-SHDhfShCwl8FqJDitti_7aNAxE_tHEQsp7Z55nUKyBJ5V2gD2opBM5rfQFHU4hikmVxyVSpRusWYqVqc4r1qh4sg-J9wO99AOzpjBp7BGHZlxXwi2mAY34pDUcmT/s1238/va.jpeg",
-            designations: ["Patron & Chief Editor", "Principal"],
-            note: "Overall Editorial direction, School vision & Final approvals.",
-            whatsapp: ""
-        },
-        {
-            name: "Admin",
-            photo: "",
-            designations: ["Managing Editor", "Portal Coordinator"],
-            note: "Daily notices, birthdays, updates & technical management.",
-            whatsapp: ""
-        },
-        {
-            name: "Staff Editor Name",
-            photo: DEFAULT_PERSON_AVATAR,
-            designations: ["Senior Editor", "Academics & Arts"],
-            note: "Content review, student articles, fairs & literary events.",
-            whatsapp: ""
-        },
-        {
-            name: "Radio & Media Lead",
-            photo: DEFAULT_PERSON_AVATAR,
-            designations: ["School Radio Editor", "Media Coordinator"],
-            note: "School Radio broadcasts, photography & gallery coverage.",
-            whatsapp: ""
-        }
-    ];
+    const EDITORIAL_BOARD_DATA = {
+        divisions: [
+            {
+                divisionTitle: "Campus News & Broadcast Division",
+                divisionDuty: "Daily Bulletins • History • School Radio",
+                desks: [
+                    {
+                        deskName: "Daily Bulletin & History",
+                        duties: "Notice Board • Birthdays • Today in History",
+                        students: [
+                            { name: "AARADYA PRADEEP", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Bulletin & Notices"] },
+                            { name: "MUKUND RAM RAJ", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "History & Birthdays"] }
+                        ],
+                        deledTeacher: {
+                            name: "AMRUTHA",
+                            photo: DEFAULT_PERSON_AVATAR,
+                            designations: ["D.El.Ed Coordinator", "Proofreading & Drafting"]
+                        }
+                    },
+                    {
+                        deskName: "School Radio & Voice",
+                        duties: "Morning Radio • Assembly Audio • Interviews",
+                        students: [
+                            { name: "VAISHNAVI REGHU", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Radio Anchor"] },
+                            { name: "ADIKESH B", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Audio & Interviews"] }
+                        ],
+                        deledTeacher: {
+                            name: "ALEENA",
+                            photo: DEFAULT_PERSON_AVATAR,
+                            designations: ["D.El.Ed Coordinator", "Broadcast Scripting"]
+                        }
+                    }
+                ],
+                teacher: {
+                    name: "KRISHNA KUMARI",
+                    photo: DEFAULT_PERSON_AVATAR,
+                    designations: ["Staff Editor", "News & Broadcast Supervision"],
+                    whatsapp: "919747557590"
+                }
+            },
+            {
+                divisionTitle: "Academics, Fairs & Talent Division",
+                divisionDuty: "Academic Fairs • STEM • Student Achievements",
+                desks: [
+                    {
+                        deskName: "Academic & Fairs Desk",
+                        duties: "Science • Maths • Social & Art Fairs",
+                        students: [
+                            { name: "PARVATHY SANKAR", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Science & Maths Fair"] },
+                            { name: "ADVAIT KIRAN", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Art & Social Fair"] }
+                        ],
+                        deledTeacher: {
+                            name: "ANJANA",
+                            photo: DEFAULT_PERSON_AVATAR,
+                            designations: ["D.El.Ed Coordinator", "Academic Fact-Check"]
+                        }
+                    },
+                    {
+                        deskName: "Talent & Appraisals",
+                        duties: "Achievements • Personalised Skills • Appraisals",
+                        students: [
+                            { name: "ABHINAA LAKSHMI", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Achievements Beat"] },
+                            { name: "ABHIDEVAN P", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Skills & Appraisals"] }
+                        ],
+                        deledTeacher: {
+                            name: "ATHULYA",
+                            photo: DEFAULT_PERSON_AVATAR,
+                            designations: ["D.El.Ed Coordinator", "Feature Editing"]
+                        }
+                    }
+                ],
+                teacher: {
+                    name: "SUMESH J SHARMA",
+                    photo: DEFAULT_PERSON_AVATAR,
+                    designations: ["Staff Editor", "Academics & Talent Supervision"],
+                    whatsapp: "919446736625"
+                }
+            },
+            {
+                divisionTitle: "Culture, Sports & Visual Media Division",
+                divisionDuty: "Kalolsavam • Athletics • Photo Gallery",
+                desks: [
+                    {
+                        deskName: "Kalolsavam & Sports",
+                        duties: "Cultural Stage • Sports • Campus Updates",
+                        students: [
+                            { name: "PETER", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Kalolsavam Desk"] },
+                            { name: "ABHIMANYU", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Sports Coverage"] }
+                        ],
+                        deledTeacher: {
+                            name: "GOWRI",
+                            photo: DEFAULT_PERSON_AVATAR,
+                            designations: ["D.El.Ed Coordinator", "Event Reporting"]
+                        }
+                    },
+                    {
+                        deskName: "Photography & Gallery",
+                        duties: "Event Photography • Video Clips • Gallery",
+                        students: [
+                            { name: "HAADIYAH FATHIMA", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Campus Photographer"] },
+                            { name: "REYHAN RHYNOID", photo: DEFAULT_PERSON_AVATAR, designations: ["Student Reporter", "Visual Gallery"] }
+                        ],
+                        deledTeacher: {
+                            name: "DEVIKA PRAKASH",
+                            photo: DEFAULT_PERSON_AVATAR,
+                            designations: ["D.El.Ed Coordinator", "Visual Curation"]
+                        }
+                    }
+                ],
+                teacher: {
+                    name: "AJITH V",
+                    photo: DEFAULT_PERSON_AVATAR,
+                    designations: ["Staff Editor", "Culture & Media Supervision"],
+                    whatsapp: "919497731772"
+                }
+            }
+        ],
+        leadership: [
+                        {
+                name: "VYSHNAV DHYAN",
+                photo: DEFAULT_PERSON_AVATAR,
+                designations: ["School Leader", "Student Representative"],
+                note: "Representing student voice, assembly coordination & campus feedback."
+            
+            },
+            {
+                name: "MEERA",
+                photo: DEFAULT_PERSON_AVATAR,
+                designations: ["MPTA President", "Welfare & Advisory"],
+                note: "Mother-PTA partnership, student encouragement & event welfare.",
+                whatsapp: "918089359848"
+            },
+            {
+                name: "JANEESH J",
+                photo: DEFAULT_PERSON_AVATAR,
+                designations: ["PTA President", "Advisory Council"],
+                note: "Parent-teacher coordination, campus initiatives & community support.",
+                whatsapp: "918891776701"
+            },
+            {
+                name: "ASHA V",
+                photo: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiRkN_fkpQ9rzeGYiaN7YahUs6pPmumJngjvCBYP004ffxlSzJ2gkzs1lHzRMx7aJs-SHDhfShCwl8FqJDitti_7aNAxE_tHEQsp7Z55nUKyBJ5V2gD2opBM5rfQFHU4hikmVxyVSpRusWYqVqc4r1qh4sg-J9wO99AOzpjBp7BGHZlxXwi2mAY34pDUcmT/s1238/va.jpeg",
+                designations: ["Principal", "Chief Patron & Final Authority"],
+                note: "Overall supervision, institutional vision & final publishing approval.",
+                whatsapp: "919446541166"
+            }
+        ]
+    };
 
-    function renderEditorialBoard() {
-        const grid = document.getElementById('editorialBoardGrid');
-        if (!grid) return;
+    let activeEditorialFilter = "All";
 
-        grid.innerHTML = EDITORIAL_BOARD_MEMBERS.map(member => {
-            const roles = Array.isArray(member.designations) ? member.designations : [member.designations];
-            const cleanPhone = String(member.whatsapp || '').replace(/\D/g, '');
-            const waText = encodeURIComponent(`Hello ${member.name}, I am contacting you via the TDTTI Thuravoor Live Portal regarding the Editorial Board.`);
-            const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waText}` : '#';
+    function buildEdWaUrl(member) {
+        const cleanPhone = String(member.whatsapp || '').replace(/\D/g, '');
+        if (!cleanPhone) return "";
+        const text = encodeURIComponent(`Hello ${member.name}, I am contacting you via the TDTTI Thuravoor Live Portal Editorial Board.`);
+        return `https://wa.me/${cleanPhone}?text=${text}`;
+    }
 
-            return `
-            <div class="ed-card">
-                <div class="ed-avatar-ring">
+    function renderRoleBadgesHtml(designations, roleClass) {
+        const list = Array.isArray(designations) ? designations : [designations];
+        return list.filter(Boolean).map(d => `<span class="ed-role-badge ${roleClass}">${d}</span>`).join('');
+    }
+
+    function renderCompactMemberRow(member, roleType) {
+        const ringClass = roleType === 'teacher' ? 'teacher-ring' : (roleType === 'deled' ? 'deled-ring' : 'student-ring');
+        const rowClass = roleType === 'teacher' ? 'is-teacher' : (roleType === 'deled' ? 'is-deled' : 'is-student');
+        const badgeClass = roleType === 'teacher' ? 'role-teacher' : (roleType === 'deled' ? 'role-deled' : 'role-student');
+
+        // WhatsApp is ONLY available for Teachers (never for D.El.Ed Teachers or Student Reporters)
+        const waUrl = (roleType === 'teacher') ? buildEdWaUrl(member) : "";
+
+        return `
+        <div class="ed-member-row ${rowClass}">
+            <div class="ed-member-left">
+                <div class="ed-avatar-ring ${ringClass}">
                     <img src="${member.photo || DEFAULT_PERSON_AVATAR}" alt="${member.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
                 </div>
-                <h4 class="ed-name">${member.name}</h4>
-                <div class="ed-roles-wrap">
-                    ${roles.map((role, idx) => `<span class="ed-role-badge ${idx === 0 ? 'primary-role' : ''}">${role}</span>`).join('')}
+                <div class="ed-member-info">
+                    <h5 class="ed-name">${member.name}</h5>
+                    <div class="ed-roles-wrap">${renderRoleBadgesHtml(member.designations, badgeClass)}</div>
                 </div>
-                ${member.note ? `<p class="ed-note">${member.note}</p>` : ''}
-                ${cleanPhone ? `
-                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-btn">
-                        <i class="fa-brands fa-whatsapp"></i> Message on WhatsApp
-                    </a>
-                ` : ''}
-            </div>`;
-        }).join('');
+            </div>
+            ${waUrl ? `
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+            ` : ''}
+        </div>`;
+    }
+
+    // Reversed Order: Student Reporters (Top) -> D.El.Ed Teacher -> Supervising Teacher (Bottom)
+    function renderDeskCardHtml(desk, supervisingTeacher = null) {
+        return `
+        <div class="ed-desk-card">
+            <div class="ed-desk-header">
+                <span class="ed-desk-title">📰 ${desk.deskName}</span>
+                <span class="ed-desk-duties">${desk.duties}</span>
+            </div>
+
+            <!-- 1. HIGHLIGHTED AT TOP: STUDENT REPORTERS (No WhatsApp) -->
+            <div class="ed-students-spotlight">
+                <span class="ed-tier-label student-lbl">🎤 Student Reporters • Field Coverage</span>
+                ${desk.students.map(s => renderCompactMemberRow(s, 'student')).join('')}
+            </div>
+
+            <!-- 2. MIDDLE: D.El.Ed TEACHER (No WhatsApp) -->
+            <div class="ed-deled-block">
+                <span class="ed-tier-label deled-lbl">📘 D.El.Ed Editorial Coordination</span>
+                ${renderCompactMemberRow(desk.deledTeacher, 'deled')}
+            </div>
+
+            <!-- 3. BOTTOM (In single-desk view): SUPERVISING TEACHER (With WhatsApp) -->
+            ${supervisingTeacher ? `
+                <div class="ed-deled-block">
+                    <span class="ed-tier-label teacher-lbl">👩‍🏫 Staff Supervision &amp; Review</span>
+                    ${renderCompactMemberRow(supervisingTeacher, 'teacher')}
+                </div>
+            ` : ''}
+        </div>`;
+    }
+
+    function renderLeadershipSectionHtml() {
+        return `
+        <div class="ed-leadership-section">
+            <div class="ed-leadership-header">
+                <h3>🏛️ Leadership &amp; Overall Supervision</h3>
+                <span>Governance • Advisory • Student Welfare</span>
+            </div>
+            <div class="ed-leadership-grid">
+                ${EDITORIAL_BOARD_DATA.leadership.map(leader => {
+                    const waUrl = buildEdWaUrl(leader);
+                    return `
+                    <div class="ed-leader-card">
+                        <div class="ed-leader-top">
+                            <div class="ed-avatar-ring leader-ring">
+                                <img src="${leader.photo || DEFAULT_PERSON_AVATAR}" alt="${leader.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                            </div>
+                            <div style="min-width:0; flex:1;">
+                                <h4 class="ed-name">${leader.name}</h4>
+                                <div class="ed-roles-wrap">${renderRoleBadgesHtml(leader.designations, 'role-leader')}</div>
+                                ${leader.note ? `<p class="ed-note">${leader.note}</p>` : ''}
+                            </div>
+                        </div>
+                        ${waUrl ? `
+                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill" style="width:100%;">
+                                <i class="fa-brands fa-whatsapp"></i> Message on WhatsApp
+                            </a>
+                        ` : ''}
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>`;
+    }
+
+    function renderEditorialBoard(filterKey = activeEditorialFilter) {
+        activeEditorialFilter = filterKey;
+        const filterBar = document.getElementById('edFilterBar');
+        const body = document.getElementById('editorialBoardBody');
+        if (!filterBar || !body) return;
+
+        const allDesks = EDITORIAL_BOARD_DATA.divisions.flatMap(d => d.desks.map(desk => desk.deskName));
+        const pills = ["All", ...allDesks, "Leadership"];
+        filterBar.innerHTML = pills.map(p => `
+            <button type="button" class="ed-filter-pill ${activeEditorialFilter === p ? 'active' : ''}" onclick="renderEditorialBoard('${p.replace(/'/g, "\\'")}')">
+                ${p === 'All' ? 'All Desks' : p}
+            </button>
+        `).join('');
+
+        let html = "";
+
+        if (activeEditorialFilter === "All") {
+            // Render all 3 Divisions: Desks (Students Top -> D.El.Ed) then Supervising Teacher at bottom of Division
+            html += EDITORIAL_BOARD_DATA.divisions.map(div => {
+                const t = div.teacher;
+                const tWaUrl = buildEdWaUrl(t);
+                return `
+                <div class="ed-division-box">
+                    <div class="ed-division-banner">
+                        <strong>📂 ${div.divisionTitle}</strong>
+                        <span class="ed-division-duty">${div.divisionDuty}</span>
+                    </div>
+                    <div class="ed-desks-grid">
+                        ${div.desks.map(desk => renderDeskCardHtml(desk, null)).join('')}
+                    </div>
+                    <div class="ed-division-teacher-bar">
+                        <div class="ed-division-teacher-left">
+                            <div class="ed-avatar-ring teacher-ring">
+                                <img src="${t.photo || DEFAULT_PERSON_AVATAR}" alt="${t.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                            </div>
+                            <div>
+                                <span class="ed-tier-label teacher-lbl">👩‍🏫 Supervising Staff Editor</span>
+                                <h4 class="ed-name">${t.name}</h4>
+                                <div class="ed-roles-wrap">${renderRoleBadgesHtml(t.designations, 'role-teacher')}</div>
+                            </div>
+                        </div>
+                        ${tWaUrl ? `
+                            <a href="${tWaUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
+                                <i class="fa-brands fa-whatsapp"></i> WhatsApp Teacher
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Finally: Leadership & Overall Supervision at the Bottom
+            html += renderLeadershipSectionHtml();
+        } else if (activeEditorialFilter === "Leadership") {
+            html += renderLeadershipSectionHtml();
+        } else {
+            // Single Desk View: Student Reporters (Top) -> D.El.Ed -> Teacher -> Leadership
+            for (const div of EDITORIAL_BOARD_DATA.divisions) {
+                const match = div.desks.find(d => d.deskName === activeEditorialFilter);
+                if (match) {
+                    html += renderDeskCardHtml(match, div.teacher);
+                    break;
+                }
+            }
+            html += renderLeadershipSectionHtml();
+        }
+
+        body.innerHTML = html;
     }
 
     function openEditorialBoardModal() {
-        renderEditorialBoard();
+        renderEditorialBoard("All");
         document.getElementById('editorialBoardModal').classList.add('active');
     }
 
