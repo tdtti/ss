@@ -1391,7 +1391,8 @@
                                 <button type="button" id="btnPreviewRadio" class="btn-submit" style="background: #f59e0b; margin: 0; flex: 1;" onclick="previewRadioDraft()">▶ Preview Audio</button>
                                 <button type="button" id="btnUploadRadio" class="btn-submit" style="background: #0866FF; margin: 0; flex: 1;" onclick="uploadRadioTrack()">📤 Upload to Radio</button>
                             </div>
-                            <audio id="radioAdminPreviewPlayer" controls style="width: 100%; margin-top: 10px; display: none;"></audio>
+                            <audio id="radioAdminPreviewPlayer" controls playsinline style="width: 100%; margin-top: 10px; display: none;"></audio>
+                            <div id="radioAdminYtPreviewBox" style="display: none; margin-top: 10px; border-radius: 8px; overflow: hidden; background: #000;"></div>
                         </div>
 
                         <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Uploaded Radio Playlist Tracks:</strong>
@@ -5444,6 +5445,18 @@
         }).join('');
     }
 
+    let radioPreviewObjectUrl = "";
+
+    function setRadioPreviewObjectUrl(blobOrFile) {
+        if (radioPreviewObjectUrl) {
+            try { URL.revokeObjectURL(radioPreviewObjectUrl); } catch(e) {}
+            radioPreviewObjectUrl = "";
+        }
+        if (blobOrFile) {
+            radioPreviewObjectUrl = URL.createObjectURL(blobOrFile);
+        }
+    }
+
     // === ADMIN RADIO UPLOAD & RECORDING LOGIC ===
     function switchRadioSourceTab(mode) {
         radioSourceMode = mode;
@@ -5458,31 +5471,72 @@
     }
 
     async function startRadioRecording() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            showCustomAlert("❌ Microphone recording is not supported on this browser/connection (HTTPS required).");
+        if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            showCustomAlert("❌ Microphone recording requires HTTPS (https://).");
             return;
         }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showCustomAlert("❌ Microphone recording is not supported in this browser. Please open the portal in Chrome or Safari.");
+            return;
+        }
+
+        // Pre-check microphone permission state if browser supports Permissions API
+        try {
+            if (navigator.permissions && navigator.permissions.query) {
+                const perm = await navigator.permissions.query({ name: 'microphone' });
+                if (perm.state === 'denied') {
+                    showCustomAlert(
+                        "⚠️ Microphone permission is currently BLOCKED.\n\nTo enable it:\n1. Tap the Lock / Tune icon (ⓘ) next to the website URL\n2. Set Microphone -> Allow\n3. Reload the page and try again."
+                    );
+                    return;
+                }
+            }
+        } catch(e) {}
+
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-                ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 24000 }
-                : { audioBitsPerSecond: 24000 };
+
+            const candidateTypes = [
+                'audio/webm;codecs=opus',
+                'audio/webm',
+                'audio/mp4',
+                'audio/aac',
+                'audio/ogg;codecs=opus',
+                'audio/ogg'
+            ];
+            let chosenMime = '';
+            if (typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function') {
+                chosenMime = candidateTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
+            }
+            const options = chosenMime ? { mimeType: chosenMime, audioBitsPerSecond: 24000 } : {};
 
             mediaRecorder = new MediaRecorder(stream, options);
             recordedChunks = [];
             radioDraftAudioData = "";
+            setRadioPreviewObjectUrl(null);
+            stopRadioPreview();
 
             mediaRecorder.ondataavailable = (e) => {
-                if (e.data.size > 0) recordedChunks.push(e.data);
+                if (e.data && e.data.size > 0) recordedChunks.push(e.data);
             };
             mediaRecorder.onstop = () => {
                 stream.getTracks().forEach(t => t.stop());
-                const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                const actualMime = (recordedChunks[0] && recordedChunks[0].type) || mediaRecorder.mimeType || chosenMime || 'audio/mp4';
+                const blob = new Blob(recordedChunks, { type: actualMime });
+                setRadioPreviewObjectUrl(blob);
+
+                const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+                if (previewAudio && radioPreviewObjectUrl) {
+                    previewAudio.src = radioPreviewObjectUrl;
+                    previewAudio.load();
+                    previewAudio.style.display = 'block';
+                }
+
                 const reader = new FileReader();
                 reader.onloadend = () => {
                     radioDraftAudioData = reader.result;
                     const kb = Math.round(blob.size / 1024);
-                    document.getElementById('radioRecStatus').innerHTML = `✅ Recorded (${kb} KB). Ready to preview & upload!`;
+                    document.getElementById('radioRecStatus').innerHTML = `✅ Recorded (${kb} KB). Tap Play below or "Preview Audio"!`;
                 };
                 reader.readAsDataURL(blob);
             };
@@ -5502,7 +5556,15 @@
                 document.getElementById('radioRecTimer').innerText = `${mins}:${secs}`;
             }, 1000);
         } catch (err) {
-            showCustomAlert("⚠️ Microphone access denied: " + err.message);
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || /denied/i.test(err.message)) {
+                showCustomAlert(
+                    "⚠️ Microphone Access Denied.\n\nPlease check:\n1. Tap the icon next to the address bar -> Permissions -> Allow Microphone.\n2. On mobile, check Phone Settings -> Apps -> Chrome/Safari -> Permissions -> Allow Microphone.\n3. Open directly in Chrome/Safari (not WhatsApp/Facebook in-app browser)."
+                );
+            } else if (err.name === 'NotFoundError') {
+                showCustomAlert("❌ No microphone found on this device.");
+            } else {
+                showCustomAlert("⚠️ Microphone error: " + err.message);
+            }
         }
     }
 
@@ -5518,6 +5580,9 @@
     function handleRadioFileSelect(input) {
         const status = document.getElementById('radioFileStatus');
         radioDraftAudioData = "";
+        setRadioPreviewObjectUrl(null);
+        stopRadioPreview();
+
         if (!input.files || input.files.length === 0) return;
 
         const file = input.files[0];
@@ -5527,6 +5592,15 @@
             status.innerText = "❌ File too large (> 700 KB).";
             return;
         }
+
+        setRadioPreviewObjectUrl(file);
+        const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+        if (previewAudio && radioPreviewObjectUrl) {
+            previewAudio.src = radioPreviewObjectUrl;
+            previewAudio.load();
+            previewAudio.style.display = 'block';
+        }
+
         const reader = new FileReader();
         reader.onload = (e) => {
             radioDraftAudioData = e.target.result;
@@ -5537,28 +5611,53 @@
 
     function previewRadioDraft() {
         const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+        const ytPreviewBox = document.getElementById('radioAdminYtPreviewBox');
+
+        // Pause background School Radio so previews don't overlap
+        if (isRadioPlaying) {
+            toggleSchoolRadio();
+        }
+
         if (radioSourceMode === 'youtube') {
             const url = document.getElementById('radioYtUrl').value.trim();
             const vidId = extractYtVideoId(url);
-            if (!vidId) { showCustomAlert("Please paste a valid YouTube URL first."); return; }
-            previewAudio.style.display = 'none';
-            currentLoadedRadioId = 'preview';
-            if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.loadVideoById === 'function') {
-                ytRadioPlayer.loadVideoById(vidId);
-                ytRadioPlayer.playVideo();
-                setRadioUiPlaying(true);
-            } else {
-                ensureYouTubeApiAndInit(vidId);
-                setRadioUiPlaying(true);
-            }
-        } else {
-            if (!radioDraftAudioData) {
-                showCustomAlert("Please record or select an audio file first.");
+            if (!vidId) {
+                showCustomAlert("Please paste a valid YouTube URL first.");
                 return;
             }
-            previewAudio.src = radioDraftAudioData;
-            previewAudio.style.display = 'block';
-            previewAudio.play();
+            if (previewAudio) {
+                previewAudio.pause();
+                previewAudio.style.display = 'none';
+            }
+            if (ytPreviewBox) {
+                ytPreviewBox.style.display = 'block';
+                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${vidId}?autoplay=1&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border:none; display:block;"></iframe>`;
+            }
+        } else {
+            if (ytPreviewBox) {
+                ytPreviewBox.style.display = 'none';
+                ytPreviewBox.innerHTML = '';
+            }
+            const srcToPlay = radioPreviewObjectUrl || radioDraftAudioData;
+            if (!srcToPlay) {
+                showCustomAlert(radioSourceMode === 'record'
+                    ? "Please record an audio clip first (tap Start Recording, then Stop Recording)."
+                    : "Please select an audio file first.");
+                return;
+            }
+            if (previewAudio) {
+                previewAudio.src = srcToPlay;
+                previewAudio.style.display = 'block';
+                previewAudio.muted = false;
+                previewAudio.volume = 1.0;
+                previewAudio.load();
+                const p = previewAudio.play();
+                if (p !== undefined) {
+                    p.catch(err => {
+                        showCustomAlert("⚠️ Preview playback failed: " + err.message);
+                    });
+                }
+            }
         }
     }
 
@@ -5566,8 +5665,14 @@
         const previewAudio = document.getElementById('radioAdminPreviewPlayer');
         if (previewAudio) {
             previewAudio.pause();
-            previewAudio.src = "";
+            previewAudio.removeAttribute('src');
+            previewAudio.load();
             previewAudio.style.display = 'none';
+        }
+        const ytPreviewBox = document.getElementById('radioAdminYtPreviewBox');
+        if (ytPreviewBox) {
+            ytPreviewBox.innerHTML = '';
+            ytPreviewBox.style.display = 'none';
         }
     }
 
@@ -5625,6 +5730,7 @@
             document.getElementById('radioRecStatus').innerText = "Tap Start Recording to record from your phone or PC mic.";
             document.getElementById('radioFileStatus').innerText = "Supported: MP3, M4A, OGG, WAV (Max ~700 KB for Firestore Spark storage).";
             radioDraftAudioData = "";
+            setRadioPreviewObjectUrl(null);
             currentRadioIndex = 0; // Set latest track as default
 
             showCustomAlert("✅ Uploaded to School Radio successfully! It is now the default first track.");
