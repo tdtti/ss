@@ -214,16 +214,15 @@
         .fb-content { padding: 0 14px 10px 14px; }
         .fb-content h3 { font-size: 1rem; margin-bottom: 4px; color: var(--text-dark); }
         .fb-content p { font-size: 0.9rem; line-height: 1.45; white-space: pre-wrap; color: #374151; }
-        .fb-media { width: 100%; background: #050505; }
-        .fb-media img, .fb-media video { width: 100%; max-height: 100%; object-fit: cover; display: block; pointer-events: none;}
+        .fb-media { width: 100%; background: #f8fafc; overflow: hidden; }
+        .fb-media video { width: 100%; max-height: 100%; object-fit: cover; display: block; }
 
-        /* Multi-Media Grid */
-        .multi-media-grid { display: grid; gap: 3px; width: 100%; background: #050505; overflow: hidden; border-radius: 4px; }
-        .multi-media-grid.count-1 { grid-template-columns: 1fr; }
-        .multi-media-grid.count-1 .multi-media-item img { max-height: auto; object-fit: contain; }
+        /* Multi-Media Grid (Clean & Symmetrical) */
+        .multi-media-grid { display: grid; gap: 3px; width: 100%; background: #f1f5f9; overflow: hidden; border-radius: 6px; }
+        .multi-media-grid.count-1 { grid-template-columns: 1fr; background: #f8fafc; }
         .multi-media-grid.count-2 { grid-template-columns: 1fr 1fr; }
         .multi-media-grid.count-3 { grid-template-columns: 1fr 1fr; }
-        .multi-media-grid.count-3 .multi-media-item:first-child { grid-column: 1 / -1; }
+        .multi-media-grid.count-3 .multi-media-item:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
         .multi-media-grid.count-4 { grid-template-columns: 1fr 1fr; }
         .multi-media-grid.count-5, .multi-media-grid.count-more { grid-template-columns: repeat(6, 1fr); }
         .multi-media-grid.count-5 .multi-media-item:nth-child(1),
@@ -234,30 +233,56 @@
         .multi-media-grid.count-5 .multi-media-item:nth-child(4),
         .multi-media-grid.count-5 .multi-media-item:nth-child(5),
         .multi-media-grid.count-more .multi-media-item:nth-child(n+3) { grid-column: span 2; }
-        /* 100% Responsive Media & Video Container */
+
         .multi-media-item {
             position: relative;
             width: 100%;
             overflow: hidden;
-            background: #000000;
+            background: #f1f5f9;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        /* 100% Width and Height for Standard 16:9 Videos on all devices */
+        /* Single Image: crisp, full, uncropped */
+        .multi-media-grid.count-1 .multi-media-item:not(.is-video) {
+            background: #f8fafc;
+            max-height: 540px;
+        }
+        .multi-media-grid.count-1 .multi-media-item:not(.is-video) img {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            pointer-events: none;
+        }
+
+        /* Multi-Image Collage: clean uniform tiles */
+        .multi-media-grid:not(.count-1) .multi-media-item:not(.is-video) {
+            aspect-ratio: 4 / 3;
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item:not(.is-video) img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Videos */
         .multi-media-item.is-video {
             width: 100%;
             aspect-ratio: 16 / 9;
+            background: #000000;
         }
-
-        /* 9:16 Aspect Ratio for Vertical Videos (YouTube Shorts & Facebook Reels) */
         .multi-media-item.is-video.is-vertical {
             aspect-ratio: 9 / 16;
             max-height: 560px;
             margin: 0 auto;
         }
-
         .multi-media-item.is-video iframe,
         .multi-media-item.is-video video {
             width: 100% !important;
@@ -266,6 +291,78 @@
             max-height: none !important;
             border: none !important;
             display: block;
+        }
+
+        /* === CLEAN YOUTUBE PLAY/PAUSE-ONLY OVERLAY === */
+        .yt-clean-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            overflow: hidden;
+        }
+        .yt-clean-wrap iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            pointer-events: none !important; /* Blocks Watch on YouTube, Share, Author & Hover UI */
+            display: block;
+        }
+        .yt-clean-cover {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            background-color: #0f172a;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .yt-clean-wrap.is-playing .yt-clean-cover {
+            opacity: 0;
+        }
+        .yt-clean-shield {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            z-index: 3;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .yt-clean-btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: rgba(8, 102, 255, 0.92);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            transition: all 0.25s ease;
+        }
+        .yt-clean-wrap.is-playing .yt-clean-btn {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            width: 40px;
+            height: 40px;
+            font-size: 0.95rem;
+            background: rgba(15, 23, 42, 0.72);
+            border-width: 1.5px;
+            opacity: 0.85;
+        }
+        .yt-clean-wrap.is-playing:hover .yt-clean-btn {
+            opacity: 1;
+            transform: scale(1.06);
         }
 
         .multi-media-item img {
@@ -2165,10 +2262,12 @@
                     }
 
                     const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
+                 canvas.width = width;
+                 canvas.height = height;
+                 const ctx = canvas.getContext('2d');
+                 ctx.fillStyle = '#ffffff';
+                 ctx.fillRect(0, 0, width, height);
+                 ctx.drawImage(img, 0, 0, width, height);
 
                     const base64Url = canvas.toDataURL('image/jpeg', quality);
                     const approxSizeKB = Math.round((base64Url.length * (3/4)) / 1024);
@@ -2585,21 +2684,115 @@
         
     }
 
+    // Extracts Drive File ID if URL is a Google Drive link
+    function extractGoogleDriveId(url) {
+        if (!url || !url.includes('drive.google.com')) return null;
+        let match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (match) return match[1];
+        match = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (match) return match[1];
+        return null;
+    }
+
+    // Cleans & repairs external/internal image & media URLs
+    function sanitizeMediaUrl(raw) {
+        if (!raw) return '';
+        let clean = String(raw).trim().replace(/^["']|["']$/g, '');
+        if (!clean || ['null', 'undefined', 'n/a', '-', '#'].includes(clean.toLowerCase())) return '';
+
+        // If HTML embed/img snippet was pasted, pull out src="..."
+        const matchSrc = clean.match(/src=["']([^"']+)["']/i);
+        if (matchSrc) clean = matchSrc[1].trim();
+
+        // Repair Base64 strings (remove accidental newlines/spaces, verify minimum valid length)
+        if (clean.startsWith('data:image')) {
+            const parts = clean.split(',');
+            if (parts.length < 2 || parts[1].trim().length < 40) return '';
+            return parts[0].trim() + ',' + parts[1].replace(/\s+/g, '');
+        }
+
+        // Convert Google Drive share links into direct high-res image URLs
+        const driveId = extractGoogleDriveId(clean);
+        if (driveId) {
+            return `https://lh3.googleusercontent.com/d/${driveId}`;
+        }
+
+        // Convert Dropbox view links into direct raw image links
+        if (clean.includes('dropbox.com') && clean.includes('dl=0')) {
+            clean = clean.replace('dl=0', 'raw=1');
+        }
+
+        // Upgrade insecure http:// image links on https:// pages
+        if (window.location.protocol === 'https:' && clean.startsWith('http://')) {
+            clean = clean.replace(/^http:\/\//i, 'https://');
+        }
+
+        return clean;
+    }
+
+    // Handles corrupted/broken images gracefully without showing jagged broken icons
+    function handlePostImgError(imgEl) {
+        if (!imgEl) return;
+
+        // 1. Try Google Drive thumbnail fallback if lh3 failed
+        const driveId = imgEl.getAttribute('data-drive-id');
+        if (driveId && !imgEl.dataset.triedThumb) {
+            imgEl.dataset.triedThumb = '1';
+            imgEl.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
+            return;
+        }
+
+        // 2. Remove broken media tile cleanly and reflow remaining grid items
+        const itemWrap = imgEl.closest('.multi-media-item');
+        const grid = imgEl.closest('.multi-media-grid');
+        if (itemWrap) itemWrap.remove();
+
+        if (grid) {
+            const remaining = grid.querySelectorAll('.multi-media-item').length;
+            grid.className = grid.className.replace(/\bcount-\S+/g, '').trim();
+            if (remaining === 0) {
+                const mediaBox = grid.closest('.fb-media, #prevMediaArea');
+                if (mediaBox) mediaBox.style.display = 'none';
+                grid.remove();
+            } else {
+                grid.classList.add(remaining <= 5 ? `count-${remaining}` : 'count-more');
+            }
+        }
+    }
+
     function getMediaItems(item) {
         if (!item) return [];
         let list = [];
         if (Array.isArray(item.MediaLinks)) {
-            list = item.MediaLinks.filter(Boolean);
+            list = item.MediaLinks;
         } else if (typeof item.MediaLinks === 'string') {
             try {
                 const parsed = JSON.parse(item.MediaLinks);
-                if (Array.isArray(parsed)) list = parsed.filter(Boolean);
-            } catch(e) {}
+                if (Array.isArray(parsed)) list = parsed;
+            } catch(e) {
+                if (item.MediaLinks.trim()) list = [item.MediaLinks];
+            }
         }
         if (list.length === 0 && item.MediaLink) {
             list = [item.MediaLink];
         }
-        return list;
+
+        // Flatten accidental newline-separated links (without breaking data:image base64!)
+        const finalItems = [];
+        list.forEach(entry => {
+            if (!entry) return;
+            const str = String(entry).trim();
+            if (str.startsWith('data:image')) {
+                const s = sanitizeMediaUrl(str);
+                if (s) finalItems.push(s);
+            } else {
+                str.split(/[\r\n]+/).forEach(part => {
+                    const s = sanitizeMediaUrl(part);
+                    if (s) finalItems.push(s);
+                });
+            }
+        });
+        return finalItems;
     }
 
     // Helper to extract clean YouTube embed URL
@@ -2637,33 +2830,141 @@
         }
         return null;
     }
+    
+    let cleanYtSeq = 0;
+    const cleanYtPlayers = {};
+
+    function initCleanYtPlayerInstance(domId) {
+        if (cleanYtPlayers[domId]) return cleanYtPlayers[domId];
+        if (!window.YT || !window.YT.Player) return null;
+
+        const wrap = document.getElementById(domId);
+        const iframeEl = document.getElementById(`${domId}-iframe`);
+        if (!wrap || !iframeEl) return null;
+
+        const player = new YT.Player(`${domId}-iframe`, {
+            events: {
+                onReady: (e) => {
+                    if (wrap.dataset.pendingPlay === '1') {
+                        delete wrap.dataset.pendingPlay;
+                        e.target.playVideo();
+                    }
+                },
+                onStateChange: (e) => {
+                    const btn = document.getElementById(`${domId}-btn`);
+                    if (e.data === YT.PlayerState.PLAYING) {
+                        wrap.classList.add('is-playing');
+                        if (btn) btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+
+                        // Pause any other playing feed YouTube video
+                        Object.keys(cleanYtPlayers).forEach(otherId => {
+                            if (otherId !== domId && cleanYtPlayers[otherId]?.pauseVideo) {
+                                try {
+                                    if (cleanYtPlayers[otherId].getPlayerState() === YT.PlayerState.PLAYING) {
+                                        cleanYtPlayers[otherId].pauseVideo();
+                                    }
+                                } catch(err) {}
+                            }
+                        });
+
+                        // Pause School Radio if currently playing so audio doesn't overlap
+                        if (typeof isRadioPlaying !== 'undefined' && isRadioPlaying && typeof toggleSchoolRadio === 'function') {
+                            toggleSchoolRadio();
+                        }
+                    } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+                        wrap.classList.remove('is-playing');
+                        if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                    }
+                }
+            }
+        });
+
+        cleanYtPlayers[domId] = player;
+        return player;
+    }
+
+    function initAllCleanYtPlayers() {
+        Object.keys(cleanYtPlayers).forEach(id => {
+            if (!document.getElementById(id)) delete cleanYtPlayers[id];
+        });
+        if (!window.YT || !window.YT.Player) {
+            if (typeof ensureYouTubeApiAndInit === 'function') ensureYouTubeApiAndInit();
+            return;
+        }
+        document.querySelectorAll('.yt-clean-wrap').forEach(el => {
+            if (el.id && !cleanYtPlayers[el.id]) {
+                initCleanYtPlayerInstance(el.id);
+            }
+        });
+    }
+
+    function toggleCleanYtVideo(domId) {
+        const wrap = document.getElementById(domId);
+        if (!wrap) return;
+
+        const player = cleanYtPlayers[domId];
+        if (!player) {
+            wrap.dataset.pendingPlay = '1';
+            if (window.YT && window.YT.Player) {
+                initCleanYtPlayerInstance(domId);
+            } else if (typeof ensureYouTubeApiAndInit === 'function') {
+                ensureYouTubeApiAndInit();
+            }
+            return;
+        }
+
+        try {
+            const state = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
+            if (state === YT.PlayerState.PLAYING) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+            }
+        } catch(e) {
+            wrap.dataset.pendingPlay = '1';
+        }
+    }
 
     function renderMedia(mediaInput) {
-        let items = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
-        items = items.filter(u => u && String(u).trim() !== '');
+        let rawList = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
+        let items = rawList.map(u => sanitizeMediaUrl(u)).filter(Boolean);
         if (items.length === 0) return '';
 
         const countClass = items.length <= 5 ? `count-${items.length}` : 'count-more';
 
         return `
             <div class="multi-media-grid ${countClass}">
-                ${items.map(url => {
-                    let clean = String(url).trim();
-
-                    // Detect whether it is a vertical video (Shorts or Reels)
+                ${items.map(clean => {
                     let isVertical = clean.includes('/shorts/') || clean.includes('/reel/');
                     let videoContainerClass = isVertical ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
 
-                    // 1. YouTube Video Embed (100% Width & Proportional Height)
+                    // 1. YouTube Video Embed (Play / Pause Button Only)
                     let ytUrl = getYouTubeEmbedUrl(clean);
                     if (ytUrl) {
+                        const ytId = ytUrl.split('/embed/')[1].split(/[?&#]/)[0];
+                        const cleanDomId = `yt-clean-${++cleanYtSeq}`;
+                        const originParam = window.location.protocol.startsWith('http')
+                            ? `&origin=${encodeURIComponent(window.location.origin)}`
+                            : '';
+
                         return `
                         <div class="${videoContainerClass}">
-                            <iframe src="${ytUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                            <div class="yt-clean-wrap" data-yt-id="${ytId}" id="${cleanDomId}">
+                                <iframe id="${cleanDomId}-iframe"
+                                    src="https://www.youtube-nocookie.com/embed/${ytId}?enablejsapi=1&controls=0&rel=0&fs=0&disablekb=1&iv_load_policy=3&playsinline=1${originParam}"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    tabindex="-1"></iframe>
+                                <div class="yt-clean-cover" id="${cleanDomId}-cover" style="background-image: url('https://img.youtube.com/vi/${ytId}/hqdefault.jpg');"></div>
+                                <button type="button" class="yt-clean-shield" onclick="toggleCleanYtVideo('${cleanDomId}')" aria-label="Play or Pause Video">
+                                    <span class="yt-clean-btn" id="${cleanDomId}-btn">
+                                        <i class="fa-solid fa-play"></i>
+                                    </span>
+                                </button>
+                            </div>
                         </div>`;
                     }
 
-                    // 2. Facebook Video Embed (100% Width & Proportional Height)
+                    // 2. Facebook Video Embed
                     let fbUrl = getFacebookEmbedUrl(clean);
                     if (fbUrl) {
                         return `
@@ -2672,7 +2973,7 @@
                         </div>`;
                     }
 
-                    // 3. Direct HTML5 Video (.mp4, .webm, etc.)
+                    // 3. Direct HTML5 Video
                     if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean)) {
                         return `
                         <div class="${videoContainerClass}">
@@ -2683,8 +2984,11 @@
                         </div>`;
                     }
 
-                    // 4. Standard Image
-                    return `<div class="multi-media-item"><img src="${clean}" loading="lazy" decoding="async"></div>`;
+                    // 4. Standard External or Internal Image (with no-referrer + clean fallback)
+                    const driveMatch = clean.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+                    const driveAttr = driveMatch ? `data-drive-id="${driveMatch[1]}"` : '';
+                    const safeAttrSrc = clean.replace(/"/g, '&quot;');
+                    return `<div class="multi-media-item"><img src="${safeAttrSrc}" ${driveAttr} referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handlePostImgError(this)"></div>`;
                 }).join('')}
             </div>
         `;
@@ -2704,8 +3008,15 @@
             profileImg = dailyPhoto ? dailyPhoto : defaultLogo; 
         }
 
-        document.getElementById('ui-cover').src = coverImg;
-        document.getElementById('ui-profile').src = profileImg;
+        const uiCover = document.getElementById('ui-cover');
+     const uiProfile = document.getElementById('ui-profile');
+     uiCover.setAttribute('referrerpolicy', 'no-referrer');
+     uiCover.onerror = function() { this.onerror = null; this.src = defaultCover; };
+     uiCover.src = sanitizeMediaUrl(coverImg) || defaultCover;
+
+     uiProfile.setAttribute('referrerpolicy', 'no-referrer');
+     uiProfile.onerror = function() { this.onerror = null; this.src = defaultLogo; };
+     uiProfile.src = sanitizeMediaUrl(profileImg) || defaultLogo;
 
         // Ticker Notices
         const notices = postsData.filter(i => i.Section === "Scrolling");
@@ -2829,6 +3140,7 @@
 
         updateBirthdayGrid(); 
         updateTodayGrid(); 
+        setTimeout(initAllCleanYtPlayers, 120);
         scrollToSharedPostIfHash();
     }
 
@@ -2880,7 +3192,7 @@
         <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" id="${postIdStr}" data-docid="${item.id}">
             ${showHeader ? `
             <div class="fb-header">
-                <img src="${author.avatar}" class="fb-avatar" loading="lazy" decoding="async">
+                <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.onerror=null; this.src=DEFAULT_PERSON_AVATAR;">
                 <div class="fb-header-info">
                     <strong>${author.name} <span style="color:var(--accent-blue);font-weight:700;">• ${item.Section}${item.SubSection ? ' (' + item.SubSection + ')' : ''}</span></strong>
                     <span>${displayDate} • <b style="color:var(--accent-blue);">${timeAgoStr}</b></span>
@@ -3575,7 +3887,8 @@
                     if (typeof student[key] === 'string' && student[key].startsWith('http')) { rawImg = student[key]; break; }
                 }
             }
-            const imgLink = (rawImg && rawImg.trim() !== '') ? rawImg.trim() : DEFAULT_PERSON_AVATAR;
+           const cleanBdayImg = sanitizeMediaUrl(rawImg);
+         const imgLink = cleanBdayImg || DEFAULT_PERSON_AVATAR;
 
             let reacts = {like:0, love:0, clap:0};
             if (student.Reactions) { try { reacts = typeof student.Reactions === 'string' ? JSON.parse(student.Reactions) : student.Reactions; } catch(e){} }
@@ -3594,7 +3907,7 @@
             html += `
 <div class="bday-item" id="${postIdStr}" data-docid="${student.id}">
     <div class="bday-img-wrapper">
-        <img src="${imgLink}" alt="${sName}" loading="lazy" decoding="async">
+        <img src="${imgLink}" alt="${sName}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.onerror=null; this.src=DEFAULT_PERSON_AVATAR;">
         <div class="bday-info">
             <h5>${sName}</h5>
             <p>${sClass}${sDiv}</p>
@@ -5176,6 +5489,7 @@
 
     window.onYouTubeIframeAPIReady = function() {
         initYouTubeRadioPlayer();
+        initAllCleanYtPlayers();
     };
 
     
