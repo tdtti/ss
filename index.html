@@ -49,8 +49,29 @@
     </script>
 
     <style>
-        body.web-protected { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
-        body.web-protected img { -webkit-user-drag: none; -khtml-user-drag: none; -moz-user-drag: none; -o-user-drag: none; }
+        body.web-protected input,
+        body.web-protected select,
+        body.web-protected textarea,
+        body.web-protected option,
+        body.web-protected #uploadModal input,
+        body.web-protected #uploadModal select,
+        body.web-protected #uploadModal textarea {
+            -webkit-user-select: auto;
+            -moz-user-select: auto;
+            -ms-user-select: auto;
+            user-select: auto;
+            touch-action: manipulation;
+        }
+        select.form-control,
+        .admin-app-icon,
+        .btn-submit,
+        button {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        @media (max-width: 768px) {
+            .form-control { font-size: 16px; }
+        }
 
         :root {
             --bg-color: #f6f8fb;
@@ -5636,8 +5657,8 @@
     function cleanupAutoPlayUnlock() {
         if (!unlockFallbackAttached || !unlockHandlerRef) return;
         unlockFallbackAttached = false;
-        document.removeEventListener('click', unlockHandlerRef, true);
-        document.removeEventListener('keydown', unlockHandlerRef, true);
+        document.removeEventListener('click', unlockHandlerRef, false);
+        document.removeEventListener('keydown', unlockHandlerRef, false);
         unlockHandlerRef = null;
     }
 
@@ -5649,13 +5670,13 @@
         const themeBox = document.getElementById('radioNowPlayingTheme');
         if (themeBox && track && track.theme) {
             const themeSpan = themeBox.querySelector('span');
-            if (themeSpan) themeSpan.textContent = `🔊 : ${track.theme}`;
+            if (themeSpan) themeSpan.textContent = `🔊 Tap anywhere to play: ${track.theme}`;
             themeBox.classList.add('visible');
         }
 
         unlockHandlerRef = (e) => {
-            if (e && e.target && e.target.closest('#schoolRadioWidget')) {
-                cleanupAutoPlayUnlock();
+            // Never intercept clicks inside Admin/Login/Modals or form dropdowns/inputs
+            if (e && e.target && e.target.closest('.modal-overlay.active, select, option, input, textarea, #schoolRadioWidget')) {
                 return;
             }
             if (!isRadioPlaying && !hasUserPausedRadio && globalRadioTracks.length > 0) {
@@ -5663,8 +5684,8 @@
             }
         };
 
-        document.addEventListener('click', unlockHandlerRef, true);
-        document.addEventListener('keydown', unlockHandlerRef, true);
+        document.addEventListener('click', unlockHandlerRef, false);
+        document.addEventListener('keydown', unlockHandlerRef, false);
     }
 
     function updateRadioStickyPosition() {
