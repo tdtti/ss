@@ -270,10 +270,8 @@
             background: #000000;
         }
         .multi-media-item.is-video.is-vertical {
-            width: 100%;
-            max-width: 315px;
             aspect-ratio: 9 / 16;
-            max-height: none;
+            max-height: 560px;
             margin: 0 auto;
         }
         .multi-media-item.is-video iframe,
@@ -621,10 +619,10 @@
         }
         .school-radio-outer-wrap.is-sticky-top-right .radio-playing-theme {
             text-shadow: 0 0 6px rgba(255, 255, 255, 0.98), 0 0 3px #ffffff;
-            background: transparent;
-            backdrop-filter: blur(0.5px);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
             padding: 2px 8px;
-            border-radius: .5px;
+            border-radius: 10px;
         }
         .school-radio-outer-wrap.is-sticky-top-right .school-radio-widget {
             padding: 6px 10px;
@@ -661,7 +659,10 @@
             0% { transform: translateX(0); }
             100% { transform: translateX(-100%); }
         }
-        
+        @keyframes radioThemeFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
         .school-radio-widget {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
             color: #ffffff;
@@ -1047,7 +1048,7 @@
             .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
         }
 
-        /* === CLEAN YOUTUBE PLAYER (100% HIDDEN YT CHROME — ONLY PLAY & PAUSE) === */
+        /* === CLEAN YOUTUBE PLAYER (ONLY PLAY & PAUSE BUTTON) === */
         .yt-clean-player {
             position: relative;
             width: 100%;
@@ -1055,24 +1056,18 @@
             background: #000000;
             overflow: hidden;
         }
-        .yt-clean-iframe-holder {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        /* Shift & extend iframe vertically so YouTube's top/bottom bars sit outside the visible frame */
-        .yt-clean-player iframe {
+        /* Push YT top-left Author/Title, top-right Share & bottom-right Watch on YT outside the frame */
+        .multi-media-item.is-video .yt-clean-player .yt-clean-iframe-holder,
+        .multi-media-item.is-video .yt-clean-player iframe {
             position: absolute !important;
-            top: -75px !important;
-            left: 0 !important;
-            width: 100% !important;
-            height: calc(100% + 150px) !important;
-            min-height: 0 !important;
-            max-height: none !important;
+            top: 0 !important;
+            left: -120% !important;
+            width: 340% !important;
+            max-width: none !important;
+            height: 100% !important;
             border: none !important;
             z-index: 1;
+            pointer-events: none !important;
         }
         .yt-clean-poster {
             position: absolute;
@@ -1082,12 +1077,16 @@
             object-fit: cover;
             z-index: 2;
             opacity: 1;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.25s ease, filter 0.25s ease;
             pointer-events: none;
         }
-        /* Hide poster ONLY while actively playing; keep it visible on Pause & End to cover YT overlays */
+        /* Hide poster ONLY while actively playing; keep it visible when idle, paused, or ended */
         .yt-clean-player.is-playing .yt-clean-poster {
             opacity: 0;
+        }
+        .yt-clean-player.is-paused .yt-clean-poster {
+            opacity: 1;
+            filter: brightness(0.55);
         }
         .yt-clean-shield {
             position: absolute;
@@ -1099,14 +1098,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0, 0, 0, 0.22);
+            background: rgba(0, 0, 0, 0.18);
             transition: background 0.25s ease;
         }
         .yt-clean-player.is-playing .yt-clean-shield {
             background: transparent;
         }
         .yt-clean-player.is-paused .yt-clean-shield {
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(15, 23, 42, 0.35);
         }
         .yt-only-playpause-btn {
             width: 60px;
@@ -1140,19 +1139,39 @@
         .yt-clean-player.is-playing .yt-only-playpause-btn:hover {
             background: rgba(8, 102, 255, 0.95);
         }
-        /* While playing, move the Pause button neatly to the bottom-left corner */
-        .yt-clean-player.is-playing .yt-only-playpause-btn {
-            position: absolute;
-            bottom: 12px;
-            left: 12px;
-            width: 40px;
-            height: 40px;
-            font-size: 0.95rem;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1.5px solid rgba(255, 255, 255, 0.75);
+
+        /* === FACEBOOK POST & INSTAGRAM EMBED CONTAINERS === */
+        .multi-media-item.is-fb-post {
+            width: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            padding: 6px 0;
         }
-        .yt-clean-player.is-playing .yt-only-playpause-btn:hover {
-            background: rgba(8, 102, 255, 0.95);
+        .multi-media-item.is-fb-post iframe {
+            width: 100%;
+            max-width: 500px;
+            height: 480px;
+            min-height: 420px;
+            border: none;
+            display: block;
+            background: #ffffff;
+        }
+        .multi-media-item.is-insta {
+            width: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            padding: 6px 0;
+        }
+        .multi-media-item.is-insta iframe {
+            width: 100%;
+            max-width: 440px;
+            height: 540px;
+            min-height: 460px;
+            border: none;
+            display: block;
+            background: #ffffff;
         }
 
     </style>
@@ -1756,14 +1775,14 @@
                             
                             <div class="form-group" id="fg-media">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                    <label style="margin-bottom: 0;">Media Link (YouTube / Facebook / Direct URL)</label>
+                                    <label style="margin-bottom: 0;">Media Link (YouTube / Facebook / Instagram / Direct URL)</label>
                                     <button type="button" class="btn-media-add" onclick="addMediaLinkSlot()" title="Add another link">
                                         <i class="fa-solid fa-plus"></i> Add More Link
                                     </button>
                                 </div>
                                 <div id="mediaLinksContainer" style="display: flex; flex-direction: column; gap: 8px;">
                                     <div class="media-link-row" id="media-link-row-0" style="display: flex; gap: 6px; align-items: center;">
-                                        <input type="text" class="form-control media-link-input" placeholder="Paste YouTube, Facebook video link, or Direct URL" oninput="updateLivePreview()">
+                                        <input type="text" class="form-control media-link-input" placeholder="Paste YouTube, Facebook, Instagram post/reel link, or Image/Video URL" oninput="updateLivePreview()">
                                     </div>
                                 </div>
                             </div>
@@ -2770,36 +2789,153 @@
 
     function getYouTubeEmbedUrl(url) {
         let clean = url.trim();
-        let matchSrc = clean.match(/src=["']([^"']+)["']/);
+        let matchSrc = clean.match(/src=["']([^"']+)["']/i);
         if (matchSrc) clean = matchSrc[1];
 
         let id = '';
         if (clean.includes('youtu.be/')) {
             id = clean.split('youtu.be/')[1].split(/[?&#]/)[0];
-        } else if (clean.includes('youtube.com/embed/')) {
-            id = clean.split('youtube.com/embed/')[1].split(/[?&#]/)[0];
+        } else if (clean.includes('youtube.com/embed/') || clean.includes('youtube-nocookie.com/embed/')) {
+            id = clean.split('/embed/')[1].split(/[?&#]/)[0];
         } else if (clean.includes('youtube.com/shorts/')) {
             id = clean.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
         } else if (clean.includes('youtube.com/live/')) {
             id = clean.split('youtube.com/live/')[1].split(/[?&#]/)[0];
         } else if (clean.includes('v=')) {
-            id = clean.split('v=')[1].split('&')[0];
+            id = clean.split('v=')[1].split(/[&#]/)[0];
         }
         return id ? `https://www.youtube.com/embed/${id}` : null;
     }
 
-    function getFacebookEmbedUrl(url) {
+    function getFacebookEmbedInfo(url) {
         let clean = url.trim();
-        let matchSrc = clean.match(/src=["']([^"']+)["']/);
+        let matchSrc = clean.match(/src=["']([^"']+)["']/i);
         if (matchSrc) clean = matchSrc[1];
 
         if (clean.includes('facebook.com/plugins/video.php')) {
-            return clean;
+            return { type: 'video', isVertical: clean.includes('reel'), embedUrl: clean };
         }
-        if (clean.includes('facebook.com') || clean.includes('fb.watch')) {
-            return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&width=100%`;
+        if (clean.includes('facebook.com/plugins/post.php')) {
+            return { type: 'post', isVertical: false, embedUrl: clean };
+        }
+        if (clean.includes('facebook.com') || clean.includes('fb.watch') || clean.includes('fb.com')) {
+            const isReel = /\/reel\/|\/share\/r\//i.test(clean);
+            const isVideo = isReel || /fb\.watch|\/videos\/|\/watch|\/share\/v\/|video\.php/i.test(clean);
+            if (isVideo) {
+                return {
+                    type: 'video',
+                    isVertical: isReel,
+                    embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&width=500`
+                };
+            }
+            return {
+                type: 'post',
+                isVertical: false,
+                embedUrl: `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(clean)}&show_text=true&width=500`
+            };
         }
         return null;
+    }
+
+    function getInstagramEmbedInfo(url) {
+        let clean = url.trim();
+        // Support full Instagram blockquote or iframe embed snippets
+        const permaMatch = clean.match(/data-instgrm-permalink=["']([^"']+)["']/i);
+        if (permaMatch) clean = permaMatch[1];
+        const srcMatch = clean.match(/src=["']([^"']+)["']/i);
+        if (srcMatch) clean = srcMatch[1];
+
+        const igMatch = clean.match(/(?:instagram\.com|instagr\.am)\/(?:[A-Za-z0-9_.]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+        if (igMatch) {
+            let kind = igMatch[1].toLowerCase();
+            if (kind === 'reels') kind = 'reel';
+            const code = igMatch[2];
+            return {
+                isReel: (kind === 'reel'),
+                embedUrl: `https://www.instagram.com/${kind}/${code}/embed/`
+            };
+        }
+        return null;
+    }
+
+    function renderMedia(mediaInput) {
+        let items = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
+        items = items.filter(u => u && String(u).trim() !== '');
+        if (items.length === 0) return '';
+
+        const countClass = items.length <= 5 ? `count-${items.length}` : 'count-more';
+
+        return `
+            <div class="multi-media-grid ${countClass}">
+                ${items.map(url => {
+                    let clean = String(url).trim();
+                    let isVertical = clean.includes('/shorts/') || clean.includes('/reel/');
+                    let videoContainerClass = isVertical ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
+
+                    // 1. YouTube (Clean Play/Pause Only)
+                    let ytUrl = getYouTubeEmbedUrl(clean);
+                    if (ytUrl) {
+                        const vidId = extractYtVideoId(clean);
+                        if (vidId) {
+                            const uid = 'ytfeed_' + (++ytFeedCounter);
+                            return `
+                            <div class="${videoContainerClass}">
+                                <div class="yt-clean-player" id="${uid}" data-ytid="${vidId}">
+                                    <img class="yt-clean-poster" src="https://img.youtube.com/vi/${vidId}/hqdefault.jpg" alt="Video" referrerpolicy="no-referrer" decoding="async">
+                                    <div class="yt-clean-iframe-holder" id="${uid}_frame"></div>
+                                    <div class="yt-clean-shield" onclick="toggleFeedYtVideo('${uid}')">
+                                        <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
+                                            <i class="fa-solid fa-play"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>`;
+                        }
+                    }
+
+                    // 2. Facebook (Videos, Reels & Photo/Text Posts)
+                    let fbInfo = getFacebookEmbedInfo(clean);
+                    if (fbInfo) {
+                        if (fbInfo.type === 'video') {
+                            const fbClass = fbInfo.isVertical ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
+                            return `
+                            <div class="${fbClass}">
+                                <iframe src="${fbInfo.embedUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true"></iframe>
+                            </div>`;
+                        }
+                        return `
+                        <div class="multi-media-item is-fb-post">
+                            <iframe src="${fbInfo.embedUrl}" scrolling="yes" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true"></iframe>
+                        </div>`;
+                    }
+
+                    // 3. Instagram (Posts, Reels & Embed Snippets)
+                    let igInfo = getInstagramEmbedInfo(clean);
+                    if (igInfo) {
+                        return `
+                        <div class="multi-media-item is-insta">
+                            <iframe src="${igInfo.embedUrl}" scrolling="no" allowtransparency="true" allowfullscreen="true"></iframe>
+                        </div>`;
+                    }
+
+                    // 4. Direct HTML5 Video (.mp4, .webm, etc.)
+                    if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean)) {
+                        return `
+                        <div class="${videoContainerClass}">
+                            <video controls preload="metadata">
+                                <source src="${clean}">
+                                Your browser does not support HTML5 video.
+                            </video>
+                        </div>`;
+                    }
+
+                    // 5. Standard Image (Normalized + No-Referrer + Auto-Recovery)
+                    const safeImgUrl = normalizeImageUrl(clean);
+                    if (!safeImgUrl) return '';
+                    return `<div class="multi-media-item"><img src="${safeImgUrl}" referrerpolicy="no-referrer" decoding="async" onerror="handlePostImageError(this)"></div>`;
+                }).join('')}
+            </div>
+        `;
     }
 
     let ytFeedCounter = 0;
@@ -2903,7 +3039,7 @@
                         const startedAt = Date.now();
                         entry.revealTimer = setInterval(() => {
                             const t = event.target.getCurrentTime ? event.target.getCurrentTime() : 0;
-                            if (t > 0.35 || (Date.now() - startedAt) > 1400) {
+                            if (t > 0.6 || (Date.now() - startedAt) > 1500) {
                                 clearInterval(entry.revealTimer);
                                 el.classList.remove('is-paused');
                                 el.classList.add('is-playing');
@@ -2933,65 +3069,7 @@
         });
     }
 
-    function renderMedia(mediaInput) {
-        let items = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
-        items = items.filter(u => u && String(u).trim() !== '');
-        if (items.length === 0) return '';
-
-        const countClass = items.length <= 5 ? `count-${items.length}` : 'count-more';
-
-        return `
-            <div class="multi-media-grid ${countClass}">
-                ${items.map(url => {
-                    let clean = String(url).trim();
-                    let isVertical = clean.includes('/shorts/') || clean.includes('/reel/');
-                    let videoContainerClass = isVertical ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
-
-                    let ytUrl = getYouTubeEmbedUrl(clean);
-                    if (ytUrl) {
-                        const vidId = extractYtVideoId(clean);
-                        if (vidId) {
-                            const uid = 'ytfeed_' + (++ytFeedCounter);
-                            return `
-                            <div class="${videoContainerClass}">
-                                <div class="yt-clean-player" id="${uid}" data-ytid="${vidId}">
-                                    <img class="yt-clean-poster" src="https://img.youtube.com/vi/${vidId}/hqdefault.jpg" alt="Video" referrerpolicy="no-referrer" decoding="async">
-                                    <div class="yt-clean-iframe-holder" id="${uid}_frame"></div>
-                                    <div class="yt-clean-shield" onclick="toggleFeedYtVideo('${uid}')">
-                                        <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
-                                            <i class="fa-solid fa-play"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>`;
-                        }
-                    }
-
-                    let fbUrl = getFacebookEmbedUrl(clean);
-                    if (fbUrl) {
-                        return `
-                        <div class="${videoContainerClass}">
-                            <iframe src="${fbUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true"></iframe>
-                        </div>`;
-                    }
-
-                    if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean)) {
-                        return `
-                        <div class="${videoContainerClass}">
-                            <video controls preload="metadata">
-                                <source src="${clean}">
-                                Your browser does not support HTML5 video.
-                            </video>
-                        </div>`;
-                    }
-
-                    const safeImgUrl = normalizeImageUrl(clean);
-                    if (!safeImgUrl) return '';
-                    return `<div class="multi-media-item"><img src="${safeImgUrl}" referrerpolicy="no-referrer" decoding="async" onerror="handlePostImageError(this)"></div>`;
-                }).join('')}
-            </div>
-        `;
-    }
+    
 
     function renderAll(postsData, settingsData) {
         const container = document.getElementById('main-content');
@@ -4557,10 +4635,10 @@
                 if (isImg) {
                     hasImages = true;
                     addImageSlot(m);
-                } else if (m.startsWith('http') || m.includes('youtube') || m.includes('youtu.be') || m.includes('facebook.com') || m.includes('fb.watch')) {
-                  hasUrls = true;
-                  addMediaLinkSlot(m);
-                }
+                } else if (m.startsWith('http') || m.includes('youtube') || m.includes('youtu.be') || m.includes('facebook.com') || m.includes('fb.watch') || m.includes('fb.com') || m.includes('instagram.com') || m.includes('instagr.am')) {
+             hasUrls = true;
+             addMediaLinkSlot(m);
+           }
             });
 
             if (!hasUrls) {
@@ -5545,7 +5623,7 @@
         const themeBox = document.getElementById('radioNowPlayingTheme');
         if (themeBox && track && track.theme) {
             const themeSpan = themeBox.querySelector('span');
-            if (themeSpan) themeSpan.textContent = `🔊 : ${track.theme}`;
+            if (themeSpan) themeSpan.textContent = `🔊 Tap anywhere to play: ${track.theme}`;
             themeBox.classList.add('visible');
         }
 
@@ -5623,14 +5701,17 @@
     });
 
     function extractYtVideoId(url) {
-        if (!url) return null;
-        let clean = url.trim();
-        if (clean.includes('youtu.be/')) return clean.split('youtu.be/')[1].split(/[?&#]/)[0];
-        if (clean.includes('youtube.com/shorts/')) return clean.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
-        if (clean.includes('youtube.com/live/')) return clean.split('youtube.com/live/')[1].split(/[?&#]/)[0];
-        if (clean.includes('youtube.com/embed/')) return clean.split('youtube.com/embed/')[1].split(/[?&#]/)[0];
-        if (clean.includes('v=')) return clean.split('v=')[1].split('&')[0];
-        return null;
+    if (!url) return null;
+    let clean = url.trim();
+    const matchSrc = clean.match(/src=["']([^"']+)["']/i);
+    if (matchSrc) clean = matchSrc[1];
+
+    if (clean.includes('youtu.be/')) return clean.split('youtu.be/')[1].split(/[?&#]/)[0];
+    if (clean.includes('youtube.com/shorts/')) return clean.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
+    if (clean.includes('youtube.com/live/')) return clean.split('youtube.com/live/')[1].split(/[?&#]/)[0];
+    if (clean.includes('/embed/')) return clean.split('/embed/')[1].split(/[?&#]/)[0];
+    if (clean.includes('v=')) return clean.split('v=')[1].split(/[&#]/)[0];
+    return null;    
     }
 
     function setRadioUiPlaying(playing) {
@@ -6502,4 +6583,3 @@
     </script>
 </body>
 </html>
-
