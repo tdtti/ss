@@ -1644,9 +1644,24 @@
                                 <button type="button" id="btnPreviewRadio" class="btn-submit" style="background: #f59e0b; margin: 0; flex: 1;" onclick="previewRadioDraft()">▶ Preview Audio</button>
                                 <button type="button" id="btnUploadRadio" class="btn-submit" style="background: #0866FF; margin: 0; flex: 1;" onclick="uploadRadioTrack()">📤 Upload to Radio</button>
                             </div>
-                            <audio id="radioAdminPreviewPlayer" controls playsinline style="width: 100%; margin-top: 10px; display: none;"></audio>
-                            <div id="radioAdminYtPreviewBox" style="display: none; margin-top: 10px; border-radius: 8px; overflow: hidden; background: #000;"></div>
-                        </div>
+                            <div id="radioAdminPreviewWrap" style="display: none; margin-top: 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px;">
+                                <audio id="radioAdminPreviewPlayer" controls playsinline style="width: 100%; display: none;"></audio>
+                                <div id="radioAdminYtPreviewBox" style="display: none; border-radius: 8px; overflow: hidden; background: #000;"></div>
+
+                                <div id="radioPreviewActionsBar" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                                    <div id="radioAudioExtraBtns" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                        <button type="button" id="btnRadioPreviewSpeed" onclick="cycleRadioPreviewSpeed()" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 16px; padding: 5px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
+                                            ⚡ 1x Speed
+                                        </button>
+                                        <button type="button" id="btnRadioPreviewDownload" onclick="downloadRadioPreviewDraft()" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; border-radius: 16px; padding: 5px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
+                                            <i class="fa-solid fa-download"></i> Download
+                                        </button>
+                                    </div>
+                                    <button type="button" id="btnRadioPreviewDelete" onclick="deleteRadioPreviewDraft()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 16px; padding: 5px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; margin-left: auto;">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
 
                         <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Uploaded Radio Playlist Tracks:</strong>
                         <div id="adminRadioTrackList" style="display: flex; flex-direction: column; gap: 8px;">Loading tracks...</div>
@@ -5485,6 +5500,18 @@
     let recordedChunks = [];
     let radioDraftAudioData = "";
     let radioPreviewObjectUrl = "";
+    let radioDraftFileName = "";
+    const RADIO_PREVIEW_SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+    let radioPreviewSpeedIdx = 0;
+
+    function resetRadioPreviewSpeedUI() {
+        radioPreviewSpeedIdx = 0;
+        const speedBtn = document.getElementById('btnRadioPreviewSpeed');
+        const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+        if (previewAudio) previewAudio.playbackRate = 1;
+        if (speedBtn) speedBtn.innerText = "⚡ 1x Speed";
+    }
+
     let recInterval = null;
     let recSeconds = 0;
 
@@ -6004,12 +6031,20 @@
                 const blob = new Blob(recordedChunks, { type: actualMime });
                 setRadioPreviewObjectUrl(blob);
 
-                const previewAudio = document.getElementById('radioAdminPreviewPlayer');
-                if (previewAudio && radioPreviewObjectUrl) {
-                    previewAudio.src = radioPreviewObjectUrl;
-                    previewAudio.load();
-                    previewAudio.style.display = 'block';
-                }
+                const ext = actualMime.includes('mp4') ? 'm4a' : (actualMime.includes('ogg') ? 'ogg' : 'webm');
+             radioDraftFileName = `school-radio-recording.${ext}`;
+
+             const previewWrap = document.getElementById('radioAdminPreviewWrap');
+             const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+             const extraBtns = document.getElementById('radioAudioExtraBtns');
+             if (previewWrap) previewWrap.style.display = 'block';
+             if (extraBtns) extraBtns.style.display = 'flex';
+             resetRadioPreviewSpeedUI();
+             if (previewAudio && radioPreviewObjectUrl) {
+                 previewAudio.src = radioPreviewObjectUrl;
+                 previewAudio.load();
+                 previewAudio.style.display = 'block';
+             }
 
                 const reader = new FileReader();
                 reader.onloadend = () => {
@@ -6072,13 +6107,19 @@
             return;
         }
 
-        setRadioPreviewObjectUrl(file);
-        const previewAudio = document.getElementById('radioAdminPreviewPlayer');
-        if (previewAudio && radioPreviewObjectUrl) {
-            previewAudio.src = radioPreviewObjectUrl;
-            previewAudio.load();
-            previewAudio.style.display = 'block';
-        }
+        radioDraftFileName = file.name || "school-radio-audio.mp3";
+     setRadioPreviewObjectUrl(file);
+     const previewWrap = document.getElementById('radioAdminPreviewWrap');
+     const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+     const extraBtns = document.getElementById('radioAudioExtraBtns');
+     if (previewWrap) previewWrap.style.display = 'block';
+     if (extraBtns) extraBtns.style.display = 'flex';
+     resetRadioPreviewSpeedUI();
+     if (previewAudio && radioPreviewObjectUrl) {
+         previewAudio.src = radioPreviewObjectUrl;
+         previewAudio.load();
+         previewAudio.style.display = 'block';
+     }
 
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -6089,8 +6130,10 @@
     }
 
     function previewRadioDraft() {
+        const previewWrap = document.getElementById('radioAdminPreviewWrap');
         const previewAudio = document.getElementById('radioAdminPreviewPlayer');
         const ytPreviewBox = document.getElementById('radioAdminYtPreviewBox');
+        const extraBtns = document.getElementById('radioAudioExtraBtns');
 
         if (isRadioPlaying) {
             toggleSchoolRadio();
@@ -6103,6 +6146,8 @@
                 showCustomAlert("Please paste a valid YouTube URL first.");
                 return;
             }
+            if (previewWrap) previewWrap.style.display = 'block';
+            if (extraBtns) extraBtns.style.display = 'none';
             if (previewAudio) {
                 previewAudio.pause();
                 previewAudio.style.display = 'none';
@@ -6123,11 +6168,14 @@
                     : "Please select an audio file first.");
                 return;
             }
+            if (previewWrap) previewWrap.style.display = 'block';
+            if (extraBtns) extraBtns.style.display = 'flex';
             if (previewAudio) {
                 previewAudio.src = srcToPlay;
                 previewAudio.style.display = 'block';
                 previewAudio.muted = false;
                 previewAudio.volume = 1.0;
+                previewAudio.playbackRate = RADIO_PREVIEW_SPEEDS[radioPreviewSpeedIdx] || 1;
                 previewAudio.load();
                 const p = previewAudio.play();
                 if (p !== undefined) {
@@ -6140,6 +6188,9 @@
     }
 
     function stopRadioPreview() {
+        const previewWrap = document.getElementById('radioAdminPreviewWrap');
+        if (previewWrap) previewWrap.style.display = 'none';
+
         const previewAudio = document.getElementById('radioAdminPreviewPlayer');
         if (previewAudio) {
             previewAudio.pause();
@@ -6151,6 +6202,49 @@
         if (ytPreviewBox) {
             ytPreviewBox.innerHTML = '';
             ytPreviewBox.style.display = 'none';
+        }
+        resetRadioPreviewSpeedUI();
+    }
+
+    function cycleRadioPreviewSpeed() {
+        const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+        const speedBtn = document.getElementById('btnRadioPreviewSpeed');
+        radioPreviewSpeedIdx = (radioPreviewSpeedIdx + 1) % RADIO_PREVIEW_SPEEDS.length;
+        const nextSpeed = RADIO_PREVIEW_SPEEDS[radioPreviewSpeedIdx];
+        if (previewAudio) previewAudio.playbackRate = nextSpeed;
+        if (speedBtn) speedBtn.innerText = `⚡ ${nextSpeed}x Speed`;
+    }
+
+    function downloadRadioPreviewDraft() {
+        const srcUrl = radioPreviewObjectUrl || radioDraftAudioData;
+        if (!srcUrl) {
+            showCustomAlert("No recorded or uploaded audio available to download.");
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = srcUrl;
+        a.download = radioDraftFileName || `school-radio-${Date.now()}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    function deleteRadioPreviewDraft() {
+        stopRadioPreview();
+        radioDraftAudioData = "";
+        radioDraftFileName = "";
+        setRadioPreviewObjectUrl(null);
+
+        if (radioSourceMode === 'record') {
+            document.getElementById('radioRecTimer').innerText = "00:00";
+            document.getElementById('radioRecStatus').innerText = "🗑️ Recording deleted. Tap Start Recording to record again.";
+        } else if (radioSourceMode === 'file') {
+            const fileInp = document.getElementById('radioAudioFileInput');
+            if (fileInp) fileInp.value = "";
+            document.getElementById('radioFileStatus').innerText = "🗑️ Audio file deleted. Select a file (Max ~700 KB).";
+        } else if (radioSourceMode === 'youtube') {
+            const ytInp = document.getElementById('radioYtUrl');
+            if (ytInp) ytInp.value = "";
         }
     }
 
