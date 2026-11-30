@@ -216,13 +216,12 @@
         .fb-content { padding: 0 14px 10px 14px; }
         .fb-content h3 { font-size: 1rem; margin-bottom: 4px; color: var(--text-dark); }
         .fb-content p { font-size: 0.9rem; line-height: 1.45; white-space: pre-wrap; color: #374151; }
-        .fb-media { width: 100%; background: #050505; }
-        .fb-media img, .fb-media video { width: 100%; max-height: 100%; object-fit: cover; display: block; pointer-events: none;}
+        .fb-media { width: 100%; background: #f8fafc; }
+        .fb-media img, .fb-media video { width: 100%; display: block; pointer-events: none; }
 
-        /* Multi-Media Grid */
-        .multi-media-grid { display: grid; gap: 3px; width: 100%; background: #050505; overflow: hidden; border-radius: 4px; }
+        /* Multi-Media Grid (Clean Aspect Ratios & Zero Collapse) */
+        .multi-media-grid { display: grid; gap: 3px; width: 100%; background: #f1f5f9; overflow: hidden; border-radius: 4px; }
         .multi-media-grid.count-1 { grid-template-columns: 1fr; }
-        .multi-media-grid.count-1 .multi-media-item img { max-height: auto; object-fit: contain; }
         .multi-media-grid.count-2 { grid-template-columns: 1fr 1fr; }
         .multi-media-grid.count-3 { grid-template-columns: 1fr 1fr; }
         .multi-media-grid.count-3 .multi-media-item:first-child { grid-column: 1 / -1; }
@@ -241,14 +240,34 @@
             position: relative;
             width: 100%;
             overflow: hidden;
-            background: #000000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: #f8fafc;
+            display: block;
+        }
+        /* Clean uniform tiles for multi-image posts */
+        .multi-media-grid:not(.count-1) .multi-media-item:not(.is-video) {
+            aspect-ratio: 4 / 3;
+            min-height: 160px;
+            background: #e2e8f0;
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item:not(.is-video) img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* Single image displays cleanly in its natural proportion without cropping */
+        .multi-media-grid.count-1 .multi-media-item:not(.is-video) img {
+            width: 100%;
+            height: auto;
+            max-height: 640px;
+            object-fit: contain;
+            background: #f8fafc;
+            margin: 0 auto;
         }
         .multi-media-item.is-video {
             width: 100%;
             aspect-ratio: 16 / 9;
+            background: #000000;
         }
         .multi-media-item.is-video.is-vertical {
             aspect-ratio: 9 / 16;
@@ -264,8 +283,16 @@
             border: none !important;
             display: block;
         }
-        .multi-media-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .multi-media-item iframe { width: 100%; height: 100%; min-height: 240px; border: none; display: block; }
+        .img-unavailable-box {
+            padding: 24px 16px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #f8fafc;
+            border-top: 1px solid #eef1f5;
+        }
         @media (max-width: 520px) { .multi-media-grid.count-2, .multi-media-grid.count-3, .multi-media-grid.count-4 { grid-template-columns: 1fr; } }
 
         /* Social Bar */
@@ -314,7 +341,7 @@
         .birthday-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 12px; }
         .bday-item { position: relative; border-radius: 10px; height: auto; box-shadow: var(--shadow-subtle); background: #fff; display: flex; flex-direction: column; overflow: hidden; border: var(--border-subtle);}
         .bday-img-wrapper { position: relative; height: 190px; width: 100%; background: #f3f4f6; overflow: hidden;}
-        .bday-img-wrapper img { width: 100%; height: 100%; object-fit: cover; pointer-events: none;}
+        .bday-img-wrapper img { width: 100%; height: 100%; object-fit: cover; object-position: center top; pointer-events: none; }
         .bday-info { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); padding: 6px; text-align: center; color: #fff; border-radius: 6px;}
         .bday-info h5 { margin: 0; font-size: 0.95rem; font-weight: 700; text-transform: uppercase;}
         .bday-info p { margin: 0; font-size: 0.78rem; font-weight: 600; color: #e5e7eb; }
@@ -1020,6 +1047,93 @@
             .ed-body { padding: 12px; gap: 14px; }
             .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
         }
+
+        /* === CLEAN YOUTUBE PLAYER (ONLY PLAY & PAUSE BUTTON) === */
+        .yt-clean-player {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            overflow: hidden;
+        }
+        .yt-clean-iframe-holder,
+        .yt-clean-iframe-holder iframe {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            z-index: 1;
+        }
+        .yt-clean-poster {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+        .yt-clean-player.is-playing .yt-clean-poster,
+        .yt-clean-player.is-paused .yt-clean-poster {
+            opacity: 0;
+        }
+        .yt-clean-shield {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.22);
+            transition: background 0.25s ease;
+        }
+        .yt-clean-player.is-playing .yt-clean-shield {
+            background: transparent;
+        }
+        .yt-clean-player.is-paused .yt-clean-shield {
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+        .yt-only-playpause-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            background: rgba(8, 102, 255, 0.92);
+            color: #ffffff;
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+            transition: all 0.22s ease;
+        }
+        .yt-only-playpause-btn:hover {
+            transform: scale(1.08);
+            background: #0866FF;
+        }
+        /* While playing, move the Pause button neatly to the bottom-left corner */
+        .yt-clean-player.is-playing .yt-only-playpause-btn {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            width: 40px;
+            height: 40px;
+            font-size: 0.95rem;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+        }
+        .yt-clean-player.is-playing .yt-only-playpause-btn:hover {
+            background: rgba(8, 102, 255, 0.95);
+        }
+
     </style>
 </head>
 
@@ -2401,9 +2515,10 @@
                     if (typeof student[key] === 'string' && student[key].startsWith('http')) { rawImg = student[key]; break; }
                 }
             }
-            if (rawImg && rawImg.trim() !== '' && rawImg.indexOf('blank-profile') === -1 && rawImg.indexOf('placeholder') === -1) {
-                validPhotos.push(rawImg.trim());
-            }
+            const cleanPhoto = normalizeImageUrl(rawImg);
+         if (cleanPhoto && cleanPhoto.indexOf('blank-profile') === -1 && cleanPhoto.indexOf('placeholder') === -1) {
+             validPhotos.push(cleanPhoto);
+         }
         });
 
         if (validPhotos.length === 0) return null;
@@ -2499,21 +2614,137 @@
         });
     }
 
+    function normalizeImageUrl(rawUrl) {
+        if (!rawUrl) return "";
+        let clean = String(rawUrl).trim();
+        if (!clean || ['null', 'undefined', 'none', 'n/a', '-'].includes(clean.toLowerCase())) return "";
+
+        // 1. Extract URL if wrapped inside <img src="..."> or quotes
+        const srcMatch = clean.match(/src=["']([^"']+)["']/i);
+        if (srcMatch) clean = srcMatch[1].trim();
+        clean = clean.replace(/^["']|["']$/g, '').trim();
+
+        // 2. Clean whitespace/newlines inside Base64 data URIs and validate payload
+        if (/^data:image\//i.test(clean)) {
+            clean = clean.replace(/\s+/g, '');
+            const commaIdx = clean.indexOf(',');
+            if (commaIdx === -1 || clean.length <= commaIdx + 10) return "";
+            return clean;
+        }
+
+        // 3. Auto-prefix raw JPEG/PNG Base64 strings missing the data:image header
+        if (/^\/9j\//.test(clean)) return `data:image/jpeg;base64,${clean}`;
+        if (/^iVBORw0KGgo/.test(clean)) return `data:image/png;base64,${clean}`;
+
+        // 4. Convert Google Drive share/view/uc links into direct displayable thumbnail URLs
+        let driveId = "";
+        const dMatch1 = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+        const dMatch2 = clean.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
+        if (dMatch1) driveId = dMatch1[1];
+        else if (dMatch2) driveId = dMatch2[1];
+        if (driveId) {
+            return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
+        }
+
+        // 5. Encode stray spaces in external URLs
+        clean = clean.replace(/ /g, '%20');
+        return clean;
+    }
+
+    function handleSimpleImgError(img, mode) {
+        if (!img) return;
+        const src = img.getAttribute('src') || '';
+
+        // Retry once by upgrading http:// to https://
+        if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
+            img.dataset.upgradedHttps = '1';
+            img.src = src.replace(/^http:\/\//i, 'https://');
+            return;
+        }
+
+        img.onerror = null;
+        if (mode === 'cover') {
+            img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%230f172a'/><stop offset='50%' stop-color='%231e3a8a'/><stop offset='100%' stop-color='%230866FF'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)'/></svg>";
+        } else if (mode === 'logo') {
+            img.src = AUTHOR_PROFILES[0].avatar;
+        } else {
+            img.src = DEFAULT_PERSON_AVATAR;
+        }
+    }
+
+    function handlePostImageError(img) {
+        if (!img) return;
+        const src = img.getAttribute('src') || '';
+
+        // 1. Retry once by upgrading http:// to https://
+        if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
+            img.dataset.upgradedHttps = '1';
+            img.src = src.replace(/^http:\/\//i, 'https://');
+            return;
+        }
+
+        img.onerror = null;
+        const itemWrap = img.closest('.multi-media-item');
+        const grid = img.closest('.multi-media-grid');
+        const fbMedia = img.closest('.fb-media');
+        const postEl = img.closest('.fb-post');
+
+        // 2. Remove the dead/corrupted image tile cleanly
+        if (itemWrap) itemWrap.remove();
+
+        if (grid) {
+            const remaining = grid.querySelectorAll('.multi-media-item').length;
+            if (remaining > 0) {
+                // Re-balance the grid count class so remaining photos stay neat
+                grid.className = 'multi-media-grid ' + (remaining <= 5 ? `count-${remaining}` : 'count-more');
+            } else if (fbMedia) {
+                const hasText = postEl && (
+                    (postEl.querySelector('.fb-content p') && postEl.querySelector('.fb-content p').innerText.trim() !== '') ||
+                    (postEl.querySelector('.fb-content h3') && postEl.querySelector('.fb-content h3').innerText.trim() !== '')
+                );
+                if (hasText && postEl.getAttribute('data-section') !== 'Gallery') {
+                    // Hide empty media bar if the post already has title/text
+                    fbMedia.style.display = 'none';
+                } else {
+                    fbMedia.innerHTML = `<div class="img-unavailable-box">🖼️ Image unavailable from external source</div>`;
+                }
+            }
+        }
+    }
+
     function getMediaItems(item) {
         if (!item) return [];
         let list = [];
         if (Array.isArray(item.MediaLinks)) {
             list = item.MediaLinks.filter(Boolean);
-        } else if (typeof item.MediaLinks === 'string') {
+        } else if (typeof item.MediaLinks === 'string' && item.MediaLinks.trim() !== '') {
+            const rawStr = item.MediaLinks.trim();
             try {
-                const parsed = JSON.parse(item.MediaLinks);
+                const parsed = JSON.parse(rawStr);
                 if (Array.isArray(parsed)) list = parsed.filter(Boolean);
-            } catch(e) {}
+                else if (typeof parsed === 'string') list = [parsed];
+            } catch(e) {
+                if (rawStr.startsWith('data:image')) {
+                    list = [rawStr];
+                } else {
+                    list = rawStr.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                }
+            }
         }
-        if (list.length === 0 && item.MediaLink) {
-            list = [item.MediaLink];
+        if (list.length === 0) {
+            const fallbackSingle = item.MediaLink || item.ImageLink || item['Image Link'] || item.Image || item.Photo || "";
+            if (fallbackSingle && typeof fallbackSingle === 'string') {
+                const trimmed = fallbackSingle.trim();
+                if (trimmed.startsWith('data:image')) {
+                    list = [trimmed];
+                } else if (trimmed.includes('\n') || trimmed.includes(',http')) {
+                    list = trimmed.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                } else {
+                    list = [trimmed];
+                }
+            }
         }
-        return list;
+        return list.map(u => normalizeImageUrl(u)).filter(Boolean);
     }
 
     function getYouTubeEmbedUrl(url) {
@@ -2550,6 +2781,137 @@
         return null;
     }
 
+    let ytFeedCounter = 0;
+    const feedYtPlayers = {};
+    const ytFeedInitQueue = [];
+
+    function toggleFeedYtVideo(uid) {
+        const wrap = document.getElementById(uid);
+        if (!wrap) return;
+        const vidId = wrap.getAttribute('data-ytid');
+        if (!vidId) return;
+
+        if (window.location.protocol === 'file:') {
+            showCustomAlert("⚠️ YouTube playback requires hosting over https:// or http:// (it cannot play from local file:// storage).");
+            return;
+        }
+
+        // If player is not mounted yet, create it with controls=0 & no branding/extras
+        if (!feedYtPlayers[uid]) {
+            const btnIcon = wrap.querySelector('.yt-only-playpause-btn i');
+            if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+            const mountFn = () => mountCleanFeedYtPlayer(uid, vidId);
+            if (window.YT && window.YT.Player) {
+                mountFn();
+            } else {
+                ytFeedInitQueue.push(mountFn);
+                ensureYouTubeApiAndInit();
+            }
+            return;
+        }
+
+        const entry = feedYtPlayers[uid];
+        if (!entry.ready || !entry.player) return;
+
+        const state = entry.player.getPlayerState ? entry.player.getPlayerState() : -1;
+        if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
+            entry.player.pauseVideo();
+        } else {
+            pauseAllOtherFeedYtVideos(uid);
+            entry.player.playVideo();
+        }
+    }
+
+    function pauseAllOtherFeedYtVideos(activeUid) {
+        Object.keys(feedYtPlayers).forEach(id => {
+            if (id !== activeUid && feedYtPlayers[id]?.ready && feedYtPlayers[id]?.player) {
+                try {
+                    const st = feedYtPlayers[id].player.getPlayerState();
+                    if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
+                        feedYtPlayers[id].player.pauseVideo();
+                    }
+                } catch(e) {}
+            }
+        });
+    }
+
+    function mountCleanFeedYtPlayer(uid, vidId) {
+        if (feedYtPlayers[uid]) return;
+        const wrap = document.getElementById(uid);
+        if (!wrap) return;
+
+        pauseAllOtherFeedYtVideos(uid);
+        feedYtPlayers[uid] = { player: null, ready: false, revealTimer: null };
+
+        const pVars = {
+            autoplay: 1,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            iv_load_policy: 3,
+            playsinline: 1,
+            rel: 0,
+            enablejsapi: 1
+        };
+        if (window.location.protocol.startsWith('http')) {
+            pVars.origin = window.location.origin;
+        }
+
+        const holderId = `${uid}_frame`;
+        feedYtPlayers[uid].player = new YT.Player(holderId, {
+            videoId: vidId,
+            playerVars: pVars,
+            events: {
+                onReady: (event) => {
+                    if (!feedYtPlayers[uid]) return;
+                    feedYtPlayers[uid].ready = true;
+                    event.target.unMute();
+                    event.target.setVolume(100);
+                    event.target.playVideo();
+                },
+                onStateChange: (event) => {
+                    const el = document.getElementById(uid);
+                    const entry = feedYtPlayers[uid];
+                    if (!el || !entry) return;
+                    const btnIcon = el.querySelector('.yt-only-playpause-btn i');
+
+                    if (event.data === YT.PlayerState.PLAYING) {
+                        // Hold poster briefly (~350ms) to mask YouTube's startup title/share splash
+                        clearInterval(entry.revealTimer);
+                        const startedAt = Date.now();
+                        entry.revealTimer = setInterval(() => {
+                            const t = event.target.getCurrentTime ? event.target.getCurrentTime() : 0;
+                            if (t > 0.35 || (Date.now() - startedAt) > 1400) {
+                                clearInterval(entry.revealTimer);
+                                el.classList.remove('is-paused');
+                                el.classList.add('is-playing');
+                                if (btnIcon) btnIcon.className = 'fa-solid fa-pause';
+                            }
+                        }, 100);
+                    } else if (event.data === YT.PlayerState.PAUSED) {
+                        clearInterval(entry.revealTimer);
+                        el.classList.remove('is-playing');
+                        el.classList.add('is-paused');
+                        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+                    } else if (event.data === YT.PlayerState.ENDED) {
+                        clearInterval(entry.revealTimer);
+                        el.classList.remove('is-playing', 'is-paused');
+                        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+                    }
+                },
+                onError: () => {
+                    const el = document.getElementById(uid);
+                    if (el) {
+                        el.classList.remove('is-playing', 'is-paused');
+                        const btnIcon = el.querySelector('.yt-only-playpause-btn i');
+                        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+                    }
+                }
+            }
+        });
+    }
+
     function renderMedia(mediaInput) {
         let items = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
         items = items.filter(u => u && String(u).trim() !== '');
@@ -2566,10 +2928,22 @@
 
                     let ytUrl = getYouTubeEmbedUrl(clean);
                     if (ytUrl) {
-                        return `
-                        <div class="${videoContainerClass}">
-                            <iframe src="${ytUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                        </div>`;
+                        const vidId = extractYtVideoId(clean);
+                        if (vidId) {
+                            const uid = 'ytfeed_' + (++ytFeedCounter);
+                            return `
+                            <div class="${videoContainerClass}">
+                                <div class="yt-clean-player" id="${uid}" data-ytid="${vidId}">
+                                    <img class="yt-clean-poster" src="https://img.youtube.com/vi/${vidId}/hqdefault.jpg" alt="Video" referrerpolicy="no-referrer" decoding="async">
+                                    <div class="yt-clean-iframe-holder" id="${uid}_frame"></div>
+                                    <div class="yt-clean-shield" onclick="toggleFeedYtVideo('${uid}')">
+                                        <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
+                                            <i class="fa-solid fa-play"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>`;
+                        }
                     }
 
                     let fbUrl = getFacebookEmbedUrl(clean);
@@ -2590,7 +2964,9 @@
                         </div>`;
                     }
 
-                    return `<div class="multi-media-item"><img src="${clean}" loading="lazy" decoding="async"></div>`;
+                    const safeImgUrl = normalizeImageUrl(clean);
+                    if (!safeImgUrl) return '';
+                    return `<div class="multi-media-item"><img src="${safeImgUrl}" referrerpolicy="no-referrer" decoding="async" onerror="handlePostImageError(this)"></div>`;
                 }).join('')}
             </div>
         `;
@@ -2610,8 +2986,18 @@
             profileImg = dailyPhoto ? dailyPhoto : defaultLogo; 
         }
 
-        document.getElementById('ui-cover').src = coverImg;
-        document.getElementById('ui-profile').src = profileImg;
+        const coverEl = document.getElementById('ui-cover');
+     const profileEl = document.getElementById('ui-profile');
+     if (coverEl) {
+         coverEl.referrerPolicy = 'no-referrer';
+         coverEl.onerror = function() { handleSimpleImgError(this, 'cover'); };
+         coverEl.src = normalizeImageUrl(coverImg) || defaultCover;
+     }
+     if (profileEl) {
+         profileEl.referrerPolicy = 'no-referrer';
+         profileEl.onerror = function() { handleSimpleImgError(this, 'logo'); };
+         profileEl.src = normalizeImageUrl(profileImg) || defaultLogo;
+     }
 
         const notices = postsData.filter(i => i.Section === "Scrolling");
         if (notices.length > 0) {
@@ -2766,7 +3152,7 @@
         <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" id="${postIdStr}" data-docid="${item.id}">
             ${showHeader ? `
             <div class="fb-header">
-                <img src="${author.avatar}" class="fb-avatar" loading="lazy" decoding="async">
+                <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                 <div class="fb-header-info">
                     <strong>${author.name} <span style="color:var(--accent-blue);font-weight:700;">• ${item.Section}${item.SubSection ? ' (' + item.SubSection + ')' : ''}</span></strong>
                     <span>${displayDate} • <b style="color:var(--accent-blue);">${timeAgoStr}</b></span>
@@ -2808,7 +3194,7 @@
                 <div class="comment-list">
                     ${comments.map(c => `
                         <div class="comment-item" id="comment-${c.id}">
-                            <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" loading="lazy" decoding="async">
+                            <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                             <div class="c-bubble">
                                 <strong>${c.name} <span>${timeAgo(c.date)}</span></strong>
                                 <p>${c.text}</p>
@@ -3456,7 +3842,7 @@
                     if (typeof student[key] === 'string' && student[key].startsWith('http')) { rawImg = student[key]; break; }
                 }
             }
-            const imgLink = (rawImg && rawImg.trim() !== '') ? rawImg.trim() : DEFAULT_PERSON_AVATAR;
+            const imgLink = normalizeImageUrl(rawImg) || DEFAULT_PERSON_AVATAR;
 
             let reacts = {like:0, love:0, clap:0};
             if (student.Reactions) { try { reacts = typeof student.Reactions === 'string' ? JSON.parse(student.Reactions) : student.Reactions; } catch(e){} }
@@ -3475,7 +3861,7 @@
             html += `
 <div class="bday-item" id="${postIdStr}" data-docid="${student.id}">
     <div class="bday-img-wrapper">
-        <img src="${imgLink}" alt="${sName}" loading="lazy" decoding="async">
+        <img src="${imgLink}" alt="${sName}" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
         <div class="bday-info">
             <h5>${sName}</h5>
             <p>${sClass}${sDiv}</p>
@@ -3517,7 +3903,7 @@
         <div class="comment-list">
             ${comments.map(c => `
                 <div class="comment-item" id="comment-${postIdStr}-${c.id}">
-                    <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" loading="lazy" decoding="async">
+                    <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                     <div class="c-bubble">
                         <strong>${c.name} <span>${timeAgo(c.date)}</span></strong>
                         <p>${c.text}</p>
@@ -5024,6 +5410,10 @@
 
     window.onYouTubeIframeAPIReady = function() {
         initYouTubeRadioPlayer();
+        while (ytFeedInitQueue.length > 0) {
+            const fn = ytFeedInitQueue.shift();
+            if (typeof fn === 'function') fn();
+        }
     };
 
     function initYouTubeRadioPlayer() {
