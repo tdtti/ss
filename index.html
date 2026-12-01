@@ -179,7 +179,7 @@
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
         }
-        .profile-pic-container { max-width: 850px; margin: 0 auto; position: relative; display: flex; align-items: flex-end; padding: 0 16px; margin-top: -60px; z-index: 9500; }
+        .profile-pic-container { max-width: 850px; margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
         .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer;}
         .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px;}
         
@@ -204,7 +204,7 @@
         }
         .search-container input:focus { border-color: #000000; background: #fff; }
 
-        /* Custom Click-Stable Section Dropdown (Fixes Chrome Click-and-Hold Bug) */
+        /* Custom Click-Stable Section Dropdown */
         .custom-sec-dropdown {
             position: relative;
             flex-shrink: 0;
@@ -306,22 +306,29 @@
             overflow: hidden; display: flex; flex-direction: column; margin-bottom: 2px;
         }
         .fb-header { display: flex; align-items: center; padding: 10px 14px; gap: 10px; }
-        .fb-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid #e5e7eb; pointer-events: none; background: #f3f4f6; }
-        .fb-header-info { display: flex; flex-direction: column; justify-content: center; }
-        .fb-header-info strong { font-size: 0.9rem; font-weight: 700; color: var(--text-dark); }
-        .fb-header-info span { font-size: 0.76rem; color: var(--text-gray); }
+        .fb-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid #e5e7eb; pointer-events: none; background: #f3f4f6; flex-shrink: 0; }
+        .fb-header-info { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+        .fb-header-info strong { font-size: 0.9rem; font-weight: 700; color: var(--text-dark); line-height: 1.3; word-break: break-word; }
+        .fb-header-info strong .post-sec-pill { font-size: 0.8rem; color: var(--accent-blue); font-weight: 700; }
+        .fb-header-info > span { font-size: 0.76rem; color: var(--text-gray); margin-top: 1px; }
         .fb-content { padding: 0 14px 10px 14px; }
-        .fb-content h3 { font-size: 1rem; margin-bottom: 4px; color: var(--text-dark); }
-        .fb-content p { font-size: 0.9rem; line-height: 1.45; white-space: pre-wrap; color: #374151; }
-        .fb-media { width: 100%; background: #f8fafc; }
-        .fb-media img, .fb-media video { width: 100%; display: block; pointer-events: none; }
+        .fb-content h3 { font-size: 1rem; margin-bottom: 4px; color: var(--text-dark); word-break: break-word; overflow-wrap: anywhere; }
+        .fb-content p { font-size: 0.9rem; line-height: 1.48; white-space: pre-wrap; color: #374151; word-break: break-word; overflow-wrap: anywhere; }
+        .fb-media { width: 100%; background: transparent; overflow: hidden; }
+        
 
-        /* Multi-Media Grid (Clean Aspect Ratios & Zero Collapse) */
-        .multi-media-grid { display: grid; gap: 3px; width: 100%; background: #f1f5f9; overflow: hidden; border-radius: 4px; }
+        /* === UNIFORM / ORIGINAL-ASPECT MEDIA GRID (100% VIEWABLE ON ALL DEVICES, ZERO BLACK SPACES) === */
+        .multi-media-grid {
+            display: grid;
+            gap: 3px;
+            width: 100%;
+            background: transparent;
+            overflow: hidden;
+        }
         .multi-media-grid.count-1 { grid-template-columns: 1fr; }
         .multi-media-grid.count-2 { grid-template-columns: 1fr 1fr; }
         .multi-media-grid.count-3 { grid-template-columns: 1fr 1fr; }
-        .multi-media-grid.count-3 .multi-media-item:first-child { grid-column: 1 / -1; }
+        .multi-media-grid.count-3 .multi-media-item:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
         .multi-media-grid.count-4 { grid-template-columns: 1fr 1fr; }
         .multi-media-grid.count-5, .multi-media-grid.count-more { grid-template-columns: repeat(6, 1fr); }
         .multi-media-grid.count-5 .multi-media-item:nth-child(1),
@@ -337,50 +344,40 @@
             position: relative;
             width: 100%;
             overflow: hidden;
-            background: #f8fafc;
+            background: #000000;
             display: block;
         }
-        /* Clean uniform tiles for multi-image posts */
-        .multi-media-grid:not(.count-1) .multi-media-item:not(.is-video) {
+
+        /* Single Media (count-1): Exact original ratio; portrait scales cleanly to viewport on all devices */
+        .multi-media-grid.count-1 .multi-media-item.is-image {
             aspect-ratio: 4 / 3;
-            min-height: 160px;
-            background: #e2e8f0;
+            background: #f8fafc;
         }
-        .multi-media-grid:not(.count-1) .multi-media-item:not(.is-video) img {
+        .multi-media-grid.count-1 .multi-media-item.is-video,
+        .multi-media-grid.count-1 .multi-media-item.is-fb-video {
+            aspect-ratio: 16 / 9;
+        }
+        .multi-media-grid.count-1 .multi-media-item.is-vertical {
+            aspect-ratio: 9 / 16;
+            max-width: min(420px, 44vh);
+            margin: 0 auto;
+            border-radius: 10px;
+        }
+
+        /* Multi-Media Posts (count-2+): Uniform 1:1 tiles for Images, Videos & Mixed Image+Video */
+        .multi-media-grid:not(.count-1) .multi-media-item {
+            aspect-ratio: 1 / 1;
+        }
+
+        .multi-media-item img,
+        .multi-media-item video {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
+            pointer-events: none;
         }
-        /* Single image displays cleanly in its natural proportion without cropping */
-        .multi-media-grid.count-1 .multi-media-item:not(.is-video) img {
-            width: 100%;
-            height: auto;
-            max-height: 640px;
-            object-fit: contain;
-            background: #f8fafc;
-            margin: 0 auto;
-        }
-        .multi-media-item.is-video {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            background: #000000;
-        }
-        .multi-media-item.is-video.is-vertical {
-            aspect-ratio: 9 / 16;
-            max-height: 560px;
-            margin: 0 auto;
-        }
-        .multi-media-item.is-video iframe,
-        .multi-media-item.is-video video {
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            border: none !important;
-            display: block;
-        }
-        .multi-media-item iframe { width: 100%; height: 100%; min-height: 240px; border: none; display: block; }
+
         .img-unavailable-box {
             padding: 24px 16px;
             text-align: center;
@@ -390,7 +387,6 @@
             background: #f8fafc;
             border-top: 1px solid #eef1f5;
         }
-        @media (max-width: 520px) { .multi-media-grid.count-2, .multi-media-grid.count-3, .multi-media-grid.count-4 { grid-template-columns: 1fr; } }
 
         /* Social Bar */
         .social-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: #ffffff; border-top: 1px solid #f3f4f6; }
@@ -690,7 +686,7 @@
         .social-btn.reacted-clap { color: #f59e0b !important; }
 
         /* === SCHOOL RADIO HEADER WIDGET === */
-        .profile-pic-container { justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        
         .profile-left-wrap { display: flex; align-items: flex-end; }
         .radio-sticky-anchor {
             margin-left: auto;
@@ -1137,12 +1133,7 @@
         }
         .ed-wa-pill:hover { transform: scale(1.03); }
 
-        @media (max-width: 520px) {
-            .ed-body { padding: 12px; gap: 14px; }
-            .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
-        }
-
-        /* === CLEAN YOUTUBE PLAYER (ONLY PLAY & PAUSE BUTTON) === */
+        /* === CLEAN VIDEO PLAYERS (PLAY/PAUSE ONLY — ZERO SLIDER BAR, MORE, SPEED, VOLUME, FULLSCREEN OR RESIZE) === */
         .yt-clean-player {
             position: relative;
             width: 100%;
@@ -1150,19 +1141,39 @@
             background: #000000;
             overflow: hidden;
         }
-        /* Push YT top-left Author/Title, top-right Share & bottom-right Watch on YT outside the frame */
+
+        /* YouTube Tall-Iframe Technique: 100% uncropped video in center; 120px top/bottom pushes More/Slider/Title out */
         .multi-media-item.is-video .yt-clean-player .yt-clean-iframe-holder,
         .multi-media-item.is-video .yt-clean-player iframe {
             position: absolute !important;
-            top: 0 !important;
-            left: -120% !important;
-            width: 340% !important;
+            top: 50% !important;
+            left: 50% !important;
+            width: 100% !important;
+            height: calc(100% + 240px) !important;
             max-width: none !important;
-            height: 100% !important;
+            transform: translate(-50%, -50%) !important;
             border: none !important;
             z-index: 1;
             pointer-events: none !important;
         }
+
+        /* Multi-grid (1:1 tile) YouTube: fill square edge-to-edge + keep 240px vertical UI buffer */
+        .multi-media-grid:not(.count-1) .multi-media-item.is-video:not(.is-vertical) .yt-clean-player .yt-clean-iframe-holder,
+        .multi-media-grid:not(.count-1) .multi-media-item.is-video:not(.is-vertical) .yt-clean-player iframe {
+            width: 177.8% !important;
+            height: calc(100% + 240px) !important;
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item.is-video.is-vertical .yt-clean-player .yt-clean-iframe-holder,
+        .multi-media-grid:not(.count-1) .multi-media-item.is-video.is-vertical .yt-clean-player iframe {
+            width: 100% !important;
+            height: calc(177.8% + 240px) !important;
+        }
+        .multi-media-grid.count-3 .multi-media-item.is-video:not(.is-vertical):first-child .yt-clean-player .yt-clean-iframe-holder,
+        .multi-media-grid.count-3 .multi-media-item.is-video:not(.is-vertical):first-child .yt-clean-player iframe {
+            width: 100% !important;
+            height: calc(100% + 240px) !important;
+        }
+
         .yt-clean-poster {
             position: absolute;
             inset: 0;
@@ -1174,14 +1185,9 @@
             transition: opacity 0.25s ease, filter 0.25s ease;
             pointer-events: none;
         }
-        /* Hide poster ONLY while actively playing; keep it visible when idle, paused, or ended */
-        .yt-clean-player.is-playing .yt-clean-poster {
-            opacity: 0;
-        }
-        .yt-clean-player.is-paused .yt-clean-poster {
-            opacity: 1;
-            filter: brightness(0.55);
-        }
+        .yt-clean-player.is-playing .yt-clean-poster { opacity: 0; }
+        .yt-clean-player.is-paused .yt-clean-poster { opacity: 1; filter: brightness(0.55); }
+
         .yt-clean-shield {
             position: absolute;
             inset: 0;
@@ -1192,23 +1198,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0, 0, 0, 0.18);
+            background: rgba(0, 0, 0, 0.14);
             transition: background 0.25s ease;
         }
-        .yt-clean-player.is-playing .yt-clean-shield {
-            background: transparent;
-        }
-        .yt-clean-player.is-paused .yt-clean-shield {
-            background: rgba(15, 23, 42, 0.35);
-        }
+        .yt-clean-player.is-playing .yt-clean-shield { background: transparent; }
+        .yt-clean-player.is-paused .yt-clean-shield { background: rgba(15, 23, 42, 0.35); }
+
         .yt-only-playpause-btn {
-            width: 60px;
-            height: 60px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.92);
             background: rgba(8, 102, 255, 0.92);
             color: #ffffff;
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1216,59 +1219,117 @@
             box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
             transition: all 0.22s ease;
         }
-        .yt-only-playpause-btn:hover {
-            transform: scale(1.08);
-            background: #0866FF;
-        }
+        .yt-only-playpause-btn:hover { transform: scale(1.08); background: #0866FF; }
         .yt-clean-player.is-playing .yt-only-playpause-btn {
             position: absolute;
             bottom: 12px;
             left: 12px;
-            width: 40px;
-            height: 40px;
-            font-size: 0.95rem;
+            width: 38px;
+            height: 38px;
+            font-size: 0.9rem;
             background: rgba(15, 23, 42, 0.72);
             border: 1.5px solid rgba(255, 255, 255, 0.75);
         }
-        .yt-clean-player.is-playing .yt-only-playpause-btn:hover {
-            background: rgba(8, 102, 255, 0.95);
+        .yt-clean-player.is-playing .yt-only-playpause-btn:hover { background: rgba(8, 102, 255, 0.95); }
+
+        /* === FACEBOOK VIDEO / REEL (PROPORTIONAL OVERSCAN PUSHES SLIDER, SPEED, VOLUME, FULLSCREEN & MORE OUTSIDE) === */
+        .multi-media-item.is-fb-video iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: calc(100% + 228px);
+            height: calc(100% + 128px);
+            transform: translate(-50%, -50%);
+            border: none;
+            display: block;
+            background: #000000;
+        }
+        .multi-media-grid.count-1 .multi-media-item.is-fb-video.is-vertical iframe {
+            width: calc(100% + 72px);
+            height: calc(100% + 128px);
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item.is-fb-video:not(.is-vertical) iframe {
+            width: calc(177.8% + 228px);
+            height: calc(100% + 128px);
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item.is-fb-video.is-vertical iframe {
+            width: calc(100% + 72px);
+            height: calc(177.8% + 128px);
+        }
+        .multi-media-grid.count-3 .multi-media-item.is-fb-video:not(.is-vertical):first-child iframe {
+            width: calc(100% + 228px);
+            height: calc(100% + 128px);
         }
 
-        /* === FACEBOOK POST & INSTAGRAM EMBED CONTAINERS === */
-        .multi-media-item.is-fb-post {
-            width: 100%;
+        .multi-media-grid.count-1 .multi-media-item.is-fb-post {
+            aspect-ratio: 4 / 3;
             background: #ffffff;
-            display: flex;
-            justify-content: center;
-            padding: 6px 0;
         }
         .multi-media-item.is-fb-post iframe {
+            position: absolute;
+            top: -68px;
+            left: 50%;
+            transform: translateX(-50%);
             width: 100%;
-            max-width: 500px;
-            height: 480px;
-            min-height: 420px;
-            border: none;
-            display: block;
-            background: #ffffff;
-        }
-        .multi-media-item.is-insta {
-            width: 100%;
-            background: #ffffff;
-            display: flex;
-            justify-content: center;
-            padding: 6px 0;
-        }
-        .multi-media-item.is-insta iframe {
-            width: 100%;
-            max-width: 440px;
-            height: 540px;
-            min-height: 460px;
+            max-width: 540px;
+            height: calc(100% + 145px);
             border: none;
             display: block;
             background: #ffffff;
         }
 
+        /* === INSTAGRAM POST & REEL (HIDES PROFILE, PROGRESS SLIDER, VOLUME & LIKE/COMMENT/SHARE) === */
+        .multi-media-grid.count-1 .multi-media-item.is-insta:not(.is-vertical) {
+            aspect-ratio: 1 / 1;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+        .multi-media-item.is-insta iframe {
+            position: absolute;
+            top: -58px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            height: calc(100% + 235px);
+            border: none;
+            display: block;
+        }
+        .multi-media-item.is-insta.is-vertical iframe {
+            top: -60px;
+            width: calc(100% + 56px);
+            height: calc(100% + 275px);
+        }
+
+        .embed-edge-guard-top,
+        .embed-edge-guard-bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            z-index: 4;
+            background: transparent;
+        }
+        .embed-edge-guard-top { top: 0; height: 28px; }
+        .embed-edge-guard-bottom { bottom: 0; height: 48px; }
+        .embed-static-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            background: transparent;
+        }
+
+        /* Single Consolidated Mobile Media Query */
+        @media (max-width: 520px) {
+            .multi-media-grid.count-1 .multi-media-item.is-vertical {
+                max-width: 100%;
+                border-radius: 0;
+            }
+            .ed-body { padding: 12px; gap: 14px; }
+            .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
+        }
     </style>
+    
 </head>
 
 <body class="web-protected">
@@ -2568,7 +2629,8 @@
 
         if (allMedia.length > 0) {
             mediaArea.style.display = 'block';
-            mediaArea.innerHTML = renderMedia(allMedia);
+            mediaArea.innerHTML = renderMedia(allMedia);            
+            setTimeout(syncFbVideoEmbedSizes, 80);
         } else {
             mediaArea.style.display = 'none';
             mediaArea.innerHTML = '';
@@ -2892,7 +2954,8 @@
                 if (rawStr.startsWith('data:image')) {
                     list = [rawStr];
                 } else {
-                    list = rawStr.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                    // Only split on newlines or commas followed by a new URL/data URI
+                    list = rawStr.split(/\n+|,(?=\s*(?:https?:\/\/|data:image|<iframe|<blockquote))/i).map(s => s.trim()).filter(Boolean);
                 }
             }
         }
@@ -2903,13 +2966,13 @@
                 if (trimmed.startsWith('data:image')) {
                     list = [trimmed];
                 } else if (trimmed.includes('\n') || trimmed.includes(',http')) {
-                    list = trimmed.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                    list = trimmed.split(/\n+|,(?=\s*(?:https?:\/\/|data:image))/i).map(s => s.trim()).filter(Boolean);
                 } else {
                     list = [trimmed];
                 }
             }
         }
-        return list.map(u => normalizeImageUrl(u)).filter(Boolean);
+        return [...new Set(list.map(u => normalizeImageUrl(u)).filter(Boolean))];
     }
 
     function getYouTubeEmbedUrl(url) {
@@ -2937,26 +3000,38 @@
         let matchSrc = clean.match(/src=["']([^"']+)["']/i);
         if (matchSrc) clean = matchSrc[1];
 
+        // Read explicit width & height if present in Facebook embed URL/snippet
+        let wMatch = clean.match(/[?&]width=(\d+)/i);
+        let hMatch = clean.match(/[?&]height=(\d+)/i);
+        let ratio = (wMatch && hMatch && Number(hMatch[1]) > 0)
+            ? (Number(wMatch[1]) / Number(hMatch[1]))
+            : null;
+
+        const isForcedPortrait = /\/reel\/|\/share\/r\/|#vertical|#portrait/i.test(clean);
+        const isVertical = isForcedPortrait || (ratio !== null && ratio < 0.95);
+        const cleanHref = clean.replace(/#(vertical|portrait|landscape)$/i, '');
+
         if (clean.includes('facebook.com/plugins/video.php')) {
-            return { type: 'video', isVertical: clean.includes('reel'), embedUrl: clean };
+            return { type: 'video', isVertical, ratio: ratio || (isVertical ? 9/16 : 16/9), embedUrl: clean };
         }
         if (clean.includes('facebook.com/plugins/post.php')) {
-            return { type: 'post', isVertical: false, embedUrl: clean };
+            return { type: 'post', isVertical: false, ratio: 4/3, embedUrl: clean };
         }
         if (clean.includes('facebook.com') || clean.includes('fb.watch') || clean.includes('fb.com')) {
-            const isReel = /\/reel\/|\/share\/r\//i.test(clean);
-            const isVideo = isReel || /fb\.watch|\/videos\/|\/watch|\/share\/v\/|video\.php/i.test(clean);
+            const isVideo = isForcedPortrait || /fb\.watch|\/videos\/|\/watch|\/share\/v\/|video\.php/i.test(clean);
             if (isVideo) {
                 return {
                     type: 'video',
-                    isVertical: isReel,
-                    embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&width=500`
+                    isVertical,
+                    ratio: ratio || (isVertical ? 9/16 : 16/9),
+                    embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanHref)}&show_text=false`
                 };
             }
             return {
                 type: 'post',
                 isVertical: false,
-                embedUrl: `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(clean)}&show_text=true&width=500`
+                ratio: 4/3,
+                embedUrl: `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(cleanHref)}&show_text=false&width=500`
             };
         }
         return null;
@@ -2964,7 +3039,6 @@
 
     function getInstagramEmbedInfo(url) {
         let clean = url.trim();
-        // Support full Instagram blockquote or iframe embed snippets
         const permaMatch = clean.match(/data-instgrm-permalink=["']([^"']+)["']/i);
         if (permaMatch) clean = permaMatch[1];
         const srcMatch = clean.match(/src=["']([^"']+)["']/i);
@@ -2974,13 +3048,162 @@
         if (igMatch) {
             let kind = igMatch[1].toLowerCase();
             if (kind === 'reels') kind = 'reel';
-            const code = igMatch[2];
+            const isReel = (kind === 'reel') || /#vertical|#portrait/i.test(clean);
             return {
-                isReel: (kind === 'reel'),
-                embedUrl: `https://www.instagram.com/${kind}/${code}/embed/`
+                isReel,
+                embedUrl: `https://www.instagram.com/${kind}/${igMatch[2]}/embed/`
             };
         }
         return null;
+    }
+
+    const ytAspectCache = {};
+
+    function applyYouTubeRatioToItem(itemWrap, ratio) {
+        if (!itemWrap || !ratio || isNaN(ratio)) return;
+        const grid = itemWrap.closest('.multi-media-grid');
+        const isSingle = grid && grid.classList.contains('count-1');
+
+        // Lock portrait ratio for /shorts/ or #portrait URLs even if oEmbed returns 16:9
+        const lockedVertical = itemWrap.dataset.forcedVertical === '1';
+        const effectiveRatio = (lockedVertical && ratio >= 0.95) ? (9 / 16) : ratio;
+        const isPortrait = lockedVertical || effectiveRatio < 0.95;
+
+        if (isPortrait) itemWrap.classList.add('is-vertical');
+        else itemWrap.classList.remove('is-vertical');
+
+        if (!isSingle) return; // Multi-grid stays uniform 1:1 tiles
+
+        // Resize container to exact original video ratio (100% viewable, zero black bars)
+        itemWrap.style.aspectRatio = String(effectiveRatio);
+
+        // Tall-iframe technique: keep width 100% and height +240px so YouTube's More/Slider/Title sit outside
+        const holder = itemWrap.querySelector('.yt-clean-iframe-holder');
+        const iframe = itemWrap.querySelector('iframe');
+        const applyCleanDims = (el) => {
+            if (!el) return;
+            el.style.setProperty('width', '100%', 'important');
+            el.style.setProperty('height', 'calc(100% + 240px)', 'important');
+        };
+        applyCleanDims(holder);
+        applyCleanDims(iframe);
+    }
+
+    async function detectYouTubeOriginalRatio(uid, vidId) {
+        const playerBox = document.getElementById(uid);
+        if (!playerBox) return;
+        const itemWrap = playerBox.closest('.multi-media-item.is-video');
+        if (!itemWrap) return;
+
+        if (ytAspectCache[vidId]) {
+            applyYouTubeRatioToItem(itemWrap, ytAspectCache[vidId]);
+            return;
+        }
+        try {
+            const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + vidId)}&format=json`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.width && data.height) {
+                const ratio = data.width / data.height;
+                ytAspectCache[vidId] = ratio;
+                applyYouTubeRatioToItem(itemWrap, ratio);
+            }
+        } catch(e) {}
+    }
+
+    // Match Facebook plugins/video.php ?width=&height= to the actual rendered iframe size on any device
+    function syncFbVideoEmbedSizes() {
+        document.querySelectorAll('.multi-media-item.is-fb-video iframe').forEach(iframe => {
+            const w = Math.round(iframe.offsetWidth);
+            const h = Math.round(iframe.offsetHeight);
+            if (!w || !h) return;
+
+            try {
+                const urlObj = new URL(iframe.src);
+                const curW = Number(urlObj.searchParams.get('width') || 0);
+                const curH = Number(urlObj.searchParams.get('height') || 0);
+                if (Math.abs(curW - w) > 8 || Math.abs(curH - h) > 8) {
+                    urlObj.searchParams.set('width', String(w));
+                    urlObj.searchParams.set('height', String(h));
+                    iframe.src = urlObj.toString();
+                }
+            } catch(e) {}
+        });
+    }
+
+    
+
+    // Match Facebook plugins/video.php ?width=&height= to the actual rendered iframe size on any device
+    function syncFbVideoEmbedSizes() {
+        document.querySelectorAll('.multi-media-item.is-fb-video iframe').forEach(iframe => {
+            const w = Math.round(iframe.offsetWidth);
+            const h = Math.round(iframe.offsetHeight);
+            if (!w || !h) return;
+
+            try {
+                const urlObj = new URL(iframe.src);
+                const curW = Number(urlObj.searchParams.get('width') || 0);
+                const curH = Number(urlObj.searchParams.get('height') || 0);
+                if (Math.abs(curW - w) > 8 || Math.abs(curH - h) > 8) {
+                    urlObj.searchParams.set('width', String(w));
+                    urlObj.searchParams.set('height', String(h));
+                    iframe.src = urlObj.toString();
+                }
+            } catch(e) {}
+        });
+    }
+
+    
+    function detectImageOrientation(img) {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        const itemWrap = img.closest('.multi-media-item.is-image');
+        const grid = img.closest('.multi-media-grid');
+        if (!itemWrap || !grid || !grid.classList.contains('count-1')) return;
+
+        const ratio = img.naturalWidth / img.naturalHeight;
+        if (ratio < 0.95) itemWrap.classList.add('is-vertical');
+        itemWrap.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+    }
+
+    function detectVideoOrientation(video) {
+        if (!video || !video.videoWidth || !video.videoHeight) return;
+        const itemWrap = video.closest('.multi-media-item.is-video');
+        const grid = video.closest('.multi-media-grid');
+        if (!itemWrap || !grid || !grid.classList.contains('count-1')) return;
+
+        const ratio = video.videoWidth / video.videoHeight;
+        if (ratio < 0.95) itemWrap.classList.add('is-vertical');
+        itemWrap.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    }
+
+    function toggleHtml5FeedVideo(uid) {
+        const wrap = document.getElementById(uid);
+        if (!wrap) return;
+        const video = wrap.querySelector('video');
+        const icon = wrap.querySelector('.yt-only-playpause-btn i');
+        if (!video) return;
+
+        if (video.paused || video.ended) {
+            pauseAllOtherFeedMedia(uid);
+            video.play().then(() => {
+                wrap.classList.remove('is-paused');
+                wrap.classList.add('is-playing');
+                if (icon) icon.className = 'fa-solid fa-pause';
+            }).catch(() => {});
+        } else {
+            video.pause();
+            wrap.classList.remove('is-playing');
+            wrap.classList.add('is-paused');
+            if (icon) icon.className = 'fa-solid fa-play';
+        }
+    }
+
+    function onHtml5FeedVideoEnded(uid) {
+        const wrap = document.getElementById(uid);
+        if (!wrap) return;
+        const icon = wrap.querySelector('.yt-only-playpause-btn i');
+        wrap.classList.remove('is-playing', 'is-paused');
+        if (icon) icon.className = 'fa-solid fa-play';
     }
 
     function renderMedia(mediaInput) {
@@ -2994,17 +3217,19 @@
             <div class="multi-media-grid ${countClass}">
                 ${items.map(url => {
                     let clean = String(url).trim();
-                    let isVertical = clean.includes('/shorts/') || clean.includes('/reel/');
-                    let videoContainerClass = isVertical ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
+                    let isVerticalHint = /\/shorts\/|\/reel\/|\/share\/r\/|#vertical|#portrait/i.test(clean);
 
-                    // 1. YouTube (Clean Play/Pause Only)
+                    // 1. YouTube (Auto-resizes via oEmbed + Shorts Lock + Play/Pause ONLY)
                     let ytUrl = getYouTubeEmbedUrl(clean);
                     if (ytUrl) {
                         const vidId = extractYtVideoId(clean);
                         if (vidId) {
                             const uid = 'ytfeed_' + (++ytFeedCounter);
+                            const ytClass = isVerticalHint ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
+                            const forcedAttr = isVerticalHint ? 'data-forced-vertical="1"' : '';
+                            setTimeout(() => detectYouTubeOriginalRatio(uid, vidId), 0);
                             return `
-                            <div class="${videoContainerClass}">
+                            <div class="${ytClass}" ${forcedAttr}>
                                 <div class="yt-clean-player" id="${uid}" data-ytid="${vidId}">
                                     <img class="yt-clean-poster" src="https://img.youtube.com/vi/${vidId}/hqdefault.jpg" alt="Video" referrerpolicy="no-referrer" decoding="async">
                                     <div class="yt-clean-iframe-holder" id="${uid}_frame"></div>
@@ -3018,46 +3243,62 @@
                         }
                     }
 
-                    // 2. Facebook (Videos, Reels & Photo/Text Posts)
+                    // 2. Facebook (NO allowfullscreen attribute & NO picture-in-picture)
                     let fbInfo = getFacebookEmbedInfo(clean);
                     if (fbInfo) {
                         if (fbInfo.type === 'video') {
-                            const fbClass = fbInfo.isVertical ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
+                            const fbClass = fbInfo.isVertical ? 'multi-media-item is-fb-video is-vertical' : 'multi-media-item is-fb-video';
+                            const fbRatioStyle = (items.length === 1 && fbInfo.ratio) ? `style="aspect-ratio:${fbInfo.ratio};"` : '';
                             return `
-                            <div class="${fbClass}">
-                                <iframe src="${fbInfo.embedUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true"></iframe>
+                            <div class="${fbClass}" ${fbRatioStyle}>
+                                <iframe src="${fbInfo.embedUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
+                                <div class="embed-edge-guard-top"></div>
+                                <div class="embed-edge-guard-bottom"></div>
                             </div>`;
                         }
                         return `
                         <div class="multi-media-item is-fb-post">
-                            <iframe src="${fbInfo.embedUrl}" scrolling="yes" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen="true"></iframe>
+                            <iframe src="${fbInfo.embedUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
+                            <div class="embed-static-shield"></div>
                         </div>`;
                     }
 
-                    // 3. Instagram (Posts, Reels & Embed Snippets)
+                    // 3. Instagram (NO allowfullscreen attribute)
                     let igInfo = getInstagramEmbedInfo(clean);
                     if (igInfo) {
+                        const igClass = igInfo.isReel ? 'multi-media-item is-insta is-vertical' : 'multi-media-item is-insta';
                         return `
-                        <div class="multi-media-item is-insta">
-                            <iframe src="${igInfo.embedUrl}" scrolling="no" allowtransparency="true" allowfullscreen="true"></iframe>
+                        <div class="${igClass}">
+                            <iframe src="${igInfo.embedUrl}" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media"></iframe>
+                            ${igInfo.isReel
+                                ? '<div class="embed-edge-guard-top"></div><div class="embed-edge-guard-bottom"></div>'
+                                : '<div class="embed-static-shield"></div>'}
                         </div>`;
                     }
 
-                    // 4. Direct HTML5 Video (.mp4, .webm, etc.)
+                    // 4. Direct HTML5 Video (Play/Pause ONLY; no native controls/speed/volume/fullscreen/resize)
                     if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean)) {
+                        const vidUid = 'mp4feed_' + (++ytFeedCounter);
+                        const mp4Class = isVerticalHint ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
                         return `
-                        <div class="${videoContainerClass}">
-                            <video controls preload="metadata">
-                                <source src="${clean}">
-                                Your browser does not support HTML5 video.
-                            </video>
+                        <div class="${mp4Class}">
+                            <div class="yt-clean-player" id="${vidUid}">
+                                <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')">
+                                    <source src="${clean}">
+                                </video>
+                                <div class="yt-clean-shield" onclick="toggleHtml5FeedVideo('${vidUid}')">
+                                    <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
+                                        <i class="fa-solid fa-play"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>`;
                     }
 
-                    // 5. Standard Image (Normalized + No-Referrer + Auto-Recovery)
+                    // 5. Standard Image
                     const safeImgUrl = normalizeImageUrl(clean);
                     if (!safeImgUrl) return '';
-                    return `<div class="multi-media-item"><img src="${safeImgUrl}" referrerpolicy="no-referrer" decoding="async" onerror="handlePostImageError(this)"></div>`;
+                    return `<div class="multi-media-item is-image"><img src="${safeImgUrl}" referrerpolicy="no-referrer" decoding="async" onload="detectImageOrientation(this)" onerror="handlePostImageError(this)"></div>`;
                 }).join('')}
             </div>
         `;
@@ -3066,6 +3307,36 @@
     let ytFeedCounter = 0;
     const feedYtPlayers = {};
     const ytFeedInitQueue = [];
+
+    function pauseAllOtherFeedMedia(activeUid) {
+        if (typeof isRadioPlaying !== 'undefined' && isRadioPlaying && typeof toggleSchoolRadio === 'function') {
+            toggleSchoolRadio();
+        }
+        Object.keys(feedYtPlayers).forEach(id => {
+            if (!document.getElementById(id)) {
+                delete feedYtPlayers[id];
+                return;
+            }
+            if (id !== activeUid && feedYtPlayers[id]?.ready && feedYtPlayers[id]?.player) {
+                try {
+                    const st = feedYtPlayers[id].player.getPlayerState();
+                    if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
+                        feedYtPlayers[id].player.pauseVideo();
+                    }
+                } catch(e) {}
+            }
+        });
+        document.querySelectorAll('.yt-clean-player video').forEach(v => {
+            const parent = v.closest('.yt-clean-player');
+            if (parent && parent.id !== activeUid && !v.paused) {
+                v.pause();
+                parent.classList.remove('is-playing');
+                parent.classList.add('is-paused');
+                const ic = parent.querySelector('.yt-only-playpause-btn i');
+                if (ic) ic.className = 'fa-solid fa-play';
+            }
+        });
+    }
 
     function toggleFeedYtVideo(uid) {
         const wrap = document.getElementById(uid);
@@ -3078,7 +3349,6 @@
             return;
         }
 
-        // If player is not mounted yet, create it with controls=0 & no branding/extras
         if (!feedYtPlayers[uid]) {
             const btnIcon = wrap.querySelector('.yt-only-playpause-btn i');
             if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
@@ -3100,22 +3370,9 @@
         if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
             entry.player.pauseVideo();
         } else {
-            pauseAllOtherFeedYtVideos(uid);
+            pauseAllOtherFeedMedia(uid);
             entry.player.playVideo();
         }
-    }
-
-    function pauseAllOtherFeedYtVideos(activeUid) {
-        Object.keys(feedYtPlayers).forEach(id => {
-            if (id !== activeUid && feedYtPlayers[id]?.ready && feedYtPlayers[id]?.player) {
-                try {
-                    const st = feedYtPlayers[id].player.getPlayerState();
-                    if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
-                        feedYtPlayers[id].player.pauseVideo();
-                    }
-                } catch(e) {}
-            }
-        });
     }
 
     function mountCleanFeedYtPlayer(uid, vidId) {
@@ -3123,7 +3380,7 @@
         const wrap = document.getElementById(uid);
         if (!wrap) return;
 
-        pauseAllOtherFeedYtVideos(uid);
+        pauseAllOtherFeedMedia(uid);
         feedYtPlayers[uid] = { player: null, ready: false, revealTimer: null };
 
         const pVars = {
@@ -3140,14 +3397,18 @@
             pVars.origin = window.location.origin;
         }
 
-        const holderId = `${uid}_frame`;
-        feedYtPlayers[uid].player = new YT.Player(holderId, {
+        feedYtPlayers[uid].player = new YT.Player(`${uid}_frame`, {
             videoId: vidId,
             playerVars: pVars,
             events: {
                 onReady: (event) => {
                     if (!feedYtPlayers[uid]) return;
                     feedYtPlayers[uid].ready = true;
+                    // Re-apply detected ratio once YT replaces the holder div with an iframe
+                    if (ytAspectCache[vidId]) {
+                        const itemWrap = document.getElementById(uid)?.closest('.multi-media-item.is-video');
+                        applyYouTubeRatioToItem(itemWrap, ytAspectCache[vidId]);
+                    }
                     event.target.unMute();
                     event.target.setVolume(100);
                     event.target.playVideo();
@@ -3159,18 +3420,17 @@
                     const btnIcon = el.querySelector('.yt-only-playpause-btn i');
 
                     if (event.data === YT.PlayerState.PLAYING) {
-                        // Hold poster briefly (~350ms) to mask YouTube's startup title/share splash
                         clearInterval(entry.revealTimer);
                         const startedAt = Date.now();
                         entry.revealTimer = setInterval(() => {
                             const t = event.target.getCurrentTime ? event.target.getCurrentTime() : 0;
-                            if (t > 0.6 || (Date.now() - startedAt) > 1500) {
+                            if (t > 0.35 || (Date.now() - startedAt) > 1200) {
                                 clearInterval(entry.revealTimer);
                                 el.classList.remove('is-paused');
                                 el.classList.add('is-playing');
                                 if (btnIcon) btnIcon.className = 'fa-solid fa-pause';
                             }
-                        }, 100);
+                        }, 90);
                     } else if (event.data === YT.PlayerState.PAUSED) {
                         clearInterval(entry.revealTimer);
                         el.classList.remove('is-playing');
@@ -3341,6 +3601,7 @@
 
         updateBirthdayGrid(); 
         updateTodayGrid(); 
+        setTimeout(syncFbVideoEmbedSizes, 80);
         if (typeof scrollToSharedPostIfHash === 'function') {
             scrollToSharedPostIfHash();
         }
@@ -3383,8 +3644,11 @@
         let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
         let postIdStr = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
         let myReaction = userReactions[postIdStr]; 
+        let cleanTitle = (item.Title || "").trim();
+        let cleanContent = (item.Content || "").trim();
         let showHeader = (item.Section !== "Gallery");
         let showContent = (item.Section !== "Gallery");
+        let hasTextBlock = Boolean(cleanTitle || (cleanContent && showContent));
         let hiddenClass = (item.Section === "Today") ? 'is-hidden' : '';
 
         const mediaList = getMediaItems(item);
@@ -3395,14 +3659,15 @@
             <div class="fb-header">
                 <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                 <div class="fb-header-info">
-                    <strong>${author.name} <span style="color:var(--accent-blue);font-weight:700;">• ${item.Section}${item.SubSection ? ' (' + item.SubSection + ')' : ''}</span></strong>
+                    <strong>${author.name} <span class="post-sec-pill">• ${item.Section}${item.SubSection ? ' (' + item.SubSection + ')' : ''}</span></strong>
                     <span>${displayDate} • <b style="color:var(--accent-blue);">${timeAgoStr}</b></span>
                 </div>
             </div>` : ''}
+            ${hasTextBlock ? `
             <div class="fb-content">
-                ${item.Title ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${item.Title}</h3>` : ''}
-                ${(item.Content && showContent) ? `<p>${item.Content}</p>` : ''}
-            </div>
+                ${cleanTitle ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
+                ${(cleanContent && showContent) ? `<p>${cleanContent}</p>` : ''}
+            </div>` : ''}
             ${mediaList.length > 0 ? `<div class="fb-media">${renderMedia(mediaList)}</div>` : ''}
             
             <div class="social-bar">
@@ -3758,16 +4023,6 @@
             console.warn('Could not convert image source to file:', e);
         }
         return null;
-    }
-
-    async function getShareFileFromPost(postEl) {
-        if (!postEl) return null;
-        const imgEl = postEl.querySelector('.fb-media img, .bday-img-wrapper img, .fb-avatar');
-        if (!imgEl || !imgEl.src) return null;
-        
-        const src = imgEl.src;
-        if (src.startsWith('data:image/svg+xml')) return null;
-        return await urlOrBase64ToFile(src);
     }
 
     // SHARE IMAGE & POST BRIEFING MODAL
@@ -4776,7 +5031,7 @@
             let hasImages = false;
 
             mediaList.forEach(m => {
-                const isImg = m.startsWith('data:image') || /\.(jpeg|jpg|gif|png|webp)($|\?)/i.test(m) || m.includes('googleusercontent');
+                const isImg = m.startsWith('data:image') || /\.(jpeg|jpg|gif|png|webp)($|\?)/i.test(m) || m.includes('googleusercontent') || m.includes('drive.google.com/thumbnail');
                 if (isImg) {
                     hasImages = true;
                     addImageSlot(m);
@@ -5439,6 +5694,7 @@
         currentTodayViewStr = `${String(d.getDate()).padStart(2, '0')}:${String(d.getMonth() + 1).padStart(2, '0')}:${d.getFullYear()}`;
         document.getElementById('today-display-title').innerText = currentTodayViewStr.replace(/:/g, '/');
         updateTodayGrid();
+        setTimeout(syncFbVideoEmbedSizes, 80);
     }
 
     function updateTodayGrid() {
@@ -5871,6 +6127,12 @@
 
     window.addEventListener('scroll', updateRadioStickyPosition, { passive: true });
     window.addEventListener('resize', updateRadioStickyPosition);
+
+    let fbResizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(fbResizeTimer);
+        fbResizeTimer = setTimeout(syncFbVideoEmbedSizes, 250);
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
         ensureYouTubeApiAndInit();
@@ -6317,7 +6579,7 @@
             }
             if (ytPreviewBox) {
                 ytPreviewBox.style.display = 'block';
-                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${vidId}?autoplay=1&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border:none; display:block;"></iframe>`;
+                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${vidId}?autoplay=1&controls=0&fs=0&disablekb=1&iv_load_policy=3&rel=0&playsinline=1" allow="accelerometer; autoplay; encrypted-media" style="border:none; display:block;"></iframe>`;
             }
         } else {
             if (ytPreviewBox) {
