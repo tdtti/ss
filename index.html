@@ -332,6 +332,28 @@
         .fb-content { padding: 0 14px 10px 14px; }
         .fb-content h3 { font-size: 1rem; margin-bottom: 4px; color: var(--text-dark); word-break: break-word; overflow-wrap: anywhere; }
         .fb-content p { font-size: 0.9rem; line-height: 1.48; white-space: pre-wrap; color: #374151; word-break: break-word; overflow-wrap: anywhere; }
+        .fb-content p.post-desc-text.is-clamped {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .post-read-more-btn {
+            background: none;
+            border: none;
+            padding: 2px 0 0 0;
+            margin-top: 4px;
+            color: var(--accent-blue);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .post-read-more-btn:hover {
+            text-decoration: underline;
+            color: var(--accent-blue-dark);
+        }
         .fb-media { width: 100%; background: transparent; overflow: hidden; }
         
 
@@ -1698,8 +1720,10 @@
                             </div>
                             <div class="fb-content">
                                 <h3 id="prevTitle" style="display: none; font-size: 1rem; margin-bottom: 6px; color: var(--text-dark);"></h3>
-                                <p id="prevContent" style="color: #64748b; font-style: italic;">Post content preview will appear here in real-time as you type...</p>
+                                <p id="prevContent" class="post-desc-text is-clamped" style="color: #64748b; font-style: italic;">Post content preview will appear here in real-time as you type...</p>
+                                <button type="button" id="prevReadMoreBtn" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">Show more</button>
                             </div>
+
                             <div class="fb-media" id="prevMediaArea" style="display: none;"></div>
                             
                             <div class="social-bar">
@@ -2758,9 +2782,17 @@
             prevTitle.style.display = 'block';
 
             const prevContent = document.getElementById('prevContent');
-            prevContent.innerText = "Each valid row from your CSV will be published as a Today in History card matching its Date, Title, Content, Author & MediaLink.";
+        if (contentVal) {
+            prevContent.innerText = contentVal;
+            prevContent.style.fontStyle = 'normal';
+            prevContent.style.color = '#374151';
+        } else {
+            prevContent.innerText = "Post content preview will appear here in real-time as you type...";
             prevContent.style.fontStyle = 'italic';
-            prevContent.style.color = '#64748b';
+            prevContent.style.color = '#94a3b8';
+            prevContent.dataset.expanded = 'false';
+        }
+        requestAnimationFrame(() => refreshPostExpandButtons(postCard));
 
             const mediaArea = document.getElementById('prevMediaArea');
             mediaArea.style.display = 'none';
@@ -3861,6 +3893,7 @@
         updateBirthdayGrid(); 
         updateTodayGrid(); 
         setTimeout(syncFbVideoEmbedSizes, 80);
+        requestAnimationFrame(() => refreshPostExpandButtons(container));
         if (typeof scrollToSharedPostIfHash === 'function') {
             scrollToSharedPostIfHash();
         }
@@ -3877,6 +3910,7 @@
             hasScrolledToSharedHash = true;
             targetEl.classList.remove('is-hidden');
             targetEl.style.display = 'flex';
+            requestAnimationFrame(() => refreshPostExpandButtons(targetEl));
             setTimeout(() => {
                 targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 targetEl.style.outline = '3px solid #0866FF';
@@ -3925,7 +3959,10 @@
             ${hasTextBlock ? `
             <div class="fb-content">
                 ${cleanTitle ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
-                ${(cleanContent && showContent) ? `<p>${cleanContent}</p>` : ''}
+                ${(cleanContent && showContent) ? `
+                    <p class="post-desc-text is-clamped">${cleanContent}</p>
+                    <button type="button" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">Show more</button>
+                ` : ''}
             </div>` : ''}
             ${mediaList.length > 0 ? `<div class="fb-media">${renderMedia(mediaList)}</div>` : ''}
             
@@ -3974,6 +4011,61 @@
                 </div>
             </div>
         </div>`;
+    }
+
+    function togglePostReadMore(btn) {
+        const contentBox = btn.closest('.fb-content');
+        if (!contentBox) return;
+        const p = contentBox.querySelector('p.post-desc-text');
+        if (!p) return;
+
+        if (p.classList.contains('is-clamped')) {
+            p.classList.remove('is-clamped');
+            p.dataset.expanded = 'true';
+            btn.innerText = '<< SHOW LESS >>';
+        } else {
+            p.classList.add('is-clamped');
+            p.dataset.expanded = 'false';
+            btn.innerText = '<< SHOW MORE >>';
+
+            const postEl = btn.closest('.fb-post');
+            if (postEl && postEl.getBoundingClientRect().top < 0) {
+                postEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    }
+
+    function refreshPostExpandButtons(root = document) {
+        const scope = root || document;
+        scope.querySelectorAll('.fb-content p.post-desc-text').forEach(p => {
+            const contentBox = p.closest('.fb-content');
+            const btn = contentBox ? contentBox.querySelector('.post-read-more-btn') : null;
+            if (!btn) return;
+
+            // Wait until post is actually visible (e.g. Today history / search results)
+            if (p.offsetParent === null) return;
+
+            const wasExpanded = p.dataset.expanded === 'true';
+
+            // Measure overflow in clamped state
+            p.classList.add('is-clamped');
+            const isOverflowing = p.scrollHeight > (p.clientHeight + 2);
+
+            if (isOverflowing) {
+                btn.classList.remove('hidden');
+                if (wasExpanded) {
+                    p.classList.remove('is-clamped');
+                    btn.innerText = '<< SHOW LESS >>';
+                } else {
+                    btn.innerText = '<< SHOW MORE >>';
+                }
+            } else {
+                p.classList.remove('is-clamped');
+                p.dataset.expanded = 'false';
+                btn.classList.add('hidden');
+                btn.innerText = 'Show more';
+            }
+        });
     }
 
     function toggleInlineSectionPosts(wrapperId, btn) {
@@ -6526,6 +6618,7 @@
         } else if (emptyMsg) {
             emptyMsg.style.display = 'none';
         }
+        requestAnimationFrame(() => refreshPostExpandButtons(todayGrid));
     }
 
     function toggleCustomSecDropdown(wrapId, event) {
@@ -6622,6 +6715,7 @@
                 post.style.display = 'none';
             }
         });
+        requestAnimationFrame(() => refreshPostExpandButtons());
     }
 
     // PWA INSTALLATION BANNER & PROMPT CONTROLLER
@@ -6924,8 +7018,15 @@
     let fbResizeTimer = null;
     window.addEventListener('resize', () => {
         clearTimeout(fbResizeTimer);
-        fbResizeTimer = setTimeout(syncFbVideoEmbedSizes, 250);
+        fbResizeTimer = setTimeout(() => {
+            syncFbVideoEmbedSizes();
+            refreshPostExpandButtons();
+        }, 250);
     });
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => refreshPostExpandButtons());
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
         ensureYouTubeApiAndInit();
