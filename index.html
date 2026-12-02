@@ -1337,6 +1337,67 @@
             .ed-body { padding: 12px; gap: 14px; }
             .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
         }
+        /* === UPGRADE 1: 4-DIGIT SUPERADMIN VERIFICATION UI === */
+        .auth-code-display {
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: 10px;
+            padding: 12px 16px 12px 26px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 2px dashed #60a5fa;
+            border-radius: 12px;
+            margin: 12px 0;
+            user-select: all;
+            display: inline-block;
+        }
+        .auth-timer-track {
+            width: 100%;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 8px 0 10px 0;
+        }
+        .auth-timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #22c55e, #0866FF);
+            transition: width 1s linear, background 0.3s ease;
+        }
+        .auth-timer-fill.urgent {
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+        .super-verify-card {
+            background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14);
+        }
+        .super-verify-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .super-verify-input {
+            width: 125px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            padding: 9px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            outline: none;
+        }
+        .super-verify-input:focus { border-color: var(--accent-blue); }
+
+
     </style>
     
 </head>
@@ -1545,12 +1606,41 @@
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <button class="close-modal" onclick="closeModals()">&times;</button>
-            <h2 style="margin-bottom: 16px;">Portal Login</h2>
-            <form onsubmit="verifyLogin(event)">
-                <div class="form-group"><label>Admin ID</label><input type="text" id="adminId" class="form-control" required placeholder="Enter ID"></div>
-                <div class="form-group"><label>Password</label><input type="password" id="adminPass" class="form-control" required placeholder="Enter Password"></div>
-                <button type="submit" class="btn-submit">Login</button>
-            </form>
+            <div id="loginFormWrap">
+                <h2 style="margin-bottom: 16px;">Portal Login</h2>
+                <form onsubmit="verifyLogin(event)">
+                    <div class="form-group"><label>Admin ID</label><input type="text" id="adminId" class="form-control" required placeholder="Enter ID"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="adminPass" class="form-control" required placeholder="Enter Password"></div>
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+            </div>
+
+            <!-- 4-Digit Superadmin Verification Waiting Screen (Standard Admin Only) -->
+            <div id="adminVerifyWaitBox" style="display: none; text-align: center; padding: 6px 2px;">
+                <div class="msg-icon-orb orb-blue" style="margin-bottom: 10px;">🔐</div>
+                <h2 style="margin-bottom: 4px; font-size: 1.18rem;">Super Admin Verification</h2>
+                <p id="verifyPendingAdminInfo" style="font-size: 0.82rem; color: #475569; font-weight: 600; margin-bottom: 8px;">
+                    Share this 4-digit code with Super Admin to authenticate your login:
+                </p>
+
+                <div id="verifyCodeDisplay" class="auth-code-display">0000</div>
+
+                <div style="font-size: 0.86rem; font-weight: 800; color: #0f172a; margin-top: 4px;">
+                    ⏱️ Time Remaining: <span id="verifyTimerText" style="color: var(--accent-blue);">02:00</span>
+                </div>
+                <div class="auth-timer-track">
+                    <div id="verifyTimerBar" class="auth-timer-fill"></div>
+                </div>
+
+                <p id="verifyStatusMsg" style="font-size: 0.8rem; font-weight: 700; color: #0369a1; margin-bottom: 14px;">
+                    ⏳ Waiting for Super Admin authentication...
+                </p>
+
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" id="btnResendAdminCode" class="btn-submit" style="display: none; background: #0866FF; margin-top: 0;" onclick="resendStandardAdminCode()">🔄 Request New Code</button>
+                    <button type="button" class="btn-submit" style="background: #64748b; margin-top: 0;" onclick="cancelStandardAdminVerification(true)">Cancel</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1654,6 +1744,8 @@
                     <div id="superAdminBadge" class="super-admin-banner" style="display: none;">
                         <span>👑 Super Admin Mode</span>
                         <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px;">Full Privileges</span>
+                    <!-- Live Standard Admin Verification Requests (Super Admin Only) -->
+                    <div id="superAdminVerifyAlertWrap" style="display: none; width: 100%; margin-bottom: 14px;"></div>
                     </div>
 
                     <div class="admin-app-grid" id="adminAppGrid">
@@ -4490,14 +4582,28 @@
         closeWishModal();
     }
 
-    function openLoginModal() { 
+    let pendingAdminSession = null;
+    let pendingVerifyUnsub = null;
+    let pendingVerifyTimer = null;
+    let pendingRequestDocId = null;
+
+    let superAuthReqUnsub = null;
+    let superAuthTickTimer = null;
+    let activePendingAuthRequests = [];
+
+    function openLoginModal() {
+        cancelStandardAdminVerification(false);
         document.getElementById('adminId').value = "";
         document.getElementById('adminPass').value = "";
-        document.getElementById('loginModal').classList.add('active'); 
+        document.getElementById('loginFormWrap').style.display = 'block';
+        document.getElementById('adminVerifyWaitBox').style.display = 'none';
+        document.getElementById('loginModal').classList.add('active');
     }
-    function closeModals() { 
-        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); 
-        closeAdminSection(); 
+
+    function closeModals() {
+        cancelStandardAdminVerification(false);
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        closeAdminSection();
     }
 
     function minimizeDashboard() {
@@ -4506,6 +4612,7 @@
 
     function logoutAdmin() {
         showCustomConfirm("Are you sure you want to log out from the Admin session?", () => {
+            stopSuperAdminAuthListener();
             currentAdminRole = null;
             currentAdminName = "Admin Desk";
             closeModals();
@@ -4520,6 +4627,9 @@
 
         startYtLoader(40);
 
+        let matchedRole = null;
+        let matchedName = null;
+
         try {
             const querySnap = await db.collection('admins').where('adminId', '==', idVal).where('password', '==', passVal).get();
             if (!querySnap.empty) {
@@ -4529,29 +4639,176 @@
                     showCustomAlert("⚠️ Your admin account has been deactivated by Super Admin.");
                     return;
                 }
-                currentAdminRole = adminDoc.role || "admin";
-                currentAdminName = adminDoc.name || (currentAdminRole === 'superadmin' ? "Super Admin" : "Administrator");
-                finishLoginAuth();
-                return;
+                matchedRole = adminDoc.role || "admin";
+                matchedName = adminDoc.name || (matchedRole === 'superadmin' ? "Super Admin" : "Administrator");
             }
         } catch(err) {}
 
-        if (idVal === "superadmin" && passVal === "super123") {
+        if (!matchedRole && idVal === "superadmin" && passVal === "super123") {
+            matchedRole = "superadmin";
+            matchedName = "Super Administrator";
+        }
+        if (!matchedRole && idVal === "admin" && passVal === "12345") {
+            matchedRole = "admin";
+            matchedName = "Admin Desk";
+        }
+
+        if (!matchedRole) {
+            finishYtLoader();
+            showCustomAlert("❌ Invalid Credentials");
+            return;
+        }
+
+        // Super Admin logs in directly
+        if (matchedRole === "superadmin") {
             currentAdminRole = "superadmin";
-            currentAdminName = "Super Administrator";
+            currentAdminName = matchedName;
             finishLoginAuth();
             return;
         }
 
-        if (idVal === "admin" && passVal === "12345") {
-            currentAdminRole = "admin";
-            currentAdminName = "Admin Desk";
-            finishLoginAuth();
+        // Standard Admin MUST complete 4-digit Super Admin verification within 120s
+        pendingAdminSession = { adminId: idVal, name: matchedName, role: matchedRole };
+        await startStandardAdminVerification();
+    }
+
+    async function startStandardAdminVerification() {
+        if (!pendingAdminSession) return;
+        cleanupVerifyWaitState();
+
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        const nowMs = Date.now();
+        const expiresAtMs = nowMs + 120000; // 120 seconds
+
+        try {
+            startYtLoader(50);
+            const docRef = await db.collection('admin_login_requests').add({
+                adminId: pendingAdminSession.adminId,
+                adminName: pendingAdminSession.name,
+                code: code,
+                status: 'pending',
+                createdAtMs: nowMs,
+                expiresAtMs: expiresAtMs,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            pendingRequestDocId = docRef.id;
+            finishYtLoader();
+
+            // Switch login modal to 4-digit waiting screen
+            document.getElementById('loginFormWrap').style.display = 'none';
+            document.getElementById('adminVerifyWaitBox').style.display = 'block';
+            document.getElementById('verifyPendingAdminInfo').innerText =
+                `Account: ${pendingAdminSession.name} (${pendingAdminSession.adminId}) — Share this 4-digit code with Super Admin:`;
+            document.getElementById('verifyCodeDisplay').innerText = code;
+            document.getElementById('verifyStatusMsg').style.color = '#0369a1';
+            document.getElementById('verifyStatusMsg').innerText = '⏳ Waiting for Super Admin authentication...';
+            document.getElementById('btnResendAdminCode').style.display = 'none';
+
+            // Live 120-second countdown
+            const updateTimerUi = () => {
+                const remainMs = Math.max(0, expiresAtMs - Date.now());
+                const remainSec = Math.ceil(remainMs / 1000);
+                const mins = String(Math.floor(remainSec / 60)).padStart(2, '0');
+                const secs = String(remainSec % 60).padStart(2, '0');
+
+                const txtEl = document.getElementById('verifyTimerText');
+                const barEl = document.getElementById('verifyTimerBar');
+                if (txtEl) txtEl.innerText = `${mins}:${secs}`;
+                if (barEl) {
+                    const pct = Math.max(0, Math.min(100, (remainMs / 120000) * 100));
+                    barEl.style.width = pct + '%';
+                    barEl.classList.toggle('urgent', remainSec <= 25);
+                }
+
+                if (remainMs <= 0) {
+                    clearInterval(pendingVerifyTimer);
+                    pendingVerifyTimer = null;
+                    if (pendingRequestDocId) {
+                        db.collection('admin_login_requests').doc(pendingRequestDocId).update({ status: 'expired' }).catch(() => {});
+                    }
+                    document.getElementById('verifyStatusMsg').style.color = '#dc2626';
+                    document.getElementById('verifyStatusMsg').innerText = '⌛ 120s timer expired. Login blocked until verified.';
+                    document.getElementById('btnResendAdminCode').style.display = 'block';
+                }
+            };
+
+            updateTimerUi();
+            pendingVerifyTimer = setInterval(updateTimerUi, 1000);
+
+            // Real-time listener waiting for Super Admin decision
+            pendingVerifyUnsub = docRef.onSnapshot((snap) => {
+                if (!snap.exists) return;
+                const data = snap.data() || {};
+
+                if (data.status === 'approved') {
+                    if (Date.now() > (data.expiresAtMs || 0)) {
+                        docRef.update({ status: 'expired' }).catch(() => {});
+                        return;
+                    }
+                    const approvedSession = { ...pendingAdminSession };
+                    cleanupVerifyWaitState();
+                    pendingAdminSession = null;
+
+                    currentAdminRole = approvedSession.role;
+                    currentAdminName = approvedSession.name;
+                    recordAdminActivity(currentAdminName, 'Verified 4-digit code via Super Admin');
+                    finishLoginAuth();
+                } else if (data.status === 'rejected') {
+                    cleanupVerifyWaitState();
+                    document.getElementById('verifyStatusMsg').style.color = '#dc2626';
+                    document.getElementById('verifyStatusMsg').innerText = '❌ Login request was declined by Super Admin.';
+                    document.getElementById('btnResendAdminCode').style.display = 'block';
+                } else if (data.status === 'expired') {
+                    clearInterval(pendingVerifyTimer);
+                    document.getElementById('verifyStatusMsg').style.color = '#dc2626';
+                    document.getElementById('verifyStatusMsg').innerText = '⌛ Code expired. Please generate a new code.';
+                    document.getElementById('btnResendAdminCode').style.display = 'block';
+                }
+            });
+        } catch(err) {
+            finishYtLoader();
+            showCustomAlert("⚠️ Could not create verification request: " + err.message);
+        }
+    }
+
+    function resendStandardAdminCode() {
+        if (!pendingAdminSession) {
+            document.getElementById('loginFormWrap').style.display = 'block';
+            document.getElementById('adminVerifyWaitBox').style.display = 'none';
             return;
         }
+        startStandardAdminVerification();
+    }
 
-        finishYtLoader();
-        showCustomAlert("❌ Invalid Credentials");
+    function cleanupVerifyWaitState() {
+        if (pendingVerifyUnsub) {
+            pendingVerifyUnsub();
+            pendingVerifyUnsub = null;
+        }
+        if (pendingVerifyTimer) {
+            clearInterval(pendingVerifyTimer);
+            pendingVerifyTimer = null;
+        }
+    }
+
+    function cancelStandardAdminVerification(resetToForm = true) {
+        if (pendingRequestDocId) {
+            const docToCancel = pendingRequestDocId;
+            pendingRequestDocId = null;
+            db.collection('admin_login_requests').doc(docToCancel).get().then(s => {
+                if (s.exists && s.data().status === 'pending') {
+                    db.collection('admin_login_requests').doc(docToCancel).update({ status: 'cancelled' }).catch(() => {});
+                }
+            }).catch(() => {});
+        }
+        cleanupVerifyWaitState();
+        pendingAdminSession = null;
+        if (resetToForm) {
+            const fw = document.getElementById('loginFormWrap');
+            const wb = document.getElementById('adminVerifyWaitBox');
+            if (fw) fw.style.display = 'block';
+            if (wb) wb.style.display = 'none';
+        }
     }
 
     function finishLoginAuth() {
@@ -4569,10 +4826,151 @@
         document.getElementById('dashboardModalTitle').innerText = isSuper ? "👑 Super Admin Dashboard" : "⚙️ Admin Dashboard";
         document.getElementById('activeAdminTag').innerText = currentAdminName;
 
+        if (isSuper) startSuperAdminAuthListener();
+        else stopSuperAdminAuthListener();
+
         document.getElementById('uploadModal').classList.add('active');
         closeAdminSection();
         updateImageGuide();
         updateLivePreview();
+    }
+
+    // === SUPER ADMIN REAL-TIME 4-DIGIT LOGIN AUTHENTICATOR ===
+    function startSuperAdminAuthListener() {
+        stopSuperAdminAuthListener();
+
+        superAuthReqUnsub = db.collection('admin_login_requests')
+            .where('status', '==', 'pending')
+            .onSnapshot((snapshot) => {
+                activePendingAuthRequests = [];
+                snapshot.forEach(doc => {
+                    activePendingAuthRequests.push({ id: doc.id, ...doc.data() });
+                });
+                activePendingAuthRequests.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                renderSuperAdminPendingAuthRequests();
+            }, (err) => {
+                console.error("Auth requests listener error:", err);
+            });
+
+        superAuthTickTimer = setInterval(renderSuperAdminPendingAuthRequests, 1000);
+    }
+
+    function stopSuperAdminAuthListener() {
+        if (superAuthReqUnsub) {
+            superAuthReqUnsub();
+            superAuthReqUnsub = null;
+        }
+        if (superAuthTickTimer) {
+            clearInterval(superAuthTickTimer);
+            superAuthTickTimer = null;
+        }
+        activePendingAuthRequests = [];
+        const wrap = document.getElementById('superAdminVerifyAlertWrap');
+        if (wrap) {
+            wrap.style.display = 'none';
+            wrap.innerHTML = '';
+        }
+    }
+
+    function renderSuperAdminPendingAuthRequests() {
+        const wrap = document.getElementById('superAdminVerifyAlertWrap');
+        if (!wrap || currentAdminRole !== 'superadmin') return;
+
+        const nowMs = Date.now();
+        const validReqs = [];
+
+        activePendingAuthRequests.forEach(req => {
+            if ((req.expiresAtMs || 0) <= nowMs) {
+                db.collection('admin_login_requests').doc(req.id).update({ status: 'expired' }).catch(() => {});
+            } else {
+                validReqs.push(req);
+            }
+        });
+
+        if (validReqs.length === 0) {
+            wrap.style.display = 'none';
+            wrap.innerHTML = '';
+            return;
+        }
+
+        // Preserve typed input values across 1-second timer ticks
+        const savedInputs = {};
+        validReqs.forEach(req => {
+            const inp = document.getElementById(`superAuthCodeInput_${req.id}`);
+            if (inp) savedInputs[req.id] = inp.value;
+        });
+
+        wrap.style.display = 'block';
+        wrap.innerHTML = validReqs.map(req => {
+            const secLeft = Math.max(0, Math.ceil((req.expiresAtMs - nowMs) / 1000));
+            const val = savedInputs[req.id] || '';
+            return `
+            <div class="super-verify-card" id="superAuthCard_${req.id}">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <strong style="color: #92400e; font-size: 0.9rem;">🔐 Standard Admin Login Verification</strong>
+                    <span style="background: ${secLeft <= 25 ? '#fee2e2' : '#fef3c7'}; color: ${secLeft <= 25 ? '#dc2626' : '#b45309'}; padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 800;">
+                        ⏱️ ${secLeft}s left
+                    </span>
+                </div>
+                <div style="font-size: 0.82rem; color: #334155; margin-top: 4px; font-weight: 600;">
+                    👤 <strong>${req.adminName}</strong> (ID: <code>${req.adminId}</code>) is requesting login access.
+                </div>
+                <div class="super-verify-row">
+                    <input type="text" inputmode="numeric" maxlength="4" id="superAuthCodeInput_${req.id}" class="super-verify-input" placeholder="4-digit" value="${val}">
+                    <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #16a34a; padding: 9px 14px; font-size: 0.84rem;" onclick="approveAdminLoginRequest('${req.id}')">✅ Verify &amp; Allow</button>
+                    <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #dc2626; padding: 9px 14px; font-size: 0.84rem;" onclick="rejectAdminLoginRequest('${req.id}')">✕ Reject</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    async function approveAdminLoginRequest(reqId) {
+        const inp = document.getElementById(`superAuthCodeInput_${reqId}`);
+        const enteredCode = (inp ? inp.value : '').trim();
+        if (!/^\d{4}$/.test(enteredCode)) {
+            showCustomAlert("⚠️ Please enter the 4-digit verification code shown on the Standard Admin's screen.");
+            if (inp) inp.focus();
+            return;
+        }
+
+        const req = activePendingAuthRequests.find(r => r.id === reqId);
+        if (!req || Date.now() > (req.expiresAtMs || 0)) {
+            showCustomAlert("⌛ This verification code has already expired (120s limit).");
+            return;
+        }
+
+        if (enteredCode !== String(req.code)) {
+            showCustomAlert("❌ Incorrect 4-digit verification code. Please check with the admin.");
+            if (inp) inp.focus();
+            return;
+        }
+
+        startYtLoader(40);
+        try {
+            await db.collection('admin_login_requests').doc(reqId).update({
+                status: 'approved',
+                verifiedBy: currentAdminName,
+                verifiedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            recordAdminActivity(currentAdminName, `Authenticated login for ${req.adminName} (${req.adminId})`);
+            finishYtLoader();
+            showCustomAlert(`✅ Verified! ${req.adminName} is now logged in.`);
+        } catch(err) {
+            finishYtLoader();
+            showCustomAlert("Error approving login: " + err.message);
+        }
+    }
+
+    async function rejectAdminLoginRequest(reqId) {
+        try {
+            await db.collection('admin_login_requests').doc(reqId).update({
+                status: 'rejected',
+                rejectedBy: currentAdminName
+            });
+            recordAdminActivity(currentAdminName, `Rejected a standard admin login request`);
+        } catch(err) {
+            showCustomAlert("Error rejecting request: " + err.message);
+        }
     }
 
     function recordAdminActivity(adminName, actionDetail) {
