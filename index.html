@@ -2049,17 +2049,42 @@
                                 <select id="postAuthor" class="form-control" onchange="updateLivePreview()">
                                     <option value="TDTTI THURAVOOR">TDTTI THURAVOOR</option>
                                     <option value="Principal Asha V">Principal Asha V</option>
-                                    <option value="Admin Desk">Admin Desk</option>
-                                    <option value="Academics Dept">Academics Dept</option>
-                                    <option value="Student Council">Student Council</option>
-                                    <option value="PTA / Parents">PTA / Parents</option>
-                                    <option value="Alumni Association">Alumni Association</option>
-                                    <option value="Sports & Wellness">Sports & Wellness</option>
-                                    <option value="Arts & Culture">Arts & Culture</option>
-                                    <option value="STEM & Tech Lab">STEM & Tech Lab</option>
-                                    <option value="Library & Media">Library & Media</option>
-                                    <option value="Counselor’s Corner">Counselor’s Corner</option>
-                                    <option value="Career Guidance">Career Guidance</option>
+
+                                    <optgroup label="👩‍🏫 Staff Editors">
+                                        <option value="KRISHNA KUMARI">KRISHNA KUMARI (News &amp; Broadcast)</option>
+                                        <option value="SUMESH J SHARMA">SUMESH J SHARMA (Academics &amp; Talent)</option>
+                                        <option value="AJITH V">AJITH V (Culture &amp; Media)</option>
+                                    </optgroup>
+
+                                    <optgroup label="📘 D.El.Ed Coordinators">
+                                        <option value="ALEENA">ALEENA (Bulletin &amp; Drafting)</option>
+                                        <option value="AMRUTHA">AMRUTHA (Radio Scripting)</option>
+                                        <option value="ANJANA">ANJANA (Academic Fact-Check)</option>
+                                        <option value="ATHULYA">ATHULYA (Feature Editing)</option>
+                                        <option value="DEVIKA">DEVIKA (Event Reporting)</option>
+                                        <option value="GOURI">GOURI (Visual Curation)</option>
+                                    </optgroup>
+
+                                    <optgroup label="🎤 Student Reporters">
+                                        <option value="MUKUND RAM RAJ">MUKUND RAM RAJ (Bulletin &amp; Notices)</option>
+                                        <option value="PETER">PETER (History &amp; Birthdays)</option>
+                                        <option value="ADIKES B">ADIKES B (Radio Anchor)</option>
+                                        <option value="AARADYA PRADEEP">AARADYA PRADEEP (Audio &amp; Interviews)</option>
+                                        <option value="ADVAIT KIRAN">ADVAIT KIRAN (Science &amp; Maths Fair)</option>
+                                        <option value="PARVATHY SANKAR">PARVATHY SANKAR (Art &amp; Social Fair)</option>
+                                        <option value="HAADIYAH FATHIMA">HAADIYAH FATHIMA (Achievements Beat)</option>
+                                        <option value="ABHIDEVAN P">ABHIDEVAN P (Skills &amp; Appraisals)</option>
+                                        <option value="ABHINAA LAKSHMI">ABHINAA LAKSHMI (Kalolsavam Desk)</option>
+                                        <option value="ABHIMANYU">ABHIMANYU (Sports Coverage)</option>
+                                        <option value="REYHAN RHYNOID">REYHAN RHYNOID (Campus Photographer)</option>
+                                        <option value="VAISHNAVI REGHU">VAISHNAVI REGHU (Visual Gallery)</option>
+                                    </optgroup>
+
+                                    <optgroup label="🏛️ Leadership &amp; PTA">
+                                        <option value="VYSHNAV DHYAN">VYSHNAV DHYAN (School Leader)</option>
+                                        <option value="MEERA SURESH">MEERA SURESH (MPTA President)</option>
+                                        <option value="J JENEESH">J JENEESH (PTA President)</option>
+                                    </optgroup>
                                 </select>
                             </div>
                             <div class="form-group" id="fg-content"><label>Content</label><textarea id="postContent" class="form-control" rows="3" oninput="updateLivePreview()"></textarea></div>
@@ -2166,7 +2191,7 @@
 
             <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; margin-bottom: 16px;">
                 <div id="sharePreviewImgWrap" style="display: none; background: #000; max-height: 230px; overflow: hidden;">
-                    <img id="sharePreviewImg" src="" alt="Concerned Image" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
+                    <img id="sharePreviewImg" src="" alt="Concerned Image" referrerpolicy="no-referrer" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
                 </div>
                 <div style="padding: 12px;">
                     <h4 id="sharePreviewTitle" style="margin: 0 0 8px 0; font-size: 0.98rem; font-weight: 800; color: #0f172a; line-height: 1.35;"></h4>
@@ -4132,6 +4157,214 @@
         }
     }
 
+    function testImageLoads(url, timeoutMs = 3500) {
+        return new Promise((resolve) => {
+            if (!url) return resolve(false);
+            const img = new Image();
+            img.referrerPolicy = 'no-referrer';
+            let settled = false;
+            const done = (ok) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve(ok);
+            };
+            const timer = setTimeout(() => done(false), timeoutMs);
+            img.onload = () => done(img.naturalWidth > 0);
+            img.onerror = () => done(false);
+            img.src = url;
+        });
+    }
+
+    async function getWorkingYouTubeThumb(ytId) {
+        if (!ytId) return "";
+        const candidates = [
+            `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+            `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`,
+            `https://i.ytimg.com/vi/${ytId}/0.jpg`
+        ];
+        for (const url of candidates) {
+            if (await testImageLoads(url)) return url;
+        }
+        return "";
+    }
+
+    async function captureVideoFrameDataUrl(domVideo, videoUrl) {
+        // 1. Try capturing directly from the DOM <video> if a frame is already decoded
+        if (domVideo && domVideo.readyState >= 2 && domVideo.videoWidth > 0) {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.min(domVideo.videoWidth, 960);
+                canvas.height = Math.round(canvas.width * (domVideo.videoHeight / domVideo.videoWidth));
+                canvas.getContext('2d').drawImage(domVideo, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL('image/jpeg', 0.88);
+            } catch(e) {}
+        }
+
+        // 2. Try loading a temporary CORS-enabled <video> at 0.5s to capture the thumbnail frame
+        if (!videoUrl) return "";
+        return await new Promise((resolve) => {
+            const v = document.createElement('video');
+            v.crossOrigin = 'anonymous';
+            v.muted = true;
+            v.playsInline = true;
+            v.preload = 'auto';
+            let doneFlag = false;
+            const finish = (val) => {
+                if (doneFlag) return;
+                doneFlag = true;
+                clearTimeout(timer);
+                v.removeAttribute('src');
+                v.load();
+                resolve(val);
+            };
+            const timer = setTimeout(() => finish(""), 3500);
+
+            v.onloadeddata = () => {
+                try {
+                    v.currentTime = Math.min(0.5, (v.duration && isFinite(v.duration)) ? v.duration / 2 : 0.5);
+                } catch(e) { finish(""); }
+            };
+            v.onseeked = () => {
+                try {
+                    if (!v.videoWidth || !v.videoHeight) return finish("");
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.min(v.videoWidth, 960);
+                    canvas.height = Math.round(canvas.width * (v.videoHeight / v.videoWidth));
+                    canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
+                    finish(canvas.toDataURL('image/jpeg', 0.88));
+                } catch(e) { finish(""); }
+            };
+            v.onerror = () => finish("");
+            v.src = videoUrl;
+        });
+    }
+
+    function generateVideoShareCardDataUrl(platformLabel, titleText, authorText, dateTimeText) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 800;
+        canvas.height = 450;
+        const ctx = canvas.getContext('2d');
+
+        // Dark blue gradient backdrop
+        const grad = ctx.createLinearGradient(0, 0, 800, 450);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.55, '#1e3a8a');
+        grad.addColorStop(1, '#0866FF');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 800, 450);
+
+        // Subtle decorative circles
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.beginPath(); ctx.arc(710, 90, 140, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(90, 390, 110, 0, Math.PI * 2); ctx.fill();
+
+        // Top school label & platform pill
+        ctx.fillStyle = '#bfdbfe';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('TDTTI THURAVOOR • LIVE PORTAL', 44, 56);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(44, 74, 240, 34);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`▶ ${platformLabel}`, 58, 97);
+
+        // Center Play Orb
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath(); ctx.arc(400, 200, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0866FF';
+        ctx.beginPath(); ctx.arc(400, 200, 44, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(387, 178);
+        ctx.lineTo(422, 200);
+        ctx.lineTo(387, 222);
+        ctx.closePath();
+        ctx.fill();
+
+        // Post Title (up to 2 wrapped lines)
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px sans-serif';
+        const words = (titleText || 'Watch Video Update').split(/\s+/);
+        let line1 = '', line2 = '';
+        for (const w of words) {
+            if ((line1 + ' ' + w).trim().length <= 42) line1 = (line1 + ' ' + w).trim();
+            else if ((line2 + ' ' + w).trim().length <= 40) line2 = (line2 + ' ' + w).trim();
+        }
+        if (line2) {
+            ctx.fillText(line1, 44, 330);
+            ctx.fillText(line2 + (words.join(' ').length > (line1 + ' ' + line2).length ? '...' : ''), 44, 364);
+        } else {
+            ctx.fillText(line1, 44, 348);
+        }
+
+        // Bottom Author & Date strip
+        ctx.fillStyle = '#dbeafe';
+        ctx.font = '600 17px sans-serif';
+        ctx.fillText(`👤 ${authorText}   •   📅 ${dateTimeText}`, 44, 412);
+
+        return canvas.toDataURL('image/jpeg', 0.9);
+    }
+
+    async function resolveShareImageForPost(post, postObj, titleText, authorText, dateTimeText) {
+        const mediaList = postObj ? getMediaItems(postObj) : [];
+        let videoFallbackLabel = "";
+
+        for (const m of mediaList) {
+            const ytId = extractYtVideoId(m);
+            if (ytId) {
+                const ytThumb = await getWorkingYouTubeThumb(ytId);
+                if (ytThumb) return ytThumb;
+                videoFallbackLabel = videoFallbackLabel || 'YouTube Video';
+                continue;
+            }
+
+            if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(m)) {
+                const domVid = post.querySelector('.fb-media video');
+                const frameUrl = await captureVideoFrameDataUrl(domVid, m);
+                if (frameUrl) return frameUrl;
+                videoFallbackLabel = videoFallbackLabel || 'Video Update';
+                continue;
+            }
+
+            if (getFacebookEmbedInfo(m)) {
+                const fbInfo = getFacebookEmbedInfo(m);
+                if (fbInfo.type === 'video') {
+                    videoFallbackLabel = videoFallbackLabel || (fbInfo.isVertical ? 'Facebook Reel' : 'Facebook Video');
+                }
+                continue;
+            }
+
+            if (getInstagramEmbedInfo(m)) {
+                const igInfo = getInstagramEmbedInfo(m);
+                videoFallbackLabel = videoFallbackLabel || (igInfo.isReel ? 'Instagram Reel' : 'Instagram Post');
+                continue;
+            }
+
+            // Standard image in mediaList
+            if (await testImageLoads(m)) return m;
+        }
+
+        // Check DOM images (excluding broken or SVG placeholders)
+        const domImg = post.querySelector('.fb-media img:not(.yt-clean-poster)');
+        if (domImg && domImg.src && !domImg.src.startsWith('data:image/svg+xml')) {
+            return domImg.src;
+        }
+
+        // If post is a video whose platform blocks cross-origin frame extraction (e.g. FB/IG/CORS MP4),
+        // generate a clean visual Video Share Card so Share Image & Briefing always loads an image!
+        if (videoFallbackLabel || post.querySelector('.fb-media video, .fb-media iframe')) {
+            return generateVideoShareCardDataUrl(
+                videoFallbackLabel || 'Video Post',
+                titleText,
+                authorText,
+                dateTimeText
+            );
+        }
+        return "";
+    }
+
     async function urlOrBase64ToFile(urlOrBase64, filename = 'tdtti_share.jpg') {
         try {
             if (!urlOrBase64) return null;
@@ -4147,10 +4380,32 @@
                 }
                 return new File([u8arr], filename, { type: mime });
             } else if (urlOrBase64.startsWith('http')) {
-                const res = await fetch(urlOrBase64, { mode: 'cors' });
-                const blob = await res.blob();
-                const ext = blob.type.split('/')[1] || 'jpg';
-                return new File([blob], `tdtti_share.${ext}`, { type: blob.type });
+                try {
+                    const res = await fetch(urlOrBase64, { mode: 'cors' });
+                    if (res.ok) {
+                        const blob = await res.blob();
+                        const ext = (blob.type && blob.type.split('/')[1]) || 'jpg';
+                        return new File([blob], `tdtti_share.${ext}`, { type: blob.type || 'image/jpeg' });
+                    }
+                } catch(fetchErr) {}
+
+                // Canvas fallback if direct fetch fails
+                return await new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.referrerPolicy = 'no-referrer';
+                    img.onload = () => {
+                        try {
+                            const c = document.createElement('canvas');
+                            c.width = img.naturalWidth;
+                            c.height = img.naturalHeight;
+                            c.getContext('2d').drawImage(img, 0, 0);
+                            c.toBlob(b => resolve(b ? new File([b], filename, { type: 'image/jpeg' }) : null), 'image/jpeg', 0.9);
+                        } catch(e) { resolve(null); }
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = urlOrBase64;
+                });
             }
         } catch(e) {
             console.warn('Could not convert image source to file:', e);
@@ -4208,6 +4463,8 @@
         let bodyText = "";
         let imgSrc = "";
 
+        startYtLoader(35);
+
         if (collectionName === 'birthdays') {
             const studentObj = globalBirthdays.find(b => b.id === docId);
             const bName = studentObj?.['Student Name'] || post.querySelector('.bday-info h5')?.innerText.trim() || "Student";
@@ -4232,27 +4489,9 @@
             dateTimeText = formatShareDateTime(postObj?.Timestamp, postObj?.createdAt);
             bodyText = postObj?.Content || post.querySelector('.fb-content p')?.innerText.trim() || "";
 
-            const domImg = post.querySelector('.fb-media img');
-            if (domImg && domImg.src && !domImg.src.startsWith('data:image/svg+xml')) {
-                imgSrc = domImg.src;
-            }
-            if (!imgSrc && postObj) {
-                const mediaList = getMediaItems(postObj);
-                for (const m of mediaList) {
-                    if (m.startsWith('data:image') || /\.(jpeg|jpg|gif|png|webp)($|\?)/i.test(m) || m.includes('googleusercontent')) {
-                        imgSrc = m;
-                        break;
-                    }
-                    const ytId = extractYtVideoId(m);
-                    if (ytId) {
-                        imgSrc = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-                        break;
-                    }
-                }
-            }
+            imgSrc = await resolveShareImageForPost(post, postObj, titleText, authorText, dateTimeText);
         }
 
-        startYtLoader(35);
         let imageFile = null;
         try {
             if (imgSrc) {
@@ -5399,7 +5638,7 @@
 
     function clearPostFields() {
         document.getElementById('postTitle').value = "";
-        document.getElementById('postAuthor').value = currentAdminName || "TDTTI THURAVOOR";
+        setPostAuthorSelect(currentAdminName || "TDTTI THURAVOOR", false);
         document.getElementById('postContent').value = "";
         document.getElementById('subSectionSelect').value = "Art"; 
         
@@ -5462,7 +5701,7 @@
         const post = globalPosts.find(p => p.id === docId);
         if(post) {
             document.getElementById('postTitle').value = post.Title || "";
-            document.getElementById('postAuthor').value = post.Author || "TDTTI THURAVOOR";
+            setPostAuthorSelect(post.Author || "TDTTI THURAVOOR", true);
             document.getElementById('postContent').value = post.Content || "";
             if(sec === "Fairs" && post.SubSection) {
                 document.getElementById('subSectionSelect').value = post.SubSection;
@@ -7327,6 +7566,58 @@
           
         ]
     };
+
+    // Register all Editorial Board members into AUTHOR_PROFILES for feed & preview avatars
+    (function syncEditorialAuthorsToProfiles() {
+        const roleAvatar = (bgHex, letter) =>
+            `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='${encodeURIComponent(bgHex)}'/><text x='50' y='62' text-anchor='middle' font-family='Arial,sans-serif' font-size='44' font-weight='bold' fill='%23ffffff'>${encodeURIComponent(letter)}</text></svg>`;
+
+        const addAuthorProfile = (member, fallbackColor) => {
+            if (!member || !member.name) return;
+            if (AUTHOR_PROFILES.some(a => a.name.toUpperCase() === member.name.toUpperCase())) return;
+            const hasRealPhoto = member.photo && !member.photo.startsWith('data:image/svg+xml');
+            const initial = member.name.trim().charAt(0).toUpperCase() || 'T';
+            AUTHOR_PROFILES.push({
+                name: member.name,
+                avatar: hasRealPhoto ? member.photo : roleAvatar(fallbackColor, initial)
+            });
+        };
+
+        EDITORIAL_BOARD_DATA.divisions.forEach(div => {
+            div.desks.forEach(desk => {
+                desk.students.forEach(s => addAuthorProfile(s, '#4f46e5'));
+                addAuthorProfile(desk.deledTeacher, '#0d9488');
+            });
+            addAuthorProfile(div.teacher, '#0866FF');
+        });
+
+        EDITORIAL_BOARD_DATA.leadership.forEach(leader => {
+            if (leader.name.toUpperCase() === 'ASHA V') return; // Already listed as Principal Asha V
+            addAuthorProfile(leader, '#d97706');
+        });
+    })();
+
+    function setPostAuthorSelect(authorVal, allowLegacy = false) {
+        const sel = document.getElementById('postAuthor');
+        if (!sel) return;
+        // Remove any temporary legacy option added during a previous edit
+        sel.querySelectorAll('option[data-legacy-author="1"]').forEach(o => o.remove());
+
+        const target = (authorVal || '').trim();
+        const exists = [...sel.options].some(o => o.value === target);
+        if (exists) {
+            sel.value = target;
+        } else if (allowLegacy && target) {
+            const legacyOpt = document.createElement('option');
+            legacyOpt.value = target;
+            legacyOpt.textContent = `${target} (Legacy)`;
+            legacyOpt.setAttribute('data-legacy-author', '1');
+            sel.appendChild(legacyOpt);
+            sel.value = target;
+        } else {
+            sel.value = 'TDTTI THURAVOOR';
+        }
+    }
 
     let activeEditorialFilter = "All";
 
