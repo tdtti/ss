@@ -1386,14 +1386,18 @@
         .super-verify-input {
             width: 125px;
             text-align: center;
-            font-size: 1.05rem;
+            font-family: inherit;
+            font-size: 1.1rem;
             font-weight: 800;
             letter-spacing: 4px;
             padding: 9px 10px;
+            color: #0f172a;
             border: 1.5px solid #cbd5e1;
             border-radius: 8px;
             background: #ffffff;
             outline: none;
+            -webkit-user-select: text !important;
+            user-select: text !important;
         }
         .super-verify-input:focus { border-color: var(--accent-blue); }
 
@@ -4855,6 +4859,8 @@
         superAuthTickTimer = setInterval(renderSuperAdminPendingAuthRequests, 1000);
     }
 
+    let lastRenderedAuthIdsKey = "";
+
     function stopSuperAdminAuthListener() {
         if (superAuthReqUnsub) {
             superAuthReqUnsub();
@@ -4865,6 +4871,7 @@
             superAuthTickTimer = null;
         }
         activePendingAuthRequests = [];
+        lastRenderedAuthIdsKey = "";
         const wrap = document.getElementById('superAdminVerifyAlertWrap');
         if (wrap) {
             wrap.style.display = 'none';
@@ -4888,40 +4895,54 @@
         });
 
         if (validReqs.length === 0) {
+            lastRenderedAuthIdsKey = "";
             wrap.style.display = 'none';
             wrap.innerHTML = '';
             return;
         }
 
-        // Preserve typed input values across 1-second timer ticks
-        const savedInputs = {};
-        validReqs.forEach(req => {
-            const inp = document.getElementById(`superAuthCodeInput_${req.id}`);
-            if (inp) savedInputs[req.id] = inp.value;
-        });
+        const idsKey = validReqs.map(r => r.id).join('|');
 
-        wrap.style.display = 'block';
-        wrap.innerHTML = validReqs.map(req => {
-            const secLeft = Math.max(0, Math.ceil((req.expiresAtMs - nowMs) / 1000));
-            const val = savedInputs[req.id] || '';
-            return `
-            <div class="super-verify-card" id="superAuthCard_${req.id}">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <strong style="color: #92400e; font-size: 0.9rem;">🔐 Standard Admin Login Verification</strong>
-                    <span style="background: ${secLeft <= 25 ? '#fee2e2' : '#fef3c7'}; color: ${secLeft <= 25 ? '#dc2626' : '#b45309'}; padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 800;">
-                        ⏱️ ${secLeft}s left
-                    </span>
-                </div>
-                <div style="font-size: 0.82rem; color: #334155; margin-top: 4px; font-weight: 600;">
-                    👤 <strong>${req.adminName}</strong> (ID: <code>${req.adminId}</code>) is requesting login access.
-                </div>
-                <div class="super-verify-row">
-                    <input type="text" inputmode="numeric" maxlength="4" id="superAuthCodeInput_${req.id}" class="super-verify-input" placeholder="4-digit" value="${val}">
-                    <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #16a34a; padding: 9px 14px; font-size: 0.84rem;" onclick="approveAdminLoginRequest('${req.id}')">✅ Verify &amp; Allow</button>
-                    <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #dc2626; padding: 9px 14px; font-size: 0.84rem;" onclick="rejectAdminLoginRequest('${req.id}')">✕ Reject</button>
-                </div>
-            </div>`;
-        }).join('');
+        // Only rebuild HTML when a new request arrives or one disappears (never destroy active input!)
+        if (idsKey !== lastRenderedAuthIdsKey) {
+            lastRenderedAuthIdsKey = idsKey;
+            wrap.style.display = 'block';
+            wrap.innerHTML = validReqs.map(req => {
+                const secLeft = Math.max(0, Math.ceil((req.expiresAtMs - nowMs) / 1000));
+                return `
+                <div class="super-verify-card" id="superAuthCard_${req.id}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong style="color: #92400e; font-size: 0.9rem;">🔐 Standard Admin Login Verification</strong>
+                        <span id="superAuthSec_${req.id}" style="background: ${secLeft <= 25 ? '#fee2e2' : '#fef3c7'}; color: ${secLeft <= 25 ? '#dc2626' : '#b45309'}; padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 800;">
+                            ⏱️ ${secLeft}s left
+                        </span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: #334155; margin-top: 4px; font-weight: 600;">
+                        👤 <strong>${req.adminName}</strong> (ID: <code>${req.adminId}</code>) is requesting login access.
+                    </div>
+                    <div class="super-verify-row">
+                        <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                               id="superAuthCodeInput_${req.id}"
+                               class="super-verify-input"
+                               placeholder="0000"
+                               oninput="this.value = this.value.replace(/\\D/g, '').slice(0, 4);"
+                               onkeydown="if(event.key==='Enter'){ event.preventDefault(); approveAdminLoginRequest('${req.id}'); }">
+                        <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #16a34a; padding: 9px 14px; font-size: 0.84rem;" onclick="approveAdminLoginRequest('${req.id}')">✅ Verify &amp; Allow</button>
+                        <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #dc2626; padding: 9px 14px; font-size: 0.84rem;" onclick="rejectAdminLoginRequest('${req.id}')">✕ Reject</button>
+                    </div>
+                </div>`;
+            }).join('');
+        } else {
+            // Same requests on screen: ONLY update the countdown timer badge without touching the input box
+            validReqs.forEach(req => {
+                const badge = document.getElementById(`superAuthSec_${req.id}`);
+                if (!badge) return;
+                const secLeft = Math.max(0, Math.ceil((req.expiresAtMs - nowMs) / 1000));
+                badge.innerText = `⏱️ ${secLeft}s left`;
+                badge.style.background = secLeft <= 25 ? '#fee2e2' : '#fef3c7';
+                badge.style.color = secLeft <= 25 ? '#dc2626' : '#b45309';
+            });
+        }
     }
 
     async function approveAdminLoginRequest(reqId) {
