@@ -1553,11 +1553,49 @@
         <div class="modal-box">
             <button class="close-modal" onclick="closeModals()">&times;</button>
             <h2 style="margin-bottom: 16px;">Portal Login</h2>
-            <form onsubmit="verifyLogin(event)">
+            <form id="loginCredentialsForm" onsubmit="verifyLogin(event)">
                 <div class="form-group"><label>Admin ID</label><input type="text" id="adminId" class="form-control" required placeholder="Enter ID"></div>
                 <div class="form-group"><label>Password</label><input type="password" id="adminPass" class="form-control" required placeholder="Enter Password"></div>
                 <button type="submit" class="btn-submit">Login</button>
             </form>
+
+            <!-- Standard Admin 60s Super Admin Verification Screen -->
+            <div id="adminOtpWaitScreen" style="display: none; text-align: center; padding: 6px 0;">
+                <div style="font-size: 2rem; margin-bottom: 6px;">🔐</div>
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Super Admin Verification Required</h3>
+                <p style="font-size: 0.82rem; color: #475569; margin-bottom: 14px; line-height: 1.45;">
+                    Share this 6-digit verification code with the <strong>Super Admin</strong> to authenticate your login:
+                </p>
+                <div id="adminOtpCodeDisplay" style="font-size: 2rem; font-weight: 800; letter-spacing: 8px; color: #0866FF; background: #eff6ff; border: 2px dashed #93c5fd; border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+                    000000
+                </div>
+                <div id="adminOtpTimerBadge" style="display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.86rem; margin-bottom: 14px;">
+                    ⏱️ Waiting for Super Admin... 60s
+                </div>
+                <div id="adminOtpExpiredActions" style="display: none; gap: 8px; flex-direction: column;">
+                    <button type="button" class="btn-submit" onclick="retryStandardAdminOtp()">↻ Generate New Code</button>
+                </div>
+                <button type="button" class="btn-submit" style="background: #64748b; margin-top: 8px;" onclick="cancelPendingAdminVerification()">Cancel Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Super Admin Verification Request Alert Modal -->
+    <div class="modal-overlay" id="superAdminOtpAlertModal" style="z-index: 20800;">
+        <div class="modern-msg-box" style="max-width: 420px; text-align: left; padding: 22px;">
+            <h3 class="modern-msg-title" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                🔐 Standard Admin Login Request
+            </h3>
+            <p id="superOtpReqMeta" style="font-size: 0.86rem; color: #334155; font-weight: 600; margin-bottom: 10px; line-height: 1.45;"></p>
+            <div id="superOtpCountdownText" style="font-size: 0.82rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; text-align: center;"></div>
+            <div class="form-group">
+                <label>Enter 6-Digit Verification Code</label>
+                <input type="text" id="superOtpInputCode" class="form-control" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" style="text-align: center; font-size: 1.25rem; font-weight: 800; letter-spacing: 6px;">
+            </div>
+            <div class="modern-btn-group">
+                <button type="button" class="modern-btn btn-grad-green" onclick="verifyAndApproveAdminOtp()">✅ Verify &amp; Allow</button>
+                <button type="button" class="modern-btn btn-grad-red" onclick="rejectAdminOtpRequest()">❌ Deny</button>
+            </div>
         </div>
     </div>
 
@@ -1657,11 +1695,17 @@
 
                 <!-- RIGHT SIDE: LOGGED IN SECTION -->
                 <div class="admin-action-pane" id="adminControlsContainer">
+                  
                     
                     <div id="superAdminBadge" class="super-admin-banner" style="display: none;">
                         <span>👑 Super Admin Mode</span>
                         <span style="font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px;">Full Privileges</span>
                     </div>
+
+                    <div id="superAdminPendingVerifyBox" style="display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+                        <strong style="color: #92400e; font-size: 0.9rem; display: block; margin-bottom: 6px;">🔐 Pending Standard Admin Login Verification</strong>
+                        <div id="superAdminPendingVerifyList"></div>
+                    </div>                    
 
                     <div class="admin-app-grid" id="adminAppGrid">
                         <div class="admin-app-icon" onclick="openAdminSection('create')">
@@ -4480,14 +4524,28 @@
         closeWishModal();
     }
 
-    function openLoginModal() { 
+    let pendingOtpDocId = null;
+    let pendingOtpUnsub = null;
+    let pendingOtpTimer = null;
+    let pendingAdminCredentials = null;
+
+    let superAdminReqUnsub = null;
+    let activeSuperOtpRequests = [];
+    let superOtpTimerInterval = null;
+
+    function openLoginModal() {
+        cancelPendingAdminVerification(false);
         document.getElementById('adminId').value = "";
         document.getElementById('adminPass').value = "";
-        document.getElementById('loginModal').classList.add('active'); 
+        document.getElementById('loginCredentialsForm').style.display = 'block';
+        document.getElementById('adminOtpWaitScreen').style.display = 'none';
+        document.getElementById('loginModal').classList.add('active');
     }
-    function closeModals() { 
-        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); 
-        closeAdminSection(); 
+
+    function closeModals() {
+        cancelPendingAdminVerification(false);
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        closeAdminSection();
     }
 
     function minimizeDashboard() {
@@ -4496,6 +4554,9 @@
 
     function logoutAdmin() {
         showCustomConfirm("Are you sure you want to log out from the Admin session?", () => {
+            if (superAdminReqUnsub) { superAdminReqUnsub(); superAdminReqUnsub = null; }
+            clearInterval(superOtpTimerInterval);
+            activeSuperOtpRequests = [];
             currentAdminRole = null;
             currentAdminName = "Admin Desk";
             closeModals();
@@ -4510,6 +4571,9 @@
 
         startYtLoader(40);
 
+        let matchedRole = null;
+        let matchedName = null;
+
         try {
             const querySnap = await db.collection('admins').where('adminId', '==', idVal).where('password', '==', passVal).get();
             if (!querySnap.empty) {
@@ -4519,29 +4583,259 @@
                     showCustomAlert("⚠️ Your admin account has been deactivated by Super Admin.");
                     return;
                 }
-                currentAdminRole = adminDoc.role || "admin";
-                currentAdminName = adminDoc.name || (currentAdminRole === 'superadmin' ? "Super Admin" : "Administrator");
-                finishLoginAuth();
-                return;
+                matchedRole = adminDoc.role || "admin";
+                matchedName = adminDoc.name || (matchedRole === 'superadmin' ? "Super Admin" : "Administrator");
             }
         } catch(err) {}
 
-        if (idVal === "superadmin" && passVal === "super123") {
+        if (!matchedRole && idVal === "superadmin" && passVal === "super123") {
+            matchedRole = "superadmin";
+            matchedName = "Super Administrator";
+        }
+        if (!matchedRole && idVal === "admin" && passVal === "12345") {
+            matchedRole = "admin";
+            matchedName = "Admin Desk";
+        }
+
+        if (!matchedRole) {
+            finishYtLoader();
+            showCustomAlert("❌ Invalid Credentials");
+            return;
+        }
+
+        // Super Admin logs in immediately
+        if (matchedRole === "superadmin") {
             currentAdminRole = "superadmin";
-            currentAdminName = "Super Administrator";
+            currentAdminName = matchedName;
             finishLoginAuth();
             return;
         }
 
-        if (idVal === "admin" && passVal === "12345") {
-            currentAdminRole = "admin";
-            currentAdminName = "Admin Desk";
-            finishLoginAuth();
+        // Standard Admin MUST complete 60s 6-digit Super Admin verification
+        pendingAdminCredentials = { adminId: idVal, adminName: matchedName, role: matchedRole };
+        await startStandardAdminOtpVerification(idVal, matchedName, matchedRole);
+    }
+
+    async function startStandardAdminOtpVerification(adminId, adminName, role) {
+        cancelPendingAdminVerification(false);
+
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const now = Date.now();
+        const expiresAtMs = now + 60000;
+
+        try {
+            const docRef = await db.collection('admin_login_requests').add({
+                adminId,
+                adminName,
+                role,
+                code,
+                status: 'pending',
+                createdAtMs: now,
+                expiresAtMs,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            pendingOtpDocId = docRef.id;
+            finishYtLoader();
+
+            document.getElementById('loginCredentialsForm').style.display = 'none';
+            document.getElementById('adminOtpWaitScreen').style.display = 'block';
+            document.getElementById('adminOtpCodeDisplay').innerText = code;
+            document.getElementById('adminOtpExpiredActions').style.display = 'none';
+
+            // 60-second countdown timer
+            const updateTimerUi = () => {
+                const leftSec = Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000));
+                const badge = document.getElementById('adminOtpTimerBadge');
+                if (badge) {
+                    if (leftSec > 0) {
+                        badge.style.background = '#fef3c7';
+                        badge.style.color = '#92400e';
+                        badge.innerText = `⏱️ Waiting for Super Admin... ${leftSec}s`;
+                    } else {
+                        badge.style.background = '#fee2e2';
+                        badge.style.color = '#dc2626';
+                        badge.innerText = `⌛ Code Expired (60s timeout)`;
+                        document.getElementById('adminOtpExpiredActions').style.display = 'flex';
+                        clearInterval(pendingOtpTimer);
+                        if (pendingOtpDocId) {
+                            db.collection('admin_login_requests').doc(pendingOtpDocId).update({ status: 'expired' }).catch(() => {});
+                        }
+                    }
+                }
+            };
+            updateTimerUi();
+            pendingOtpTimer = setInterval(updateTimerUi, 1000);
+
+            // Listen in real time for Super Admin approval/rejection
+            pendingOtpUnsub = docRef.onSnapshot((snap) => {
+                if (!snap.exists) return;
+                const data = snap.data();
+                if (data.status === 'approved') {
+                    if (Date.now() > data.expiresAtMs) {
+                        docRef.update({ status: 'expired' }).catch(() => {});
+                        return;
+                    }
+                    cleanupPendingOtpListenersOnly();
+                    currentAdminRole = role;
+                    currentAdminName = adminName;
+                    finishLoginAuth();
+                    showCustomAlert("✅ Verified by Super Admin! Welcome to Admin Dashboard.");
+                } else if (data.status === 'rejected') {
+                    cancelPendingAdminVerification(true);
+                    showCustomAlert("❌ Login verification was denied by the Super Admin.");
+                }
+            });
+        } catch (err) {
+            finishYtLoader();
+            showCustomAlert("⚠️ Could not create verification request: " + err.message + "\n\n(Ensure Firestore rules allow read/write on 'admin_login_requests'.)");
+        }
+    }
+
+    function retryStandardAdminOtp() {
+        if (!pendingAdminCredentials) return;
+        startYtLoader(30);
+        startStandardAdminOtpVerification(
+            pendingAdminCredentials.adminId,
+            pendingAdminCredentials.adminName,
+            pendingAdminCredentials.role
+        );
+    }
+
+    function cleanupPendingOtpListenersOnly() {
+        clearInterval(pendingOtpTimer);
+        pendingOtpTimer = null;
+        if (pendingOtpUnsub) { pendingOtpUnsub(); pendingOtpUnsub = null; }
+    }
+
+    function cancelPendingAdminVerification(closeModal = true) {
+        cleanupPendingOtpListenersOnly();
+        if (pendingOtpDocId) {
+            const idToCancel = pendingOtpDocId;
+            pendingOtpDocId = null;
+            db.collection('admin_login_requests').doc(idToCancel).update({ status: 'cancelled' }).catch(() => {});
+        }
+        const form = document.getElementById('loginCredentialsForm');
+        const wait = document.getElementById('adminOtpWaitScreen');
+        if (form) form.style.display = 'block';
+        if (wait) wait.style.display = 'none';
+        if (closeModal) {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+    }
+
+    // === SUPER ADMIN REAL-TIME LISTENER FOR STANDARD ADMIN OTP REQUESTS ===
+    function startSuperAdminOtpWatcher() {
+        if (superAdminReqUnsub) superAdminReqUnsub();
+        superAdminReqUnsub = db.collection('admin_login_requests')
+            .where('status', '==', 'pending')
+            .onSnapshot((snapshot) => {
+                activeSuperOtpRequests = [];
+                const now = Date.now();
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    if (d.expiresAtMs && d.expiresAtMs > now) {
+                        activeSuperOtpRequests.push({ id: doc.id, ...d });
+                    }
+                });
+                activeSuperOtpRequests.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                renderSuperAdminOtpQueue();
+            }, () => {});
+
+        clearInterval(superOtpTimerInterval);
+        superOtpTimerInterval = setInterval(renderSuperAdminOtpQueue, 1000);
+    }
+
+    function renderSuperAdminOtpQueue() {
+        if (currentAdminRole !== 'superadmin') return;
+        const now = Date.now();
+        activeSuperOtpRequests = activeSuperOtpRequests.filter(r => r.expiresAtMs > now);
+
+        const box = document.getElementById('superAdminPendingVerifyBox');
+        const list = document.getElementById('superAdminPendingVerifyList');
+        const popup = document.getElementById('superAdminOtpAlertModal');
+
+        if (activeSuperOtpRequests.length === 0) {
+            if (box) box.style.display = 'none';
+            if (popup) popup.classList.remove('active');
             return;
         }
 
-        finishYtLoader();
-        showCustomAlert("❌ Invalid Credentials");
+        const latest = activeSuperOtpRequests[0];
+        const secsLeft = Math.max(0, Math.ceil((latest.expiresAtMs - now) / 1000));
+
+        if (box && list) {
+            box.style.display = 'block';
+            list.innerHTML = activeSuperOtpRequests.map(req => {
+                const s = Math.max(0, Math.ceil((req.expiresAtMs - now) / 1000));
+                return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #fde68a; margin-top:6px;">
+                    <div style="font-size:0.8rem;">
+                        <strong>${req.adminName}</strong> (ID: <code>${req.adminId}</code>) • <b style="color:#b45309;">${s}s left</b>
+                    </div>
+                    <button type="button" onclick="openSuperOtpPrompt('${req.id}')" style="background:#0866FF; color:#fff; border:none; padding:5px 12px; border-radius:14px; font-weight:700; font-size:0.76rem; cursor:pointer;">Verify Code</button>
+                </div>`;
+            }).join('');
+        }
+
+        if (popup && !popup.classList.contains('active')) {
+            openSuperOtpPrompt(latest.id);
+        } else if (popup && popup.classList.contains('active')) {
+            const curId = popup.getAttribute('data-req-id');
+            const curReq = activeSuperOtpRequests.find(r => r.id === curId) || latest;
+            const curSecs = Math.max(0, Math.ceil((curReq.expiresAtMs - now) / 1000));
+            document.getElementById('superOtpCountdownText').innerText = `⏱️ Code expires in ${curSecs}s`;
+        }
+    }
+
+    function openSuperOtpPrompt(reqId) {
+        const req = activeSuperOtpRequests.find(r => r.id === reqId);
+        if (!req) return;
+        const popup = document.getElementById('superAdminOtpAlertModal');
+        popup.setAttribute('data-req-id', req.id);
+        document.getElementById('superOtpReqMeta').innerHTML = `Admin <strong>${req.adminName}</strong> (ID: <code>${req.adminId}</code>) is requesting login access.`;
+        const secs = Math.max(0, Math.ceil((req.expiresAtMs - Date.now()) / 1000));
+        document.getElementById('superOtpCountdownText').innerText = `⏱️ Code expires in ${secs}s`;
+        document.getElementById('superOtpInputCode').value = "";
+        popup.classList.add('active');
+    }
+
+    async function verifyAndApproveAdminOtp() {
+        const popup = document.getElementById('superAdminOtpAlertModal');
+        const reqId = popup.getAttribute('data-req-id');
+        const entered = document.getElementById('superOtpInputCode').value.trim();
+        const req = activeSuperOtpRequests.find(r => r.id === reqId);
+
+        if (!req || Date.now() > req.expiresAtMs) {
+            popup.classList.remove('active');
+            showCustomAlert("⌛ This verification code has expired.");
+            return;
+        }
+        if (entered !== String(req.code)) {
+            showCustomAlert("❌ Incorrect 6-digit verification code. Please check with the Standard Admin.");
+            return;
+        }
+        try {
+            await db.collection('admin_login_requests').doc(reqId).update({
+                status: 'approved',
+                verifiedBy: currentAdminName,
+                verifiedAtMs: Date.now()
+            });
+            popup.classList.remove('active');
+            recordAdminActivity(currentAdminName, `Verified login for ${req.adminName}`);
+            showCustomAlert(`✅ Login approved for ${req.adminName}!`);
+        } catch(err) {
+            showCustomAlert("Error approving login: " + err.message);
+        }
+    }
+
+    async function rejectAdminOtpRequest() {
+        const popup = document.getElementById('superAdminOtpAlertModal');
+        const reqId = popup.getAttribute('data-req-id');
+        if (reqId) {
+            await db.collection('admin_login_requests').doc(reqId).update({ status: 'rejected' }).catch(() => {});
+        }
+        popup.classList.remove('active');
     }
 
     function finishLoginAuth() {
@@ -4558,6 +4852,8 @@
         });
         document.getElementById('dashboardModalTitle').innerText = isSuper ? "👑 Super Admin Dashboard" : "⚙️ Admin Dashboard";
         document.getElementById('activeAdminTag').innerText = currentAdminName;
+
+        if (isSuper) startSuperAdminOtpWatcher();
 
         document.getElementById('uploadModal').classList.add('active');
         closeAdminSection();
