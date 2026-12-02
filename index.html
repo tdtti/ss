@@ -2954,6 +2954,7 @@
         }, (error) => {});
 
         db.collection('school_radio').onSnapshot((snapshot) => {
+            radioFirestoreErrorMsg = "";
             globalRadioTracks = [];
             snapshot.forEach((doc) => {
                 globalRadioTracks.push({ id: doc.id, ...doc.data() });
@@ -2968,6 +2969,9 @@
             tryAutoPlayRadioOnLoad();
         }, (error) => {
             console.error("Firestore Radio Error:", error);
+            radioFirestoreErrorMsg = error.message || "Permission denied on school_radio collection.";
+            renderRadioPlaylist();
+            renderAdminRadioList();
         });
     }
 
@@ -7093,6 +7097,11 @@
     }
 
     // === ADMIN RADIO UPLOAD, RECORDING & PREVIEW ===
+    let radioFirestoreErrorMsg = "";
+    const RADIO_PREVIEW_SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+    let radioPreviewSpeedIdx = 0;
+    let radioDraftFilename = "school-radio-recording.webm";
+
     function setRadioPreviewObjectUrl(blobOrFile) {
         if (radioPreviewObjectUrl) {
             try { URL.revokeObjectURL(radioPreviewObjectUrl); } catch(e) {}
@@ -7101,6 +7110,13 @@
         if (blobOrFile) {
             radioPreviewObjectUrl = URL.createObjectURL(blobOrFile);
         }
+    }
+
+    function showRadioPreviewWrap(isAudioMode) {
+        const wrap = document.getElementById('radioAdminPreviewWrap');
+        const extraBtns = document.getElementById('radioAudioExtraBtns');
+        if (wrap) wrap.style.display = 'block';
+        if (extraBtns) extraBtns.style.display = isAudioMode ? 'flex' : 'none';
     }
 
     function switchRadioSourceTab(mode) {
@@ -7167,11 +7183,18 @@
                 stream.getTracks().forEach(t => t.stop());
                 const actualMime = (recordedChunks[0] && recordedChunks[0].type) || mediaRecorder.mimeType || chosenMime || 'audio/mp4';
                 const blob = new Blob(recordedChunks, { type: actualMime });
+                const ext = actualMime.includes('mp4') || actualMime.includes('aac') ? 'm4a' : (actualMime.includes('ogg') ? 'ogg' : 'webm');
+                radioDraftFilename = `school-radio-${Date.now()}.${ext}`;
                 setRadioPreviewObjectUrl(blob);
 
                 const previewAudio = document.getElementById('radioAdminPreviewPlayer');
                 if (previewAudio && radioPreviewObjectUrl) {
+                    showRadioPreviewWrap(true);
                     previewAudio.src = radioPreviewObjectUrl;
+                    previewAudio.playbackRate = 1;
+                    radioPreviewSpeedIdx = 0;
+                    const spdBtn = document.getElementById('btnRadioPreviewSpeed');
+                    if (spdBtn) spdBtn.innerText = '⚡ 1x Speed';
                     previewAudio.load();
                     previewAudio.style.display = 'block';
                 }
@@ -7180,7 +7203,11 @@
                 reader.onloadend = () => {
                     radioDraftAudioData = reader.result;
                     const kb = Math.round(blob.size / 1024);
-                    document.getElementById('radioRecStatus').innerHTML = `✅ Recorded (${kb} KB). Tap Play below or "Preview Audio"!`;
+                    if (blob.size > 720 * 1024) {
+                        document.getElementById('radioRecStatus').innerHTML = `⚠️ Recorded (${kb} KB) — exceeds 700 KB limit for Firestore! Please record a shorter clip.`;
+                    } else {
+                        document.getElementById('radioRecStatus').innerHTML = `✅ Recorded (${kb} KB). Tap Play below or "Preview Audio"!`;
+                    }
                 };
                 reader.readAsDataURL(blob);
             };
@@ -7237,10 +7264,16 @@
             return;
         }
 
+        radioDraftFilename = file.name || `school-radio-${Date.now()}.mp3`;
         setRadioPreviewObjectUrl(file);
         const previewAudio = document.getElementById('radioAdminPreviewPlayer');
         if (previewAudio && radioPreviewObjectUrl) {
+            showRadioPreviewWrap(true);
             previewAudio.src = radioPreviewObjectUrl;
+            previewAudio.playbackRate = 1;
+            radioPreviewSpeedIdx = 0;
+            const spdBtn = document.getElementById('btnRadioPreviewSpeed');
+            if (spdBtn) spdBtn.innerText = '⚡ 1x Speed';
             previewAudio.load();
             previewAudio.style.display = 'block';
         }
@@ -7272,9 +7305,10 @@
                 previewAudio.pause();
                 previewAudio.style.display = 'none';
             }
+            showRadioPreviewWrap(false);
             if (ytPreviewBox) {
                 ytPreviewBox.style.display = 'block';
-                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${vidId}?autoplay=1&controls=0&fs=0&disablekb=1&iv_load_policy=3&rel=0&playsinline=1" allow="accelerometer; autoplay; encrypted-media" style="border:none; display:block;"></iframe>`;
+                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${vidId}?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media" style="border:none; display:block;"></iframe>`;
             }
         } else {
             if (ytPreviewBox) {
@@ -7288,30 +7322,79 @@
                     : "Please select an audio file first.");
                 return;
             }
+            showRadioPreviewWrap(true);
             if (previewAudio) {
-                previewAudio.src = srcToPlay;
+                if (previewAudio.src !== srcToPlay) {
+                    previewAudio.src = srcToPlay;
+                    previewAudio.load();
+                }
                 previewAudio.style.display = 'block';
                 previewAudio.muted = false;
                 previewAudio.volume = 1.0;
-                previewAudio.load();
                 const p = previewAudio.play();
                 if (p !== undefined) {
                     p.catch(err => {
-                        showCustomAlert("⚠️ Preview playback failed: " + err.message);
+                        showCustomAlert("⚠️ Preview playback blocked by browser. Tap the Play button inside the audio bar below.");
                     });
                 }
             }
         }
     }
 
+    function cycleRadioPreviewSpeed() {
+        const previewAudio = document.getElementById('radioAdminPreviewPlayer');
+        const btn = document.getElementById('btnRadioPreviewSpeed');
+        if (!previewAudio) return;
+        radioPreviewSpeedIdx = (radioPreviewSpeedIdx + 1) % RADIO_PREVIEW_SPEEDS.length;
+        const spd = RADIO_PREVIEW_SPEEDS[radioPreviewSpeedIdx];
+        previewAudio.playbackRate = spd;
+        if (btn) btn.innerText = `⚡ ${spd}x Speed`;
+    }
+
+    function downloadRadioPreviewDraft() {
+        const href = radioPreviewObjectUrl || radioDraftAudioData;
+        if (!href) {
+            showCustomAlert("No recorded or uploaded audio draft to download.");
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = radioDraftFilename || `school-radio-${Date.now()}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    function deleteRadioPreviewDraft() {
+        stopRadioPreview();
+        radioDraftAudioData = "";
+        setRadioPreviewObjectUrl(null);
+        const fileInp = document.getElementById('radioAudioFileInput');
+        if (fileInp) fileInp.value = "";
+        const ytInp = document.getElementById('radioYtUrl');
+        if (ytInp) ytInp.value = "";
+        const recTimer = document.getElementById('radioRecTimer');
+        if (recTimer) recTimer.innerText = "00:00";
+        const recStatus = document.getElementById('radioRecStatus');
+        if (recStatus) recStatus.innerText = "Tap Start Recording to record from your phone or PC mic.";
+        const fileStatus = document.getElementById('radioFileStatus');
+        if (fileStatus) fileStatus.innerText = "Supported: MP3, M4A, OGG, WAV (Max ~700 KB for Firestore Spark storage).";
+    }
+
     function stopRadioPreview() {
+        const wrap = document.getElementById('radioAdminPreviewWrap');
+        if (wrap) wrap.style.display = 'none';
         const previewAudio = document.getElementById('radioAdminPreviewPlayer');
         if (previewAudio) {
             previewAudio.pause();
+            previewAudio.playbackRate = 1;
             previewAudio.removeAttribute('src');
             previewAudio.load();
             previewAudio.style.display = 'none';
         }
+        radioPreviewSpeedIdx = 0;
+        const spdBtn = document.getElementById('btnRadioPreviewSpeed');
+        if (spdBtn) spdBtn.innerText = '⚡ 1x Speed';
         const ytPreviewBox = document.getElementById('radioAdminYtPreviewBox');
         if (ytPreviewBox) {
             ytPreviewBox.innerHTML = '';
@@ -7344,6 +7427,10 @@
                 showCustomAlert(radioSourceMode === 'record' ? "Please record an audio clip first." : "Please select an audio file first.");
                 return;
             }
+            if (radioDraftAudioData.length > 980000) {
+                showCustomAlert("⚠️ Audio exceeds Firebase Spark 1 MB document limit. Please use a shorter recording (< 700 KB) or paste a YouTube link.");
+                return;
+            }
             finalMediaUrl = radioDraftAudioData;
         }
 
@@ -7363,16 +7450,9 @@
 
             recordAdminActivity(currentAdminName, `Uploaded School Radio: "${themeVal}"`);
             finishYtLoader();
-            stopRadioPreview();
+            deleteRadioPreviewDraft();
 
             document.getElementById('radioTheme').value = "";
-            document.getElementById('radioYtUrl').value = "";
-            document.getElementById('radioAudioFileInput').value = "";
-            document.getElementById('radioRecTimer').innerText = "00:00";
-            document.getElementById('radioRecStatus').innerText = "Tap Start Recording to record from your phone or PC mic.";
-            document.getElementById('radioFileStatus').innerText = "Supported: MP3, M4A, OGG, WAV (Max ~700 KB for Firestore Spark storage).";
-            radioDraftAudioData = "";
-            setRadioPreviewObjectUrl(null);
             currentRadioIndex = 0;
 
             showCustomAlert("✅ Uploaded to School Radio successfully! It is now the default first track.");
@@ -7385,17 +7465,26 @@
     function renderAdminRadioList() {
         const container = document.getElementById('adminRadioTrackList');
         if (!container) return;
+
+        if (radioFirestoreErrorMsg) {
+            container.innerHTML = `<p style="font-size:0.82rem; color:#dc2626; background:#fee2e2; padding:10px; border-radius:8px; border:1px solid #fca5a5;">⚠️ Could not load School Radio tracks from Firestore: ${radioFirestoreErrorMsg}</p>`;
+            return;
+        }
+
         if (globalRadioTracks.length === 0) {
             container.innerHTML = `<p style="font-size:0.82rem; color:#64748b;">No radio tracks uploaded yet.</p>`;
             return;
         }
-        container.innerHTML = globalRadioTracks.map(t => `
+        container.innerHTML = globalRadioTracks.map((t, idx) => `
             <div class="super-user-card">
-                <div style="font-size:0.8rem;">
+                <div style="font-size:0.8rem; min-width:0; flex:1;">
                     <strong>${t.theme}</strong>
                     <div style="color:#64748b;">📅 ${t.date} • 🎤 ${t.author} • Class ${t.studentClass || '-'}${t.division || ''}</div>
                 </div>
-                <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Track" onclick="deleteRadioTrack('${t.id}', '${(t.theme || '').replace(/'/g, "\\'")}')">🗑️</button>
+                <div class="admin-actions-group">
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Play Track" onclick="playRadioTrackAtIndex(${idx}, false)">▶️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Track" onclick="deleteRadioTrack('${t.id}', '${(t.theme || '').replace(/'/g, "\\'")}')">🗑️</button>
+                </div>
             </div>
         `).join('');
     }
