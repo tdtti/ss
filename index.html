@@ -25,7 +25,7 @@
     <!-- Firebase SDK (Compat Version) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
     <!-- EARLY LOGIN TRIGGER HANDLER (Prevents ReferenceError on fast clicks) -->
     <script>
         let loginHoldTimer = null;
@@ -1967,7 +1967,7 @@
                             <strong>Required CSV Header Format:</strong><br>
                             <code>Date,Student Name,Class,Division,ImageLink</code>
                         </div>
-                        <input type="file" id="bulkCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px;">
+                        <input type="file" id="bulkCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px;" onchange="previewBulkCsvRow(this, 'bday')">
                         <div id="bulkProgressStatus" style="font-size:0.82rem; font-weight:700; color:#166534; margin-bottom:8px; display:none;"></div>
                         <button type="button" class="btn-submit" style="background:#16a34a; margin-top:0;" onclick="processBulkBirthdayUpload()">📥 Validate & Import Students</button>
                     </div>
@@ -1979,7 +1979,7 @@
                             <strong>Required CSV Header Format:</strong><br>
                             <code>Date,Title,Content,Author,MediaLink</code>
                         </div>
-                        <input type="file" id="bulkTodayCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px;">
+                        <input type="file" id="bulkTodayCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px;" onchange="previewBulkCsvRow(this, 'today')">
                         <div id="bulkTodayProgressStatus" style="font-size:0.82rem; font-weight:700; color:#1e40af; margin-bottom:8px; display:none;"></div>
                         <button type="button" class="btn-submit" style="background:#2563eb; margin-top:0;" onclick="processBulkTodayUpload()">📥 Validate & Import History</button>
                     </div>
@@ -2443,19 +2443,50 @@
         }, 200);
     }
 
-    let baseViewerCount = 28;
     function initLiveViewers() {
         const el = document.getElementById('live-viewer-count');
         if (!el) return;
-        const hour = new Date().getHours();
-        baseViewerCount = (hour >= 8 && hour <= 21) ? Math.floor(25 + Math.random() * 18) : Math.floor(12 + Math.random() * 10);
-        el.innerText = baseViewerCount;
 
-        setInterval(() => {
-            const delta = Math.floor(Math.random() * 5) - 2;
-            baseViewerCount = Math.max(14, baseViewerCount + delta);
-            el.innerText = baseViewerCount;
-        }, 4500);
+        if (typeof firebase.database !== 'function') {
+            el.innerText = '1';
+            return;
+        }
+
+        try {
+            const rtdb = firebase.database();
+            let sid = sessionStorage.getItem('tdtti_live_sid');
+            if (!sid) {
+                sid = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                sessionStorage.setItem('tdtti_live_sid', sid);
+            }
+
+            const viewerRef = rtdb.ref('live_viewers/' + sid);
+            const allViewersRef = rtdb.ref('live_viewers');
+            const connectedRef = rtdb.ref('.info/connected');
+
+            connectedRef.on('value', (snap) => {
+                if (snap.val() === true) {
+                    viewerRef.onDisconnect().remove();
+                    viewerRef.set({
+                        active: true,
+                        ts: firebase.database.ServerValue.TIMESTAMP
+                    }).catch(() => {});
+                }
+            });
+
+            allViewersRef.on('value', (snap) => {
+                const count = snap.numChildren();
+                el.innerText = Math.max(1, count);
+            }, () => {
+                el.innerText = '1';
+            });
+
+            window.addEventListener('pagehide', () => {
+                viewerRef.remove().catch(() => {});
+            });
+        } catch(e) {
+            el.innerText = '1';
+        }
     }
 
     function openInAppBrowser(url, title = "Live Portal") {
@@ -2714,6 +2745,100 @@
     }
 
     const PREVIEW_ALLOWED_MODES = ['create', 'edit', 'settings', 'bulk_birthdays', 'bulk_today'];
+    let bulkBdayPreviewSample = null;
+    let bulkTodayPreviewSample = null;
+
+    // Handles commas inside quoted CSV cells safely (e.g. "Aug 15, 1947")
+    function parseCsvRowCells(line) {
+        const cells = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+                inQuotes = !inQuotes;
+            } else if (ch === ',' && !inQuotes) {
+                cells.push(cur.trim().replace(/^["']|["']$/g, ''));
+                cur = '';
+            } else {
+                cur += ch;
+            }
+        }
+        cells.push(cur.trim().replace(/^["']|["']$/g, ''));
+        return cells;
+    }
+
+    function previewBulkCsvRow(input, kind) {
+        if (!input || !input.files || !input.files[0]) {
+            if (kind === 'bday') bulkBdayPreviewSample = null;
+            else bulkTodayPreviewSample = null;
+            updateLivePreview();
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const lines = (e.target.result || '').split(/\r\n|\n/).filter(l => l.trim() !== '');
+            if (lines.length <= 1) {
+                if (kind === 'bday') bulkBdayPreviewSample = null;
+                else bulkTodayPreviewSample = null;
+                updateLivePreview();
+                return;
+            }
+
+            const headers = parseCsvRowCells(lines[0]).map(h => h.toLowerCase());
+            const dateRegex = /^(\d{1,2})[:\/\-](\d{1,2})[:\/\-](\d{4})$/;
+
+            if (kind === 'bday') {
+                bulkBdayPreviewSample = null;
+                const dtIdx = headers.findIndex(h => h === 'date' || h.includes('birth'));
+                const nIdx = headers.findIndex(h => h === 'student name' || h === 'name' || h.includes('student'));
+                const cIdx = headers.findIndex(h => h === 'class');
+                const dIdx = headers.findIndex(h => h === 'division' || h === 'div');
+                const iIdx = headers.findIndex(h => h === 'imagelink' || h === 'image' || h === 'photo');
+
+                for (let i = 1; i < lines.length; i++) {
+                    const row = parseCsvRowCells(lines[i]);
+                    const rawDate = dtIdx !== -1 ? (row[dtIdx] || '') : '';
+                    const sName = nIdx !== -1 ? (row[nIdx] || '') : '';
+                    if (dateRegex.test(rawDate) && sName.trim() !== '') {
+                        bulkBdayPreviewSample = {
+                            name: sName.toUpperCase(),
+                            cls: `${cIdx !== -1 ? (row[cIdx] || '') : ''}${dIdx !== -1 ? (row[dIdx] || '') : ''}` || 'CLASS - DIV',
+                            img: (iIdx !== -1 && row[iIdx]) ? normalizeImageUrl(row[iIdx]) : DEFAULT_PERSON_AVATAR
+                        };
+                        break;
+                    }
+                }
+            } else {
+                bulkTodayPreviewSample = null;
+                const dtIdx = headers.findIndex(h => h === 'date' || h.includes('event date'));
+                const tIdx = headers.findIndex(h => h === 'title' || h.includes('event'));
+                const cIdx = headers.findIndex(h => h === 'content' || h.includes('desc') || h.includes('detail'));
+                const aIdx = headers.findIndex(h => h === 'author');
+                const mIdx = headers.findIndex(h => h === 'medialink' || h === 'image' || h === 'media');
+
+                for (let i = 1; i < lines.length; i++) {
+                    const row = parseCsvRowCells(lines[i]);
+                    const rawDate = dtIdx !== -1 ? (row[dtIdx] || '') : '';
+                    const title = tIdx !== -1 ? (row[tIdx] || '') : '';
+                    const content = cIdx !== -1 ? (row[cIdx] || '') : '';
+                    if (dateRegex.test(rawDate) && (title.trim() !== '' || content.trim() !== '')) {
+                        bulkTodayPreviewSample = {
+                            date: rawDate.replace(/[-:]/g, '/'),
+                            title: title.trim(),
+                            content: content.trim(),
+                            author: (aIdx !== -1 && row[aIdx]) ? row[aIdx] : (currentAdminName || 'TDTTI THURAVOOR'),
+                            media: (mIdx !== -1 && row[mIdx]) ? normalizeImageUrl(row[mIdx]) : ''
+                        };
+                        break;
+                    }
+                }
+            }
+            updateLivePreview();
+        };
+        reader.readAsText(input.files[0]);
+    }
 
     function syncAdminPreviewVisibility() {
         const splitEl = document.querySelector('.admin-split-container');
@@ -2738,20 +2863,29 @@
 
         if (!postCard || !bdayCard || !setCard) return;
 
-        // 1. Bulk Birthdays Preview
+        // 1. Bulk Birthdays Preview (Shows actual 1st valid CSV student if selected)
         if (currentAdminMode === 'bulk_birthdays') {
             if (badgeEl) badgeEl.innerText = "BULK BIRTHDAYS";
             postCard.style.display = 'none';
             setCard.style.display = 'none';
             bdayCard.style.display = 'block';
 
-            document.getElementById('prevBdayName').innerText = "STUDENT NAME (CSV)";
-            document.getElementById('prevBdayClass').innerText = "CLASS - DIV";
-            document.getElementById('prevBdayImg').src = DEFAULT_PERSON_AVATAR;
+            const prevBdayImg = document.getElementById('prevBdayImg');
+            prevBdayImg.onerror = function() { handleSimpleImgError(this, 'avatar'); };
+
+            if (bulkBdayPreviewSample) {
+                document.getElementById('prevBdayName').innerText = bulkBdayPreviewSample.name;
+                document.getElementById('prevBdayClass').innerText = bulkBdayPreviewSample.cls;
+                prevBdayImg.src = bulkBdayPreviewSample.img || DEFAULT_PERSON_AVATAR;
+            } else {
+                document.getElementById('prevBdayName').innerText = "STUDENT NAME (SELECT CSV)";
+                document.getElementById('prevBdayClass').innerText = "CLASS - DIV";
+                prevBdayImg.src = DEFAULT_PERSON_AVATAR;
+            }
             return;
         }
 
-        // 2. Bulk Today in History Preview
+        // 2. Bulk Today in History Preview (Shows actual 1st valid CSV event if selected)
         if (currentAdminMode === 'bulk_today') {
             if (badgeEl) badgeEl.innerText = "BULK HISTORY";
             postCard.style.display = 'flex';
@@ -2760,22 +2894,48 @@
 
             const headerWrap = document.getElementById('prevHeaderWrap');
             if (headerWrap) headerWrap.style.display = 'flex';
-            document.getElementById('prevAvatar').src = AUTHOR_PROFILES[0].avatar;
-            document.getElementById('prevAuthorName').innerText = currentAdminName || "TDTTI THURAVOOR";
-            document.getElementById('prevDisplayDate').innerText = getTodayDateStr().replace(/:/g, '/');
+
+            const sample = bulkTodayPreviewSample;
+            const authorName = sample ? sample.author : (currentAdminName || "TDTTI THURAVOOR");
+            const authorObj = AUTHOR_PROFILES.find(a => a.name === authorName) || AUTHOR_PROFILES[0];
+
+            document.getElementById('prevAvatar').src = authorObj.avatar;
+            document.getElementById('prevAuthorName').innerText = authorName;
+            document.getElementById('prevDisplayDate').innerText = sample ? sample.date : getTodayDateStr().replace(/:/g, '/');
 
             const prevTitle = document.getElementById('prevTitle');
-            prevTitle.innerText = "Today in History (CSV Row Preview)";
-            prevTitle.style.display = 'block';
-
             const prevContent = document.getElementById('prevContent');
-            prevContent.innerText = "Each valid row from your CSV will be published as a Today in History card matching its Date, Title, Content, Author & MediaLink.";
-            prevContent.style.fontStyle = 'italic';
-            prevContent.style.color = '#64748b';
-
             const mediaArea = document.getElementById('prevMediaArea');
-            mediaArea.style.display = 'none';
-            mediaArea.innerHTML = '';
+
+            if (sample) {
+                if (sample.title) {
+                    prevTitle.innerText = sample.title;
+                    prevTitle.style.display = 'block';
+                } else {
+                    prevTitle.innerText = '';
+                    prevTitle.style.display = 'none';
+                }
+                prevContent.innerText = sample.content || "";
+                prevContent.style.fontStyle = 'normal';
+                prevContent.style.color = '#374151';
+
+                if (sample.media) {
+                    mediaArea.style.display = 'block';
+                    mediaArea.innerHTML = renderMedia([sample.media]);
+                    if (typeof syncFbVideoEmbedSizes === 'function') setTimeout(syncFbVideoEmbedSizes, 80);
+                } else {
+                    mediaArea.style.display = 'none';
+                    mediaArea.innerHTML = '';
+                }
+            } else {
+                prevTitle.innerText = "Today in History (Select CSV)";
+                prevTitle.style.display = 'block';
+                prevContent.innerText = "Select a .csv file to preview the first valid historical event row here before importing.";
+                prevContent.style.fontStyle = 'italic';
+                prevContent.style.color = '#64748b';
+                mediaArea.style.display = 'none';
+                mediaArea.innerHTML = '';
+            }
             return;
         }
 
@@ -3027,16 +3187,184 @@
         initFirebaseRealtimeSync();
     });
 
-    // FIREBASE REAL-TIME SYNC
+    let hasRenderedPostsOnce = false;
+    let hasRenderedBirthdaysOnce = false;
+    let prevPostsSnapshotMap = {};
+    let prevBdaysSnapshotMap = {};
+
+    function snapshotDocMap(list) {
+        const map = {};
+        list.forEach(item => { map[item.id] = item; });
+        return map;
+    }
+
+    function patchPostSocialInPlace(docId, item) {
+        const card = document.querySelector(`.fb-post[data-docid="${docId}"]`);
+        if (!card) return false;
+
+        let reacts = { like: 0, love: 0, clap: 0 };
+        if (item.Reactions) {
+            try { reacts = typeof item.Reactions === 'string' ? JSON.parse(item.Reactions) : item.Reactions; } catch(e) {}
+        }
+        let comments = [];
+        if (item.Comments) {
+            try { comments = typeof item.Comments === 'string' ? JSON.parse(item.Comments) : item.Comments; } catch(e) {}
+        }
+        const shares = parseInt(item.Shares, 10) || 0;
+        const totalReacts = (reacts.like || 0) + (reacts.love || 0) + (reacts.clap || 0);
+
+        const reactCountEl = card.querySelector('.main-react-btn .total-count');
+        if (reactCountEl) reactCountEl.innerText = totalReacts;
+
+        const socialBtns = card.querySelectorAll('.social-left-group > .social-btn');
+        if (socialBtns[0]) {
+            const cSpan = socialBtns[0].querySelector('span');
+            if (cSpan) cSpan.innerText = comments.length;
+        }
+        if (socialBtns[1]) {
+            const sSpan = socialBtns[1].querySelector('span');
+            if (sSpan) sSpan.innerText = shares;
+        }
+
+        const commentList = card.querySelector('.comment-list');
+        if (commentList) {
+            commentList.innerHTML = comments.map(c => `
+                <div class="comment-item" id="comment-${c.id}">
+                    <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                    <div class="c-bubble">
+                        <strong>${c.name} <span class="live-comment-ago" data-comment-ts="${c.date}">${timeAgo(c.date)}</span></strong>
+                        <p>${c.text}</p>
+                    </div>
+                </div>
+            `).join('');
+            commentList.scrollTop = commentList.scrollHeight;
+        }
+        return true;
+    }
+
+    function patchBirthdaySocialInPlace(docId, student) {
+        const card = document.querySelector(`.bday-item[data-docid="${docId}"]`);
+        if (!card) return false;
+
+        let reacts = { like: 0, love: 0, clap: 0 };
+        if (student.Reactions) {
+            try { reacts = typeof student.Reactions === 'string' ? JSON.parse(student.Reactions) : student.Reactions; } catch(e) {}
+        }
+        let comments = [];
+        if (student.Comments) {
+            try { comments = typeof student.Comments === 'string' ? JSON.parse(student.Comments) : student.Comments; } catch(e) {}
+        }
+        const shares = parseInt(student.Shares, 10) || 0;
+        const wishes = parseInt(student.Wishes, 10) || 0;
+
+        const reactCountEl = card.querySelector('.main-react-btn .total-count');
+        if (reactCountEl) reactCountEl.innerText = (reacts.like || 0) + (reacts.love || 0) + (reacts.clap || 0);
+
+        const cSpan = card.querySelector('.comment-count');
+        if (cSpan) cSpan.innerText = comments.length;
+
+        const wishBtnSpan = card.querySelector('.social-left-group > button.social-btn:last-child span');
+        if (wishBtnSpan) wishBtnSpan.innerText = wishes;
+
+        const shareSpan = card.querySelector('.social-bar > button.social-btn span');
+        if (shareSpan) shareSpan.innerText = shares;
+
+        const commentList = card.querySelector('.comment-list');
+        if (commentList) {
+            const postIdStr = card.id;
+            commentList.innerHTML = comments.map(c => `
+                <div class="comment-item" id="comment-${postIdStr}-${c.id}">
+                    <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                    <div class="c-bubble">
+                        <strong>${c.name} <span class="live-comment-ago" data-comment-ts="${c.date}">${timeAgo(c.date)}</span></strong>
+                        <p>${c.text}</p>
+                    </div>
+                </div>
+            `).join('');
+            commentList.scrollTop = commentList.scrollHeight;
+        }
+        return true;
+    }
+
+    function refreshLiveTickerOnly(postsData) {
+        const notices = postsData.filter(i => i.Section === "Scrolling");
+        const tickerEl = document.getElementById('live-ticker-text');
+        if (!tickerEl) return;
+        tickerEl.innerText = notices.length > 0
+            ? notices.map(n => `🔴 ${n.Content || n.Title}`).join("   |   ")
+            : "No new updates.";
+    }
+
+    function refreshLiveTimestamps() {
+        document.querySelectorAll('.live-time-ago[data-ts]').forEach(el => {
+            const ts = el.getAttribute('data-ts');
+            if (ts) el.innerText = getPostTimeAgo(ts);
+        });
+        document.querySelectorAll('.live-comment-ago[data-comment-ts]').forEach(el => {
+            const cts = el.getAttribute('data-comment-ts');
+            if (cts) el.innerText = timeAgo(cts);
+        });
+        // Auto-rollover at midnight if portal stays open overnight
+        const todayNow = getTodayDateStr();
+        if (window.__lastAutoRolloverDate && window.__lastAutoRolloverDate !== todayNow) {
+            window.__lastAutoRolloverDate = todayNow;
+            currentBdayViewStr = todayNow;
+            currentTodayViewStr = todayNow;
+            const bTitle = document.getElementById('bday-display-title');
+            const tTitle = document.getElementById('today-display-title');
+            if (bTitle) bTitle.innerText = getFormattedDateDisplay(currentBdayViewStr);
+            if (tTitle) tTitle.innerText = currentTodayViewStr.replace(/:/g, '/');
+            updateBirthdayGrid();
+            updateTodayGrid();
+        }
+        window.__lastAutoRolloverDate = todayNow;
+    }
+    setInterval(refreshLiveTimestamps, 30000);
+
     function initFirebaseRealtimeSync() {
         startYtLoader(30);
 
         db.collection('posts').onSnapshot((snapshot) => {
-            globalPosts = [];
+            const nextPosts = [];
             snapshot.forEach((doc) => {
-                globalPosts.push({ id: doc.id, ...doc.data() });
+                nextPosts.push({ id: doc.id, ...doc.data() });
             });
-            renderAll(globalPosts, globalSettings);
+
+            const changes = hasRenderedPostsOnce ? snapshot.docChanges() : [];
+
+            const isSocialOnly = hasRenderedPostsOnce && changes.length > 0 && changes.every(ch => {
+                if (ch.type !== 'modified') return false;
+                const oldP = prevPostsSnapshotMap[ch.doc.id];
+                const newP = ch.doc.data();
+                if (!oldP) return false;
+                return oldP.Section === newP.Section &&
+                       oldP.SubSection === newP.SubSection &&
+                       oldP.Title === newP.Title &&
+                       oldP.Content === newP.Content &&
+                       oldP.Author === newP.Author &&
+                       oldP.Timestamp === newP.Timestamp &&
+                       oldP.MediaLink === newP.MediaLink &&
+                       JSON.stringify(oldP.MediaLinks || []) === JSON.stringify(newP.MediaLinks || []);
+            });
+
+            const isTickerOnly = hasRenderedPostsOnce && changes.length > 0 && changes.every(ch => {
+                const d = ch.doc.data();
+                const oldP = prevPostsSnapshotMap[ch.doc.id];
+                return d.Section === 'Scrolling' && (!oldP || oldP.Section === 'Scrolling');
+            });
+
+            globalPosts = nextPosts;
+            prevPostsSnapshotMap = snapshotDocMap(nextPosts);
+
+            if (isSocialOnly) {
+                changes.forEach(ch => patchPostSocialInPlace(ch.doc.id, ch.doc.data()));
+            } else if (isTickerOnly) {
+                refreshLiveTickerOnly(globalPosts);
+            } else {
+                hasRenderedPostsOnce = true;
+                renderAll(globalPosts, globalSettings);
+            }
+
             if (currentAdminRole === 'superadmin') renderSuperAdminActivity();
             finishYtLoader();
         }, (error) => {
@@ -3045,11 +3373,38 @@
         });
 
         db.collection('birthdays').onSnapshot((snapshot) => {
-            globalBirthdays = [];
+            const nextBirthdays = [];
             snapshot.forEach((doc) => {
-                globalBirthdays.push({ id: doc.id, ...doc.data() });
+                nextBirthdays.push({ id: doc.id, ...doc.data() });
             });
-            renderAll(globalPosts, globalSettings);
+
+            const changes = hasRenderedBirthdaysOnce ? snapshot.docChanges() : [];
+            const isSocialOnly = hasRenderedBirthdaysOnce && changes.length > 0 && changes.every(ch => {
+                if (ch.type !== 'modified') return false;
+                const oldB = prevBdaysSnapshotMap[ch.doc.id];
+                const newB = ch.doc.data();
+                if (!oldB) return false;
+                return oldB.Date === newB.Date &&
+                       oldB['Student Name'] === newB['Student Name'] &&
+                       oldB.Class === newB.Class &&
+                       oldB.Division === newB.Division &&
+                       oldB.ImageLink === newB.ImageLink;
+            });
+
+            globalBirthdays = nextBirthdays;
+            prevBdaysSnapshotMap = snapshotDocMap(nextBirthdays);
+
+            if (isSocialOnly) {
+                changes.forEach(ch => patchBirthdaySocialInPlace(ch.doc.id, ch.doc.data()));
+            } else {
+                hasRenderedBirthdaysOnce = true;
+                if (hasRenderedPostsOnce) {
+                    updateBirthdayGrid();
+                } else {
+                    renderAll(globalPosts, globalSettings);
+                }
+            }
+
             if (document.getElementById('uploadModal').classList.contains('active')) {
                 populateStudentSearch();
             }
@@ -3058,15 +3413,9 @@
         });
 
         db.collection('settings').doc('global').onSnapshot((doc) => {
-            if (doc.exists) {
-                globalSettings = doc.data() || {};
-            } else {
-                globalSettings = {};
-            }
-            
+            globalSettings = doc.exists ? (doc.data() || {}) : {};
             const protectionState = globalSettings.webProtection !== undefined ? globalSettings.webProtection : true;
             applyWebProtectionState(protectionState);
-
             renderAll(globalPosts, globalSettings);
         }, (error) => {
             console.error("Firestore Settings Error:", error);
@@ -3927,11 +4276,11 @@
         let secAttr = `data-section="${item.Section || ''}"`;
         let timeAgoStr = getPostTimeAgo(item.Timestamp);
         
-        let reacts = {like:0, love:0, clap:0};
+        let reacts = { like: 0, love: 0, clap: 0 };
         if (item.Reactions) { try { reacts = typeof item.Reactions === 'string' ? JSON.parse(item.Reactions) : item.Reactions; } catch(e){} }
         let comments = [];
         if (item.Comments) { try { comments = typeof item.Comments === 'string' ? JSON.parse(item.Comments) : item.Comments; } catch(e){} }
-        let shares = parseInt(item.Shares) || 0;
+        let shares = parseInt(item.Shares, 10) || 0;
         
         let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
         let postIdStr = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
@@ -3952,7 +4301,7 @@
                 <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                 <div class="fb-header-info">
                     <strong>${author.name} <span class="post-sec-pill">• ${item.Section}${item.SubSection ? ' (' + item.SubSection + ')' : ''}</span></strong>
-                    <span>${displayDate} • <b style="color:var(--accent-blue);">${timeAgoStr}</b></span>
+                    <span>${displayDate} • <b class="live-time-ago" data-ts="${item.Timestamp || ''}" style="color:var(--accent-blue);">${timeAgoStr}</b></span>
                 </div>
             </div>` : ''}
             ${hasTextBlock ? `
@@ -3965,7 +4314,7 @@
             <div class="social-bar">
                 <div class="social-left-group">
                     <div class="reaction-container">
-                        <button class="social-btn main-react-btn ${myReaction ? 'reacted-'+myReaction : ''}" onclick="toggleReactionPopup('${postIdStr}')">
+                        <button class="social-btn main-react-btn ${myReaction ? 'reacted-' + myReaction : ''}" onclick="toggleReactionPopup('${postIdStr}')">
                             ${myReaction === 'love' ? '❤️' : myReaction === 'clap' ? '👏' : '👍'} 
                             <span class="total-count">${(reacts.like || 0) + (reacts.love || 0) + (reacts.clap || 0)}</span>
                         </button>
@@ -3994,7 +4343,7 @@
                         <div class="comment-item" id="comment-${c.id}">
                             <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                             <div class="c-bubble">
-                                <strong>${c.name} <span>${timeAgo(c.date)}</span></strong>
+                                <strong>${c.name} <span class="live-comment-ago" data-comment-ts="${c.date}">${timeAgo(c.date)}</span></strong>
                                 <p>${c.text}</p>
                             </div>
                         </div>
@@ -4159,7 +4508,7 @@
 
         let mainBtn = post.querySelector('.main-react-btn');
         let countSpan = post.querySelector('.total-count');
-        let currentCount = parseInt(countSpan ? countSpan.innerText : '0') || 0;
+        let currentCount = parseInt(countSpan ? countSpan.innerText : '0', 10) || 0;
 
         let isRemoving = (currentReaction === type);
 
@@ -4185,14 +4534,15 @@
         try {
             let audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
             audio.volume = 0.4;
-            audio.play().catch(()=>{});
+            audio.play().catch(() => {});
         } catch(e) {}
 
         const docRef = db.collection(collectionName).doc(docId);
         try {
-            const docSnap = await docRef.get();
-            if (docSnap.exists) {
-                let data = docSnap.data() || {};
+            await db.runTransaction(async (tx) => {
+                const docSnap = await tx.get(docRef);
+                if (!docSnap.exists) return;
+                const data = docSnap.data() || {};
                 let rObj = { like: 0, love: 0, clap: 0 };
                 if (data.Reactions) {
                     rObj = typeof data.Reactions === 'string' ? JSON.parse(data.Reactions) : data.Reactions;
@@ -4207,8 +4557,8 @@
                     rObj[type] = (rObj[type] || 0) + 1;
                 }
 
-                await docRef.update({ Reactions: JSON.stringify(rObj) });
-            }
+                tx.update(docRef, { Reactions: JSON.stringify(rObj) });
+            });
         } catch(err) {
             console.error("Reaction save error:", err);
             showCustomAlert("⚠️ Could not save reaction: " + err.message);
@@ -4257,9 +4607,9 @@
         if (commentList) {
             let commentItemHtml = `
                 <div class="comment-item" id="comment-${newComment.id}">
-                    <img src="${newComment.avatar}" class="c-avatar" loading="lazy">
+                    <img src="${newComment.avatar}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                     <div class="c-bubble">
-                        <strong>${newComment.name} <span>Just now</span></strong>
+                        <strong>${newComment.name} <span class="live-comment-ago" data-comment-ts="${newComment.date}">Just now</span></strong>
                         <p>${newComment.text}</p>
                     </div>
                 </div>`;
@@ -4269,22 +4619,23 @@
 
         let commentCountBtn = post.querySelector('.social-btn:nth-child(2) span, .comment-count');
         if (commentCountBtn) {
-            let currentCommentCount = parseInt(commentCountBtn.innerText) || 0;
+            let currentCommentCount = parseInt(commentCountBtn.innerText, 10) || 0;
             commentCountBtn.innerText = currentCommentCount + 1;
         }
 
         const docRef = db.collection(collectionName).doc(docId);
         try {
-            const docSnap = await docRef.get();
-            if (docSnap.exists) {
-                let data = docSnap.data() || {};
+            await db.runTransaction(async (tx) => {
+                const docSnap = await tx.get(docRef);
+                if (!docSnap.exists) return;
+                const data = docSnap.data() || {};
                 let cArray = [];
                 if (data.Comments) {
                     cArray = typeof data.Comments === 'string' ? JSON.parse(data.Comments) : data.Comments;
                 }
                 cArray.push(newComment);
-                await docRef.update({ Comments: JSON.stringify(cArray) });
-            }
+                tx.update(docRef, { Comments: JSON.stringify(cArray) });
+            });
         } catch(err) {
             console.error("Comment save error:", err);
             showCustomAlert("⚠️ Could not save comment: " + err.message);
@@ -4800,7 +5151,7 @@
 
     function updateBirthdayGrid() {
         const gridContainer = document.getElementById('bday-grid-container');
-        if(!gridContainer) return;
+        if (!gridContainer) return;
         const dayBirthdays = globalBirthdays.filter(b => {
             if (!b.Date) return false;
             let safeDate = String(b.Date).replace(/[-/]/g, ':').replace(/'/g, '').trim(); 
@@ -4846,17 +5197,18 @@
             }
             const imgLink = normalizeImageUrl(rawImg) || DEFAULT_PERSON_AVATAR;
 
-            let reacts = {like:0, love:0, clap:0};
+            let reacts = { like: 0, love: 0, clap: 0 };
             if (student.Reactions) { try { reacts = typeof student.Reactions === 'string' ? JSON.parse(student.Reactions) : student.Reactions; } catch(e){} }
             let comments = [];
             if (student.Comments) { try { comments = typeof student.Comments === 'string' ? JSON.parse(student.Comments) : student.Comments; } catch(e){} }
-            let shares = parseInt(student.Shares) || 0;
-            let wishes = parseInt(student.Wishes) || 0;
+            let shares = parseInt(student.Shares, 10) || 0;
+            let wishes = parseInt(student.Wishes, 10) || 0;
             let postIdStr = `post-Birthdays-${student.id}`;
             let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
             let myReaction = userReactions[postIdStr];
             
             let sName = student['Student Name'] || '';
+            let safeJsName = String(sName).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             let sClass = student['Class'] || '';
             let sDiv = student['Division'] || '';
 
@@ -4873,7 +5225,7 @@
     <div class="social-bar">
         <div class="social-left-group">
             <div class="reaction-container">
-                <button type="button" class="social-btn main-react-btn ${myReaction ? 'reacted-'+myReaction : ''}" 
+                <button type="button" class="social-btn main-react-btn ${myReaction ? 'reacted-' + myReaction : ''}" 
                         onclick="handleMainLikeClick(this, '${student.id}', 'birthdays')">
                     ${myReaction === 'love' ? '❤️' : myReaction === 'clap' ? '👏' : '👍'} 
                     <span class="total-count">${(reacts.like || 0) + (reacts.love || 0) + (reacts.clap || 0)}</span>
@@ -4891,7 +5243,7 @@
                 <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
                 <span class="comment-count">${comments.length}</span>
             </button>
-            <button class="social-btn" onclick="sendBirthdayWish(this, '${sName}', '${student.id}')">
+            <button class="social-btn" onclick="sendBirthdayWish(this, '${safeJsName}', '${student.id}')">
                 🎁 <span>${wishes}</span>
             </button>
         </div>
@@ -4907,7 +5259,7 @@
                 <div class="comment-item" id="comment-${postIdStr}-${c.id}">
                     <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                     <div class="c-bubble">
-                        <strong>${c.name} <span>${timeAgo(c.date)}</span></strong>
+                        <strong>${c.name} <span class="live-comment-ago" data-comment-ts="${c.date}">${timeAgo(c.date)}</span></strong>
                         <p>${c.text}</p>
                     </div>
                 </div>
@@ -6379,6 +6731,8 @@
                 recordAdminActivity(currentAdminName, `Bulk imported ${parsedStudents.length} student birthdays`);
                 finishYtLoader();
                 fileInput.value = "";
+                bulkBdayPreviewSample = null;
+                updateLivePreview();
                 statusDiv.innerText = `✅ Successfully imported ${parsedStudents.length} students! (${skippedCount} skipped)`;
                 showCustomAlert(`🎉 Import Finished!\n\n✅ Valid Imported: ${parsedStudents.length}\n⚠️ Malformed Skipped: ${skippedCount}`);
             } catch(err) {
@@ -6504,6 +6858,8 @@
                 recordAdminActivity(currentAdminName, `Bulk imported ${parsedRecords.length} historical events`);
                 finishYtLoader();
                 fileInput.value = "";
+                bulkTodayPreviewSample = null;
+                updateLivePreview();
                 statusDiv.innerText = `✅ Successfully imported ${parsedRecords.length} events! (${skippedCount} skipped)`;
                 showCustomAlert(`🎉 Import Finished!\n\n✅ Valid Imported: ${parsedRecords.length}\n⚠️ Malformed Skipped: ${skippedCount}`);
             } catch(err) {
