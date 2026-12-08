@@ -110,6 +110,80 @@
         }
         .yt-loader.loading { opacity: 1; }
 
+        /* Compact PWA Install Bar (Right before Notice) */
+        .pwa-compact-banner {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            width: 100%;
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .pwa-compact-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .pwa-compact-left img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2px;
+            flex-shrink: 0;
+        }
+        .pwa-compact-text {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+        .pwa-compact-text strong {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .pwa-compact-text span {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #e0f2fe;
+        }
+        .pwa-compact-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .pwa-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            color: #ffffff;
+            transition: transform 0.15s ease;
+        }
+        .pwa-icon-btn:hover {
+            transform: scale(1.08);
+        }
+        .pwa-install-icon {
+            background: #22c55e;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.35);
+        }
+        .pwa-dismiss-icon {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
         /* Notice Ticker */
         .ticker-wrapper { 
             background: var(--accent-blue); color: #ffffff; display: flex; align-items: center; 
@@ -197,7 +271,7 @@
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
         }
-        .profile-pic-container { max-width: 850px; margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
+        .profile-pic-container { max-width: auto; margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
         .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer;}
         .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px;}
         
@@ -215,7 +289,7 @@
 
         /* Nav & Search (Not sticky so ONLY School Radio stays sticky) */
         .nav-wrapper { background: #ffffff; border-bottom: 1px solid #eef1f5; position: relative; z-index: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-        .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; max-width: 850px; margin: 0 auto; }
+        .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; max-width: auto; margin: 0 auto; }
         .search-container input { 
             flex: 1; min-width: 0; padding: 9px 14px; border-radius: 20px; border: 1px solid #d1d5db; background: #f9fafb; 
             font-family: inherit; font-size: 0.88rem; outline: none; transition: border-color 0.2s;
@@ -312,10 +386,61 @@
         }
 
         /* Feeds & Layout */
-        .layout-container { width: 100%; max-width: 850px; margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
-        .main-feed-area { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .layout-container { width: 100%; max-width: auto; margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
+        .main-feed-area { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .sidebar-widgets-area { display: contents; }
         .section-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: transparent; border: none; }
         .cards-grid { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+        /* Mobile / Tablet (< 960px): keeps exact original single-column order */
+        @media (max-width: 959px) {
+            #quickLinksWidget { order: 1; }
+            #Birthdays { order: 2; }
+            #Today { order: 3; }
+            #mainUnifiedFeed { order: 4; }
+            #Gallery { order: 5; }
+        }
+
+        /* Desktop (>= 960px): Two-column 60:40 layout */
+        @media (min-width: 960px) {
+            .cover-overlay-top,
+            .profile-pic-container,
+            .search-container {
+                max-width: 1240px;
+            }
+            .layout-container {
+                max-width: 1240px;
+                padding: 16px 16px 40px 16px;
+                display: grid;
+                grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+                gap: 18px;
+                align-items: start;
+            }
+            .layout-container.single-col-desktop {
+                grid-template-columns: minmax(0, 1fr);
+                max-width: 850px;
+            }
+            .main-feed-area {
+                grid-column: 1;
+                grid-row: 1;
+                gap: 12px;
+            }
+            .sidebar-widgets-area {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                min-width: 0;
+                grid-column: 2;
+                grid-row: 1;
+            }
+            .layout-container.single-col-desktop .main-feed-area,
+            .layout-container.single-col-desktop .sidebar-widgets-area {
+                grid-column: 1;
+            }
+            #Gallery {
+                margin-top: 0 !important;
+            }
+        }
 
         /* Post Card */
         .fb-post { 
@@ -388,8 +513,13 @@
             display: block;
         }
 
-        /* Single Media (count-1): Exact original ratio; portrait scales cleanly to viewport on all devices */
-        .multi-media-grid.count-1 .multi-media-item.is-image {
+        /* Single Media (count-1): All images 100% width across both columns */
+        .multi-media-grid.count-1 .multi-media-item.is-image,
+        .multi-media-grid.count-1 .multi-media-item.is-image.is-vertical {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            border-radius: 0;
             aspect-ratio: 4 / 3;
             background: #f8fafc;
         }
@@ -397,7 +527,7 @@
         .multi-media-grid.count-1 .multi-media-item.is-fb-video {
             aspect-ratio: 16 / 9;
         }
-        .multi-media-grid.count-1 .multi-media-item.is-vertical {
+        .multi-media-grid.count-1 .multi-media-item.is-vertical:not(.is-image) {
             aspect-ratio: 9 / 16;
             max-width: min(420px, 44vh);
             margin: 0 auto;
@@ -416,16 +546,6 @@
             object-fit: cover;
             display: block;
             pointer-events: none;
-        }
-
-        .img-unavailable-box {
-            padding: 24px 16px;
-            text-align: center;
-            color: #64748b;
-            font-size: 0.82rem;
-            font-weight: 700;
-            background: #f8fafc;
-            border-top: 1px solid #eef1f5;
         }
 
         /* Social Bar */
@@ -1322,8 +1442,9 @@
         /* === INSTAGRAM POST & REEL (HIDES PROFILE, PROGRESS SLIDER, VOLUME & LIKE/COMMENT/SHARE) === */
         .multi-media-grid.count-1 .multi-media-item.is-insta:not(.is-vertical) {
             aspect-ratio: 1 / 1;
-            max-width: 480px;
-            margin: 0 auto;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
             background: #ffffff;
         }
         .multi-media-item.is-insta iframe {
@@ -1433,6 +1554,10 @@
         }
         .super-verify-input:focus { border-color: var(--accent-blue); }
 
+      #grid-Gallery .social-bar,
+      #grid-Gallery .comments-section {
+      display: none !important;
+      }
 
     </style>
     
@@ -1443,28 +1568,23 @@
     <!-- Progressive YouTube Loader -->
     <div id="yt-loader" class="yt-loader"></div>
 
-    <!-- PWA INSTALLATION GUIDANCE BANNER -->
-    <div id="pwaGuideBanner" class="hidden" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 14px 18px; border-radius: 12px; margin: 10px auto 15px auto; max-width: 850px; position: relative; box-shadow: 0 4px 15px rgba(2,132,199,0.3); border: 1px solid rgba(255,255,255,0.2);">
-      <button onclick="closePwaGuideBanner()" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.2); color: white; border: none; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; margin:0;" title="Close">✕</button>
-      
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png" style="width:36px !important; height:36px !important; margin:0 !important; object-fit:contain;" alt="App Icon">
-        <div>
-          <h4 style="margin:0; font-size:1rem; font-weight:700; color:white;">News App Install Now !! </h4>
-          <p style="margin:2px 0 0 0; font-size:0.78rem; opacity:0.9;">TD SCHOOL NEWS ANYTIME !</p>
+    <!-- COMPACT PWA INSTALL BAR (DIRECTLY BEFORE NOTICE) -->
+    <div id="pwaGuideBanner" class="pwa-compact-banner hidden">
+        <div class="pwa-compact-left">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png" alt="App Icon">
+            <div class="pwa-compact-text">
+                <strong>News App</strong>
+                <span>TD SCHOOL NEWS</span>
+            </div>
         </div>
-      </div>
-
-      <div id="pwaGuideSteps" style="font-size:0.8rem; background:rgba(0,0,0,0.18); padding:8px 12px; border-radius:8px; margin-bottom:10px; line-height:1.4;"></div>
-
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button id="pwaDirectInstallBtn" onclick="triggerPwaInstallPrompt()" style="background:#22c55e; color:white; width:auto; padding:7px 16px; font-size:0.82rem; border-radius:20px; font-weight:700; margin:0; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          <i class="fa-solid fa-download"></i> Install App Now
-        </button>
-        <button onclick="markPwaInstalledAndHide()" style="background:BLUE; color:white; width:auto; padding:7px 14px; font-size:0.78rem; border-radius:20px; font-weight:600; margin:0; border:none; cursor:pointer;">
-          Already Installed / Dismiss
-        </button>
-      </div>
+        <div class="pwa-compact-actions">
+            <button type="button" id="pwaDirectInstallBtn" class="pwa-icon-btn pwa-install-icon" onclick="triggerPwaInstallPrompt()" title="Install App" aria-label="Install App">
+                <i class="fa-solid fa-download"></i>
+            </button>
+            <button type="button" class="pwa-icon-btn pwa-dismiss-icon" onclick="markPwaInstalledAndHide()" title="Dismiss" aria-label="Dismiss">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
     </div>
 
     <!-- LIVE NOTICE -->
@@ -2250,69 +2370,10 @@
             </div>
         </div>
     </div>
-</body>
+
 
     <script>
-    const PWA_LOGO_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png";
-
-    function generateAdaptiveIcon(srcUrl, callback) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function() {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext("2d");
-
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, 512, 512);
-
-          const targetSize = 512 * 0.80;
-          const scale = Math.min(targetSize / img.width, targetSize / img.height);
-          const drawW = img.width * scale;
-          const drawH = img.height * scale;
-          const drawX = (512 - drawW) / 2;
-          const drawY = (512 - drawH) / 2;
-
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
-          callback(canvas.toDataURL("image/png"));
-        } catch (e) {
-          callback(srcUrl);
-        }
-      };
-      img.onerror = function() {
-        callback(srcUrl);
-      };
-      img.src = srcUrl;
-    }
-
-    (function initPwa() {
-      generateAdaptiveIcon(PWA_LOGO_URL, function(iconDataUri) {
-        const manifestData = {
-          name: "TD SCHOOL NEWS",
-          short_name: "NEWS TDTTI",
-          description: "Daily School News Portal",
-          start_url: "./",
-          display: "standalone",
-          orientation: "portrait-primary",
-          background_color: "#ffffff",
-          theme_color: "#0866FF",
-          icons: [
-            { src: iconDataUri, sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: iconDataUri, sizes: "512x512", type: "image/png", purpose: "any" }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-        const manifestURL = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = manifestURL;
-        document.head.appendChild(manifestLink);
-      });
-    })();
-    
+        
     // FIREBASE INITIALIZATION
     const firebaseConfig = {
         apiKey: "AIzaSyDoPsAZ2mUwOfLi6AkQauATGQcFmGULiPY",
@@ -3184,11 +3245,47 @@
         }
     }
 
+    function removeUnavailableMediaTile(itemWrap) {
+        if (!itemWrap) return;
+        const grid = itemWrap.closest('.multi-media-grid');
+        const fbMedia = itemWrap.closest('.fb-media');
+        const postEl = itemWrap.closest('.fb-post');
+
+        itemWrap.remove();
+
+        if (grid) {
+            const remaining = grid.querySelectorAll('.multi-media-item').length;
+            if (remaining > 0) {
+                grid.className = 'multi-media-grid ' + (remaining <= 5 ? `count-${remaining}` : 'count-more');
+                if (remaining === 1) {
+                    const remImg = grid.querySelector('.multi-media-item.is-image img');
+                    if (remImg && remImg.complete && remImg.naturalWidth > 0) {
+                        detectImageOrientation(remImg);
+                    }
+                }
+            } else {
+                const isGalleryCard = Boolean(postEl && (postEl.closest('#grid-Gallery') || postEl.getAttribute('data-section') === 'Gallery'));
+                const hasText = Boolean(postEl && (
+                    (postEl.querySelector('.fb-content p') && postEl.querySelector('.fb-content p').innerText.trim() !== '') ||
+                    (postEl.querySelector('.fb-content h3') && postEl.querySelector('.fb-content h3').innerText.trim() !== '')
+                ));
+
+                if (hasText && !isGalleryCard) {
+                    // Post has text/title: remove only the empty media wrapper
+                    if (fbMedia) fbMedia.remove();
+                } else {
+                    // Media-only / Gallery card: remove the entire card so no empty/unavailable box shows
+                    if (postEl) postEl.remove();
+                }
+            }
+        }
+    }
+
     function handlePostImageError(img) {
         if (!img) return;
         const src = img.getAttribute('src') || '';
 
-        // 1. Retry once by upgrading http:// to https://
+        // Retry once by upgrading http:// to https://
         if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
             img.dataset.upgradedHttps = '1';
             img.src = src.replace(/^http:\/\//i, 'https://');
@@ -3196,32 +3293,12 @@
         }
 
         img.onerror = null;
-        const itemWrap = img.closest('.multi-media-item');
-        const grid = img.closest('.multi-media-grid');
-        const fbMedia = img.closest('.fb-media');
-        const postEl = img.closest('.fb-post');
+        removeUnavailableMediaTile(img.closest('.multi-media-item'));
+    }
 
-        // 2. Remove the dead/corrupted image tile cleanly
-        if (itemWrap) itemWrap.remove();
-
-        if (grid) {
-            const remaining = grid.querySelectorAll('.multi-media-item').length;
-            if (remaining > 0) {
-                // Re-balance the grid count class so remaining photos stay neat
-                grid.className = 'multi-media-grid ' + (remaining <= 5 ? `count-${remaining}` : 'count-more');
-            } else if (fbMedia) {
-                const hasText = postEl && (
-                    (postEl.querySelector('.fb-content p') && postEl.querySelector('.fb-content p').innerText.trim() !== '') ||
-                    (postEl.querySelector('.fb-content h3') && postEl.querySelector('.fb-content h3').innerText.trim() !== '')
-                );
-                if (hasText && postEl.getAttribute('data-section') !== 'Gallery') {
-                    // Hide empty media bar if the post already has title/text
-                    fbMedia.style.display = 'none';
-                } else {
-                    fbMedia.innerHTML = `<div class="img-unavailable-box">🖼️ Image unavailable from external source</div>`;
-                }
-            }
-        }
+    function handlePostVideoError(el) {
+        if (!el) return;
+        removeUnavailableMediaTile(el.closest('.multi-media-item'));
     }
 
     function getMediaItems(item) {
@@ -3386,7 +3463,12 @@
         }
         try {
             const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + vidId)}&format=json`);
-            if (!res.ok) return;
+            if (!res.ok) {
+                if ([400, 401, 403, 404].includes(res.status)) {
+                    removeUnavailableMediaTile(itemWrap);
+                }
+                return;
+            }
             const data = await res.json();
             if (data && data.width && data.height) {
                 const ratio = data.width / data.height;
@@ -3546,8 +3628,8 @@
                         return `
                         <div class="${mp4Class}">
                             <div class="yt-clean-player" id="${vidUid}">
-                                <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')">
-                                    <source src="${clean}">
+                                <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')" onerror="handlePostVideoError(this)">
+                                    <source src="${clean}" onerror="handlePostVideoError(this)">
                                 </video>
                                 <div class="yt-clean-shield" onclick="toggleHtml5FeedVideo('${vidUid}')">
                                     <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
@@ -3579,7 +3661,7 @@
             return;
         }
         img.onerror = null;
-        img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><rect width='100%' height='100%' fill='%230f172a'/></svg>";
+        removeUnavailableMediaTile(img.closest('.multi-media-item'));
     }
 
     function pauseAllOtherFeedMedia(activeUid) {
@@ -3736,9 +3818,7 @@
                 onError: () => {
                     const el = document.getElementById(uid);
                     if (el) {
-                        el.classList.remove('is-playing', 'is-paused');
-                        const btnIcon = el.querySelector('.yt-only-playpause-btn i');
-                        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+                        removeUnavailableMediaTile(el.closest('.multi-media-item'));
                     }
                 }
             }
@@ -3865,15 +3945,23 @@
             ${feedPosts.map(item => renderPostCardHtml(item)).join('')}
         </div>`;
 
-        // 5. LAST: PHOTO GALLERY
-        const galleryPosts = postsData.filter(p => p.Section === "Gallery");
+        // 5. LAST: PHOTO GALLERY (All published images, photos & videos across all sections, newest posted first)
+        const getPostedOrderMs = (item) => {
+            if (item && item.createdAt) {
+                if (typeof item.createdAt.toMillis === 'function') return item.createdAt.toMillis();
+                if (item.createdAt.seconds) {
+                    return (item.createdAt.seconds * 1000) + Math.floor((item.createdAt.nanoseconds || 0) / 1e6);
+                }
+            }
+            return parseCustomDate(item ? item.Timestamp : 0);
+        };
+
+        const galleryPosts = postsData.filter(p => p.Section !== "Scrolling" && getMediaItems(p).length > 0);
         galleryPosts.sort((a, b) => {
-            let timeA = parseCustomDate(a.Timestamp);
-            let timeB = parseCustomDate(b.Timestamp);
-            if (timeB !== timeA) return timeB - timeA;
-            let createB = (b.createdAt && b.createdAt.seconds) ? b.createdAt.seconds * 1000 : 0;
-            let createA = (a.createdAt && a.createdAt.seconds) ? a.createdAt.seconds * 1000 : 0;
-            return createB - createA;
+            let postedB = getPostedOrderMs(b);
+            let postedA = getPostedOrderMs(a);
+            if (postedB !== postedA) return postedB - postedA;
+            return parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp);
         });
 
         let galleryHtml = `
@@ -3884,11 +3972,17 @@
                 </h3>
             </div>
             <div class="cards-grid" id="grid-Gallery">
-                ${galleryPosts.map(item => renderPostCardHtml(item)).join('')}
+                ${galleryPosts.map(item => renderPostCardHtml(item, true)).join('')}
             </div>
         </div>`;
 
-        container.innerHTML = topHtml + feedHtml + galleryHtml;
+        let sidebarHtml = `
+        <aside class="sidebar-widgets-area" id="sidebarWidgetsArea">
+            ${topHtml}
+            ${galleryHtml}
+        </aside>`;
+
+        container.innerHTML = feedHtml + sidebarHtml;
 
         updateBirthdayGrid(); 
         updateTodayGrid(); 
@@ -3919,7 +4013,7 @@
         }
     }
 
-    function renderPostCardHtml(item) {
+    function renderPostCardHtml(item, isGalleryView = false) {
         let rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
         let displayDate = rawDate.replace(/:/g, '/'); 
         let authorName = item.Author || "TDTTI THURAVOOR";
@@ -3935,19 +4029,28 @@
         let shares = parseInt(item.Shares) || 0;
         
         let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
-        let postIdStr = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
+        let postIdStr = isGalleryView
+            ? `post-GalleryItem-${item.id}`
+            : `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
         let myReaction = userReactions[postIdStr]; 
         let cleanTitle = (item.Title || "").trim();
         let cleanContent = (item.Content || "").trim();
-        let showHeader = (item.Section !== "Gallery");
-        let showContent = (item.Section !== "Gallery");
-        let hasTextBlock = Boolean(cleanTitle || (cleanContent && showContent));
-        let hiddenClass = (item.Section === "Today") ? 'is-hidden' : '';
+
+        let isGalleryCard = Boolean(isGalleryView || item.Section === "Gallery");
+        let showHeader = !isGalleryCard;
+        let showTitle = !isGalleryCard;
+        let showContent = !isGalleryCard;
+        let hasTextBlock = Boolean((showTitle && cleanTitle) || (showContent && cleanContent));
+        let hiddenClass = (!isGalleryView && item.Section === "Today") ? 'is-hidden' : '';
+
+        let safeSearchText = `${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`
+            .replace(/"/g, '&quot;')
+            .toLowerCase();
 
         const mediaList = getMediaItems(item);
 
         return `
-        <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" id="${postIdStr}" data-docid="${item.id}">
+        <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" data-searchtext="${safeSearchText}" id="${postIdStr}" data-docid="${item.id}">
             ${showHeader ? `
             <div class="fb-header">
                 <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
@@ -3958,8 +4061,8 @@
             </div>` : ''}
             ${hasTextBlock ? `
             <div class="fb-content">
-                ${cleanTitle ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
-                ${(cleanContent && showContent) ? `
+                ${(showTitle && cleanTitle) ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
+                ${(showContent && cleanContent) ? `
                     <p class="post-desc-text is-clamped">${cleanContent}</p>
                     <button type="button" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">Show more</button>
                 ` : ''}
@@ -6687,25 +6790,42 @@
         let isSearchingText = textInput !== "";
 
         let ql = document.getElementById('quickLinksWidget');
-        if (ql) ql.style.display = (isSearchingText || selectedSection !== "All") ? 'none' : 'block';
+        let showQl = !(isSearchingText || selectedSection !== "All");
+        if (ql) ql.style.display = showQl ? 'block' : 'none';
 
         let bdaySec = document.getElementById('Birthdays');
-        if (bdaySec) bdaySec.style.display = (isSearchingText || (selectedSection !== "All" && selectedSection !== "Birthdays")) ? 'none' : 'block';
+        let showBday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Birthdays"));
+        if (bdaySec) bdaySec.style.display = showBday ? 'block' : 'none';
 
         let todaySec = document.getElementById('Today');
-        if (todaySec) todaySec.style.display = (isSearchingText || (selectedSection !== "All" && selectedSection !== "Today")) ? 'none' : 'block';
+        let showToday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Today"));
+        if (todaySec) todaySec.style.display = showToday ? 'block' : 'none';
 
         let mainFeed = document.getElementById('mainUnifiedFeed');
-        if (mainFeed) mainFeed.style.display = (selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText ? 'none' : 'flex';
+        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText);
+        if (mainFeed) mainFeed.style.display = showMainFeed ? 'flex' : 'none';
 
         let gallerySec = document.getElementById('Gallery');
-        if (gallerySec) gallerySec.style.display = (selectedSection === "All" || selectedSection === "Gallery" || isSearchingText) ? 'block' : 'none';
+        let showGallery = (selectedSection === "All" || selectedSection === "Gallery" || isSearchingText);
+        if (gallerySec) gallerySec.style.display = showGallery ? 'block' : 'none';
+
+        let sidebarArea = document.getElementById('sidebarWidgetsArea');
+        let hasVisibleSidebar = showQl || showBday || showToday || showGallery;
+        if (sidebarArea) sidebarArea.style.display = hasVisibleSidebar ? '' : 'none';
+
+        let layoutContainer = document.getElementById('main-content');
+        if (layoutContainer) {
+            layoutContainer.classList.toggle('single-col-desktop', !(showMainFeed && hasVisibleSidebar));
+        }
 
         document.querySelectorAll('#mainUnifiedFeed .fb-post, #grid-Gallery .fb-post').forEach(post => {
+            let isInGalleryGrid = Boolean(post.closest('#grid-Gallery'));
             let postSection = post.getAttribute('data-section') || '';
-            let textContent = post.innerText.toLowerCase();
+            let textContent = (post.getAttribute('data-searchtext') || post.innerText || '').toLowerCase();
 
-            let matchesSection = (selectedSection === "All" || postSection === selectedSection);
+            let matchesSection = isInGalleryGrid
+                ? (selectedSection === "All" || selectedSection === "Gallery")
+                : (selectedSection === "All" || postSection === selectedSection);
             let matchesSearch = (!isSearchingText || textContent.includes(textInput));
 
             if (matchesSection && matchesSearch) {
@@ -6715,11 +6835,36 @@
                 post.style.display = 'none';
             }
         });
+        setTimeout(syncFbVideoEmbedSizes, 80);
         requestAnimationFrame(() => refreshPostExpandButtons());
     }
 
     // PWA INSTALLATION BANNER & PROMPT CONTROLLER
-    let deferredPwaPrompt = null;
+    let deferredPwaPrompt = window.__deferredPwaPrompt || null;
+    window.__swError = "";
+
+    async function registerPwaServiceWorker() {
+        if (!('serviceWorker' in navigator) || !window.location.protocol.startsWith('http')) {
+            return null;
+        }
+        try {
+            const reg = await navigator.serviceWorker.register('./sw.js');
+            window.__swError = "";
+            return reg;
+        } catch (err1) {
+            try {
+                const regRoot = await navigator.serviceWorker.register('/sw.js');
+                window.__swError = "";
+                return regRoot;
+            } catch (err2) {
+                window.__swError = err1.message || err2.message || "Unknown registration error";
+                console.warn('ServiceWorker registration failed:', window.__swError);
+                return null;
+            }
+        }
+    }
+
+    registerPwaServiceWorker();
 
     function initPwaGuidanceBanner() {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
@@ -6727,66 +6872,75 @@
                              document.referrer.includes('android-app://');
 
         const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
-
         const banner = document.getElementById("pwaGuideBanner");
         if (!banner) return;
 
         if (isStandalone || isInstalledStored) {
             banner.classList.add("hidden");
-            banner.style.display = "none";
             return;
         }
 
-        const stepsContainer = document.getElementById("pwaGuideSteps");
-        if (!stepsContainer) return;
-
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-        if (isIOS) {
-            stepsContainer.innerHTML = `
-                <strong>iOS Safari Setup Guide:</strong><br>
-                1. Tap the <strong>Share</strong> icon <i class="fa-solid fa-share-nodes"></i> at the bottom of Safari.<br>
-                2. Scroll down and select <strong>Add to Home Screen</strong> <i class="fa-solid fa-square-plus"></i>.
-            `;
-        } else {
-            stepsContainer.innerHTML = `
-                <strong>Android / Chrome / Desktop Setup Guide:</strong><br>
-                • Click the <strong>Install App Now</strong> button below, OR<br>
-                • Tap <strong>3 Dots Menu ⋮</strong> in browser and select <strong>Install app / Add to Home screen</strong>.
-            `;
-        }
-
         banner.classList.remove("hidden");
-        banner.style.display = "block";
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPwaPrompt = e;
+        window.__deferredPwaPrompt = e;
         const banner = document.getElementById("pwaGuideBanner");
         const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
         if (banner && !isInstalledStored) {
             banner.classList.remove("hidden");
-            banner.style.display = "block";
         }
     });
 
     async function triggerPwaInstallPrompt() {
-        if (deferredPwaPrompt) {
-            deferredPwaPrompt.prompt();
-            const choice = await deferredPwaPrompt.userChoice;
+        const promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
+        if (promptEvent) {
+            promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
             if (choice.outcome === 'accepted') {
                 localStorage.setItem('pwa_installed', 'true');
                 closePwaGuideBanner();
                 showCustomAlert("✅ App Installed Successfully! Ready for TDTTI School News.");
             }
             deferredPwaPrompt = null;
-        } else {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
-            } else {
-                showCustomAlert("📲 To install:\n\nTap your browser menu (⋮ or ⋯) and choose 'Install App' or 'Add to Home Screen'.");
+            window.__deferredPwaPrompt = null;
+            return;
+        }
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIOS) {
+            showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
+            return;
+        }
+
+        if (!window.location.protocol.startsWith('http')) {
+            showCustomAlert("⚠️ Instant App Install requires hosting over https:// (it cannot run from file://).");
+            return;
+        }
+
+        try {
+            const mRes = await fetch('./manifest.json', { cache: 'no-store' });
+            if (!mRes.ok) {
+                showCustomAlert("⚠️ manifest.json not found (" + mRes.status + "). Upload manifest.json in the same folder as index.html.");
+                return;
+            }
+        } catch (e) {
+            showCustomAlert("⚠️ Could not load manifest.json. Make sure manifest.json is uploaded next to index.html.");
+            return;
+        }
+
+        if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            if (!regs || regs.length === 0) {
+                const retryReg = await registerPwaServiceWorker();
+                if (!retryReg) {
+                    showCustomAlert("⚠️ sw.js failed to register:\n" + (window.__swError || "Check that sw.js is uploaded in the same folder as index.html."));
+                    return;
+                }
+                showCustomAlert("✅ sw.js registered now! Please reload the page once, then tap Install.");
+                return;
             }
         }
     }
@@ -6801,7 +6955,6 @@
         const banner = document.getElementById("pwaGuideBanner");
         if (banner) {
             banner.classList.add("hidden");
-            banner.style.display = "none";
         }
     }
 
@@ -6810,7 +6963,6 @@
         closePwaGuideBanner();
         showCustomAlert("✅ Notice dismissed. You can launch the app directly from your home screen anytime.");
     }
-
     // =========================================================================
     // 📻 SCHOOL RADIO (AUDIO-ONLY, STICKY TOP-RIGHT, AUTOPLAY & RECORDER)
     // =========================================================================
