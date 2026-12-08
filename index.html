@@ -6987,7 +6987,20 @@
             return "Apple iOS/iPadOS does not allow one-tap install buttons.\n\nTo install on iPhone/iPad:\n1. Open this site in Safari\n2. Tap the Share button\n3. Tap 'Add to Home Screen'.";
         }
 
-        // 5. Desktop Firefox / unsupported browsers
+        // 5. Browser-specific limitations
+        if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+            try {
+                if (await navigator.brave.isBrave()) {
+                    return "Brave Browser blocks one-tap PWA install prompts by default.\n\nFix: Tap the browser menu (⋮) → 'Add to Home screen' / 'Install app', or open in Google Chrome.";
+                }
+            } catch (e) {}
+        }
+        if (/SamsungBrowser/i.test(ua)) {
+            return "Samsung Internet does not always fire the instant install prompt.\n\nFix: Tap the download icon in the address bar or Menu (≡) → 'Add page to' → 'Home screen'.";
+        }
+        if (/OPR|Opera|MiuiBrowser|VivoBrowser|HeyTapBrowser/i.test(ua)) {
+            return "This mobile browser restricts automatic one-tap PWA installation.\n\nFix: Open https://tdschoolnews.in in Google Chrome, or use this browser's Menu → 'Add to Home screen'.";
+        }
         if (/Firefox/i.test(ua) && !/Mobile|Android/i.test(ua)) {
             return "Desktop Firefox does not support installing Web Apps natively. Please open this site in Google Chrome or Microsoft Edge.";
         }
@@ -7045,8 +7058,8 @@
             } catch (e) {}
         }
 
-        // 10. Browser suppressed the native prompt (already installed or cooldown after previous cancel)
-        return "Your browser did not provide an instant install prompt.\n\nPossible reasons:\n• The app is already installed on this device.\n• The browser's install prompt was cancelled earlier (browsers block re-prompting for a cooldown period).\n• Your browser requires manual install via Menu (⋮) → 'Install app' / 'Add to Home screen'.";
+        // 10. Browser suppressed the native prompt
+        return "Your site passed all PWA checks, but this browser withheld the instant prompt.\n\nExact causes:\n• Incognito / Private mode is active (PWA install is disabled in Private tabs).\n• The browser's native install prompt was cancelled earlier (Chrome enforces a cooldown—clear site data for tdschoolnews.in to reset).\n• The app is already installed under another profile/browser.\n\nManual Install: Tap browser Menu (⋮) → 'Install app' or 'Add to Home screen'.";
     }
 
     async function triggerPwaInstallPrompt() {
