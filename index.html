@@ -293,7 +293,7 @@
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
         }
-        .profile-pic-container { max-width: auto; margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
+        .profile-pic-container { margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
         .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer;}
         .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px;}
         
@@ -311,7 +311,7 @@
 
         /* Nav & Search (Not sticky so ONLY School Radio stays sticky) */
         .nav-wrapper { background: #ffffff; border-bottom: 1px solid #eef1f5; position: relative; z-index: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-        .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; max-width: auto; margin: 0 auto; }
+        .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 0 auto; }
         .search-container input { 
             flex: 1; min-width: 0; padding: 9px 14px; border-radius: 20px; border: 1px solid #d1d5db; background: #f9fafb; 
             font-family: inherit; font-size: 0.88rem; outline: none; transition: border-color 0.2s;
@@ -408,7 +408,7 @@
         }
 
         /* Feeds & Layout */
-        .layout-container { width: 100%; max-width: auto; margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
+        .layout-container { width: 100%;margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
         .main-feed-area { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
         .sidebar-widgets-area { display: contents; }
         .section-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: transparent; border: none; }
@@ -918,7 +918,8 @@
         }
         .radio-playing-theme span {
             display: inline-block;
-            padding-left: 100%;            
+            padding-left: 100%;
+            animation: radioThemeScroll 14s linear infinite;
         }
         @keyframes radioThemeScroll {
             0% { transform: translateX(0); }
@@ -1622,6 +1623,9 @@
         #grid-Gallery-Videos {
             margin-top: 8px;
         }
+        #grid-Gallery.gallery-grid-4:empty {
+            display: none !important;
+        }      
 
         /* Gallery Lightbox Modal */
         .gallery-lightbox-box {
@@ -1838,8 +1842,8 @@
         <div class="pwa-compact-left">
             <img src="./logo%20192.png" alt="App Icon">
             <div class="pwa-compact-text">
-                <strong>News App</strong>
-                <span>TD SCHOOL NEWS</span>
+                <strong>INSTALL NOW</strong>
+                <span>tdschoolnews,in</span>
             </div>
         </div>
         <div class="pwa-compact-actions">
@@ -2677,7 +2681,7 @@
 
     const DEFAULT_PERSON_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23e5e7eb'/><circle cx='50' cy='38' r='18' fill='%239ca3af'/><path d='M50 62c-18 0-32 10-32 24v4h64v-4c0-14-14-24-32-24z' fill='%239ca3af'/></svg>";
     const PWA_LOGO_URL = new URL('./logo%20192.png', window.location.href).href;
-
+    let isWebProtectionEnabled = true;
     function openSameWindow(targetUrl) {
         window.location.href = targetUrl;
     }
@@ -2766,6 +2770,7 @@
     function startYtLoader(initial = 25) {
         const bar = document.getElementById('yt-loader');
         if (!bar) return;
+        bar.style.opacity = '';
         bar.classList.add('loading');
         bar.style.width = initial + '%';
         clearInterval(ytTimer);
@@ -2775,25 +2780,26 @@
         }, 250);
     }
 
-    function setYtProgress(percent) {
-        const bar = document.getElementById('yt-loader');
-        if (!bar) return;
-        bar.style.width = percent + '%';
-    }
-
     function finishYtLoader() {
         const bar = document.getElementById('yt-loader');
         if (!bar) return;
         clearInterval(ytTimer);
         bar.style.width = '100%';
         setTimeout(() => {
-            bar.style.opacity = '0';
+            bar.classList.remove('loading');
             setTimeout(() => {
-                bar.classList.remove('loading');
                 bar.style.width = '0%';
             }, 300);
         }, 200);
     }
+
+    function setYtProgress(percent) {
+        const bar = document.getElementById('yt-loader');
+        if (!bar) return;
+        bar.style.width = percent + '%';
+    }
+
+    
 
     let baseViewerCount = 28;
     function initLiveViewers() {
@@ -3613,22 +3619,7 @@
     }
 
     function getYouTubeEmbedUrl(url) {
-        let clean = url.trim();
-        let matchSrc = clean.match(/src=["']([^"']+)["']/i);
-        if (matchSrc) clean = matchSrc[1];
-
-        let id = '';
-        if (clean.includes('youtu.be/')) {
-            id = clean.split('youtu.be/')[1].split(/[?&#]/)[0];
-        } else if (clean.includes('youtube.com/embed/') || clean.includes('youtube-nocookie.com/embed/')) {
-            id = clean.split('/embed/')[1].split(/[?&#]/)[0];
-        } else if (clean.includes('youtube.com/shorts/')) {
-            id = clean.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
-        } else if (clean.includes('youtube.com/live/')) {
-            id = clean.split('youtube.com/live/')[1].split(/[?&#]/)[0];
-        } else if (clean.includes('v=')) {
-            id = clean.split('v=')[1].split(/[&#]/)[0];
-        }
+        const id = extractYtVideoId(url);
         return id ? `https://www.youtube.com/embed/${id}` : null;
     }
 
@@ -4486,6 +4477,10 @@
                 if (!isBalancingFeatured) scheduleFeaturedBalance(150);
             });
             featuredResizeObserver.observe(mainFeed);
+            ['Gallery', 'Birthdays', 'sidebarEditorialBoard'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) featuredResizeObserver.observe(el);
+            });
         }
     }
 
@@ -4783,11 +4778,14 @@
         return "Just now";
     }
     
-    function toggleReactionPopup(postId) {
+  function toggleReactionPopup(postId) {
         document.querySelectorAll('.reaction-popup.show').forEach(p => {
             if (p.id !== `popup-${postId}`) p.classList.remove('show');
         });
-        document.getElementById(`popup-${postId}`).classList.toggle('show');
+        const targetPopup = document.getElementById(`popup-${postId}`);
+        if (targetPopup) {
+            targetPopup.classList.toggle('show');
+        }
     }
 
     document.addEventListener('click', function(e) {
@@ -8949,72 +8947,6 @@
 
         if (activeEditorialFilter === "All") {
             html = buildEntireEditorialBoardHtml();
-        } else if (activeEditorialFilter === "Leadership") {
-            html += renderLeadershipSectionHtml();
-        } else {
-            for (const div of EDITORIAL_BOARD_DATA.divisions) {
-                const match = div.desks.find(d => d.deskName === activeEditorialFilter);
-                if (match) {
-                    html += renderDeskCardHtml(match, div.teacher);
-                    break;
-                }
-            }
-            html += renderLeadershipSectionHtml();
-        }
-
-        body.innerHTML = html;
-    }
-
-    function renderEditorialBoard(filterKey = activeEditorialFilter) {
-        activeEditorialFilter = filterKey;
-        const filterBar = document.getElementById('edFilterBar');
-        const body = document.getElementById('editorialBoardBody');
-        if (!filterBar || !body) return;
-
-        const allDesks = EDITORIAL_BOARD_DATA.divisions.flatMap(d => d.desks.map(desk => desk.deskName));
-        const pills = ["All", ...allDesks, "Leadership"];
-        filterBar.innerHTML = pills.map(p => `
-            <button type="button" class="ed-filter-pill ${activeEditorialFilter === p ? 'active' : ''}" onclick="renderEditorialBoard('${p.replace(/'/g, "\\'")}')">
-                ${p === 'All' ? 'All Desks' : p}
-            </button>
-        `).join('');
-
-        let html = "";
-
-        if (activeEditorialFilter === "All") {
-            html += EDITORIAL_BOARD_DATA.divisions.map(div => {
-                const t = div.teacher;
-                const tWaUrl = buildEdWaUrl(t);
-                return `
-                <div class="ed-division-box">
-                    <div class="ed-division-banner">
-                        <strong>📂 ${div.divisionTitle}</strong>
-                        <span class="ed-division-duty">${div.divisionDuty}</span>
-                    </div>
-                    <div class="ed-desks-grid">
-                        ${div.desks.map(desk => renderDeskCardHtml(desk, null)).join('')}
-                    </div>
-                    <div class="ed-division-teacher-bar">
-                        <div class="ed-division-teacher-left">
-                            <div class="ed-avatar-ring teacher-ring">
-                                <img src="${t.photo || DEFAULT_PERSON_AVATAR}" alt="${t.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
-                            </div>
-                            <div>
-                                <span class="ed-tier-label teacher-lbl">👩‍🏫 Supervising Staff Editor</span>
-                                <h4 class="ed-name">${t.name}</h4>
-                                <div class="ed-roles-wrap">${renderRoleBadgesHtml(t.designations, 'role-teacher')}</div>
-                            </div>
-                        </div>
-                        ${tWaUrl ? `
-                            <a href="${tWaUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
-                                <i class="fa-brands fa-whatsapp"></i> WhatsApp Teacher
-                            </a>
-                        ` : ''}
-                    </div>
-                </div>`;
-            }).join('');
-
-            html += renderLeadershipSectionHtml();
         } else if (activeEditorialFilter === "Leadership") {
             html += renderLeadershipSectionHtml();
         } else {
