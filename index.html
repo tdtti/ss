@@ -2373,66 +2373,7 @@
 
 
     <script>
-    const PWA_LOGO_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png";
-
-    function generateAdaptiveIcon(srcUrl, callback) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function() {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext("2d");
-
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, 512, 512);
-
-          const targetSize = 512 * 0.80;
-          const scale = Math.min(targetSize / img.width, targetSize / img.height);
-          const drawW = img.width * scale;
-          const drawH = img.height * scale;
-          const drawX = (512 - drawW) / 2;
-          const drawY = (512 - drawH) / 2;
-
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
-          callback(canvas.toDataURL("image/png"));
-        } catch (e) {
-          callback(srcUrl);
-        }
-      };
-      img.onerror = function() {
-        callback(srcUrl);
-      };
-      img.src = srcUrl;
-    }
-
-    (function initPwa() {
-      generateAdaptiveIcon(PWA_LOGO_URL, function(iconDataUri) {
-        const manifestData = {
-          name: "TD SCHOOL NEWS",
-          short_name: "NEWS TDTTI",
-          description: "Daily School News Portal",
-          start_url: "./",
-          display: "standalone",
-          orientation: "portrait-primary",
-          background_color: "#ffffff",
-          theme_color: "#0866FF",
-          icons: [
-            { src: iconDataUri, sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: iconDataUri, sizes: "512x512", type: "image/png", purpose: "any" }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-        const manifestURL = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = manifestURL;
-        document.head.appendChild(manifestLink);
-      });
-    })();
-    
+        
     // FIREBASE INITIALIZATION
     const firebaseConfig = {
         apiKey: "AIzaSyDoPsAZ2mUwOfLi6AkQauATGQcFmGULiPY",
@@ -6899,7 +6840,15 @@
     }
 
     // PWA INSTALLATION BANNER & PROMPT CONTROLLER
-    let deferredPwaPrompt = null;
+    let deferredPwaPrompt = window.__deferredPwaPrompt || null;
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+                console.warn('ServiceWorker registration failed:', err);
+            });
+        });
+    }
 
     function initPwaGuidanceBanner() {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
@@ -6922,6 +6871,7 @@
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPwaPrompt = e;
+        window.__deferredPwaPrompt = e;
         const banner = document.getElementById("pwaGuideBanner");
         const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
         if (banner && !isInstalledStored) {
@@ -6930,21 +6880,23 @@
     });
 
     async function triggerPwaInstallPrompt() {
-        if (deferredPwaPrompt) {
-            deferredPwaPrompt.prompt();
-            const choice = await deferredPwaPrompt.userChoice;
+        const promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
+        if (promptEvent) {
+            promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
             if (choice.outcome === 'accepted') {
                 localStorage.setItem('pwa_installed', 'true');
                 closePwaGuideBanner();
                 showCustomAlert("✅ App Installed Successfully! Ready for TDTTI School News.");
             }
             deferredPwaPrompt = null;
+            window.__deferredPwaPrompt = null;
         } else {
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             if (isIOS) {
-                showCustomAlert("You Got It");
+                showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
             } else {
-                showCustomAlert("You Got It");
+                showCustomAlert("📲 To install:\n\nTap your browser menu (⋮ or ⋯) and choose 'Install App' or 'Add to Home Screen'.");
             }
         }
     }
@@ -6967,7 +6919,6 @@
         closePwaGuideBanner();
         showCustomAlert("✅ Notice dismissed. You can launch the app directly from your home screen anytime.");
     }
-
     // =========================================================================
     // 📻 SCHOOL RADIO (AUDIO-ONLY, STICKY TOP-RIGHT, AUTOPLAY & RECORDER)
     // =========================================================================
