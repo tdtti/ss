@@ -6862,11 +6862,7 @@
             return;
         }
 
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        // On Android/Desktop, reveal the bar as soon as native 1-tap install is ready (or immediately on iOS)
-        if (window.__deferredPwaPrompt || deferredPwaPrompt || isIOS) {
-            banner.classList.remove("hidden");
-        }
+        banner.classList.remove("hidden");
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -6892,14 +6888,40 @@
             }
             deferredPwaPrompt = null;
             window.__deferredPwaPrompt = null;
-        } else {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
-            } else {
-                showCustomAlert("📲 To install:\n\nTap your browser menu (⋮ or ⋯) and choose 'Install App' or 'Add to Home Screen'.");
+            return;
+        }
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIOS) {
+            showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
+            return;
+        }
+
+        if (!window.location.protocol.startsWith('http')) {
+            showCustomAlert("⚠️ Instant App Install requires hosting over https:// (it cannot run from file://).");
+            return;
+        }
+
+        try {
+            const mRes = await fetch('./manifest.json', { cache: 'no-store' });
+            if (!mRes.ok) {
+                showCustomAlert("⚠️ manifest.json not found (" + mRes.status + "). Upload manifest.json in the same folder as index.html.");
+                return;
+            }
+        } catch (e) {
+            showCustomAlert("⚠️ Could not load manifest.json. Make sure manifest.json is uploaded next to index.html.");
+            return;
+        }
+
+        if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (!reg) {
+                showCustomAlert("⚠️ sw.js is not registered yet. Upload sw.js next to index.html and reload.");
+                return;
             }
         }
+
+        showCustomAlert("📲 Tap your browser menu (⋮ or ⋯) and choose 'Install App' or 'Add to Home Screen'.\n\n(Note: If the app is already installed or you are in Incognito/WhatsApp browser, 1-tap install is disabled by the browser.)");
     }
 
     window.addEventListener('appinstalled', () => {
