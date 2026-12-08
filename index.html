@@ -6841,12 +6841,30 @@
 
     // PWA INSTALLATION BANNER & PROMPT CONTROLLER
     let deferredPwaPrompt = window.__deferredPwaPrompt || null;
+    window.__swError = "";
 
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-            console.warn('ServiceWorker registration failed:', err);
-        });
+    async function registerPwaServiceWorker() {
+        if (!('serviceWorker' in navigator) || !window.location.protocol.startsWith('http')) {
+            return null;
+        }
+        try {
+            const reg = await navigator.serviceWorker.register('./sw.js');
+            window.__swError = "";
+            return reg;
+        } catch (err1) {
+            try {
+                const regRoot = await navigator.serviceWorker.register('/sw.js');
+                window.__swError = "";
+                return regRoot;
+            } catch (err2) {
+                window.__swError = err1.message || err2.message || "Unknown registration error";
+                console.warn('ServiceWorker registration failed:', window.__swError);
+                return null;
+            }
+        }
     }
+
+    registerPwaServiceWorker();
 
     function initPwaGuidanceBanner() {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
@@ -6914,14 +6932,17 @@
         }
 
         if ('serviceWorker' in navigator) {
-            const reg = await navigator.serviceWorker.getRegistration();
-            if (!reg) {
-                showCustomAlert("⚠️ sw.js is not registered yet. Upload sw.js next to index.html and reload.");
+            const regs = await navigator.serviceWorker.getRegistrations();
+            if (!regs || regs.length === 0) {
+                const retryReg = await registerPwaServiceWorker();
+                if (!retryReg) {
+                    showCustomAlert("⚠️ sw.js failed to register:\n" + (window.__swError || "Check that sw.js is uploaded in the same folder as index.html."));
+                    return;
+                }
+                showCustomAlert("✅ sw.js registered now! Please reload the page once, then tap Install.");
                 return;
             }
         }
-
-        showCustomAlert("📲 Tap your browser menu (⋮ or ⋯) and choose 'Install App' or 'Add to Home Screen'.\n\n(Note: If the app is already installed or you are in Incognito/WhatsApp browser, 1-tap install is disabled by the browser.)");
     }
 
     window.addEventListener('appinstalled', () => {
