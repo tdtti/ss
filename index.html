@@ -489,17 +489,15 @@
             background: none;
             border: none;
             padding: 2px 0 0 0;
-            margin-top: 4px;
-            color: var(--accent-blue);
+            margin-top: 1px;
+            color: black;
             font-family: inherit;
             font-size: 0.84rem;
-            font-weight: 700;
             cursor: pointer;
             display: inline-block;
         }
         .post-read-more-btn:hover {
-            text-decoration: underline;
-            color: var(--accent-blue-dark);
+            color: black;
         }
         .fb-media { width: 100%; background: transparent; overflow: hidden; }
         
@@ -1577,9 +1575,128 @@
         .super-verify-input:focus { border-color: var(--accent-blue); }
 
       #grid-Gallery .social-bar,
-      #grid-Gallery .comments-section {
-      display: none !important;
-      }
+        #grid-Gallery .comments-section,
+        #grid-Gallery-Videos .social-bar,
+        #grid-Gallery-Videos .comments-section {
+            display: none !important;
+        }
+
+        /* === 4 IMAGES IN A ROW PHOTO GALLERY === */
+        #grid-Gallery.gallery-grid-4 {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 5px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: var(--radius-large);
+            border: var(--border-subtle);
+            box-shadow: var(--shadow-subtle);
+            width: 100%;
+        }
+        #grid-Gallery.gallery-grid-4 .gallery-img-tile {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            margin: 0;
+            padding: 0;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #f1f5f9;
+            border: 1px solid #e5e7eb;
+            box-shadow: none;
+            cursor: pointer;
+            display: block;
+            transition: transform 0.15s ease;
+        }
+        #grid-Gallery.gallery-grid-4 .gallery-img-tile:hover {
+            transform: scale(1.03);
+            z-index: 2;
+        }
+        #grid-Gallery.gallery-grid-4 .gallery-img-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+        #grid-Gallery-Videos {
+            margin-top: 8px;
+        }
+
+        /* Gallery Lightbox Modal */
+        .gallery-lightbox-box {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+        .gallery-lightbox-stage {
+            position: relative;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 260px;
+            max-height: 78vh;
+        }
+        .gallery-lightbox-stage img {
+            max-width: 100%;
+            max-height: 78vh;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+        }
+        .gallery-lb-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            z-index: 5;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .gallery-lb-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .gallery-lb-prev { left: 10px; }
+        .gallery-lb-next { right: 10px; }
+        .gallery-lightbox-caption {
+            padding: 10px 14px;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #0f172a;
+        }
+
+      
 
     </style>
     
@@ -2367,7 +2484,8 @@
 
             <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; margin-bottom: 16px;">
                 <div id="sharePreviewImgWrap" style="display: none; background: #000; max-height: 230px; overflow: hidden;">
-                    <img id="sharePreviewImg" src="" alt="Concerned Image" referrerpolicy="no-referrer" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
+                    <img id="sharePreviewImg" src="" alt="Post Thumbnail" referrerpolicy="no-referrer" style="width: 100%; max-height: 230px; object-fit: cover; display: block;">
+                    <video id="sharePreviewVideo" muted playsinline preload="metadata" style="width: 100%; max-height: 230px; object-fit: cover; display: none; pointer-events: none;"></video>
                 </div>
                 <div style="padding: 12px;">
                     <h4 id="sharePreviewTitle" style="margin: 0 0 8px 0; font-size: 0.98rem; font-weight: 800; color: #0f172a; line-height: 1.35;"></h4>
@@ -2386,9 +2504,22 @@
                 <button type="button" class="modern-btn btn-grad-blue" onclick="executeWhatsappTextShare()" style="width: 100%;">
                     <i class="fa-brands fa-whatsapp"></i> Open WhatsApp (Briefing + Link)
                 </button>
-                <button type="button" id="btnDownloadShareImg" class="modern-btn btn-glass-cancel" onclick="downloadShareImage()" style="width: 100%; display: none;">
-                    <i class="fa-solid fa-download"></i> Save Image (to attach on Desktop)
-                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GALLERY LIGHTBOX MODAL -->
+    <div class="modal-overlay" id="galleryLightboxModal" style="z-index: 21500;" onclick="if(event.target === this) closeGalleryLightbox()">
+        <div class="gallery-lightbox-box">
+            <button type="button" class="gallery-lb-close" onclick="closeGalleryLightbox()" title="Close">&times;</button>
+            <div class="gallery-lightbox-stage">
+                <button type="button" class="gallery-lb-nav gallery-lb-prev" onclick="stepGalleryLightbox(-1)" title="Previous">&#8249;</button>
+                <img id="galleryLightboxImg" src="" alt="Gallery Photo" referrerpolicy="no-referrer">
+                <button type="button" class="gallery-lb-nav gallery-lb-next" onclick="stepGalleryLightbox(1)" title="Next">&#8250;</button>
+            </div>
+            <div class="gallery-lightbox-caption">
+                <span id="galleryLightboxTitle">Photo Gallery</span>
+                <span id="galleryLightboxCounter" style="color: #94a3b8; white-space: nowrap;"></span>
             </div>
         </div>
     </div>
@@ -3982,16 +4113,39 @@
             return parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp);
         });
 
+        let galleryImageTilesHtml = "";
+        let galleryVideoCardsHtml = "";
+
+        galleryPosts.forEach(item => {
+            const mediaList = getMediaItems(item);
+            const imageItems = [];
+            const videoItems = [];
+
+            mediaList.forEach(u => {
+                if (isGalleryVideoUrl(u)) videoItems.push(u);
+                else imageItems.push(u);
+            });
+
+            imageItems.forEach((imgUrl, idx) => {
+                galleryImageTilesHtml += renderGalleryImageTileHtml(item, imgUrl, idx);
+            });
+
+            if (videoItems.length > 0) {
+                galleryVideoCardsHtml += renderPostCardHtml({ ...item, MediaLinks: videoItems, MediaLink: videoItems[0] }, true);
+            }
+        });
+
         let galleryHtml = `
         <div class="section-wrapper" id="Gallery" style="margin-top: 10px;">
             <div style="background: #ffffff; padding: 10px 14px; border-radius: var(--radius-large); border: var(--border-subtle); box-shadow: var(--shadow-subtle); margin-bottom: 4px;">
                 <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--text-dark); margin: 0; display: flex; align-items: center; gap: 8px;">
-                    🖼️ Photo Gallery
+                    🖼️ Gallery
                 </h3>
             </div>
-            <div class="cards-grid" id="grid-Gallery">
-                ${galleryPosts.map(item => renderPostCardHtml(item, true)).join('')}
+            <div class="gallery-grid-4" id="grid-Gallery">
+                ${galleryImageTilesHtml}
             </div>
+            ${galleryVideoCardsHtml ? `<div class="cards-grid" id="grid-Gallery-Videos">${galleryVideoCardsHtml}</div>` : ''}
         </div>`;
 
         let sidebarHtml = `
@@ -4143,11 +4297,11 @@
         if (p.classList.contains('is-clamped')) {
             p.classList.remove('is-clamped');
             p.dataset.expanded = 'true';
-            btn.innerText = '<< SHOW LESS >>';
+            btn.innerText = 'less';
         } else {
             p.classList.add('is-clamped');
             p.dataset.expanded = 'false';
-            btn.innerText = '<< SHOW MORE >>';
+            btn.innerText = 'more';
 
             const postEl = btn.closest('.fb-post');
             if (postEl && postEl.getBoundingClientRect().top < 0) {
@@ -4176,9 +4330,9 @@
                 btn.classList.remove('hidden');
                 if (wasExpanded) {
                     p.classList.remove('is-clamped');
-                    btn.innerText = '<< SHOW LESS >>';
+                    btn.innerText = 'less';
                 } else {
-                    btn.innerText = '<< SHOW MORE >>';
+                    btn.innerText = 'more';
                 }
             } else {
                 p.classList.remove('is-clamped');
@@ -4490,32 +4644,121 @@
         });
     }
 
-    async function getWorkingYouTubeThumb(ytId) {
+    const resolvedVideoThumbCache = {};
+
+    async function getWorkingYouTubeThumb(ytId, postEl = null) {
         if (!ytId) return "";
+        if (resolvedVideoThumbCache[`yt_${ytId}`]) return resolvedVideoThumbCache[`yt_${ytId}`];
+
+        // 1. Use already-loaded poster from the post card if available
+        const domPoster = postEl ? postEl.querySelector(`.yt-clean-player[data-ytid="${ytId}"] .yt-clean-poster`) : null;
+        if (domPoster && domPoster.complete && domPoster.naturalWidth > 0) {
+            resolvedVideoThumbCache[`yt_${ytId}`] = domPoster.src;
+            return domPoster.src;
+        }
+
+        // 2. Try high-resolution YouTube thumbnail URLs
         const candidates = [
+            `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
+            `https://i.ytimg.com/vi/${ytId}/sddefault.jpg`,
             `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
             `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`,
             `https://i.ytimg.com/vi/${ytId}/0.jpg`
         ];
         for (const url of candidates) {
-            if (await testImageLoads(url)) return url;
+            if (await testImageLoads(url)) {
+                resolvedVideoThumbCache[`yt_${ytId}`] = url;
+                return url;
+            }
         }
+
+        // 3. Fallback to YouTube oEmbed thumbnail
+        try {
+            const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + ytId)}&format=json`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.thumbnail_url && await testImageLoads(data.thumbnail_url)) {
+                    resolvedVideoThumbCache[`yt_${ytId}`] = data.thumbnail_url;
+                    return data.thumbnail_url;
+                }
+            }
+        } catch(e) {}
+
+        return "";
+    }
+
+    function normalizeSocialSourceUrl(rawUrl) {
+        let clean = String(rawUrl || '').trim();
+        const srcMatch = clean.match(/src=["']([^"']+)["']/i);
+        if (srcMatch) clean = srcMatch[1].trim();
+        const permaMatch = clean.match(/data-instgrm-permalink=["']([^"']+)["']/i);
+        if (permaMatch) clean = permaMatch[1].trim();
+
+        // Unwrap Facebook plugins/video.php or plugins/post.php ?href=
+        if (clean.includes('facebook.com/plugins/')) {
+            try {
+                const hrefParam = new URL(clean).searchParams.get('href');
+                if (hrefParam) clean = hrefParam;
+            } catch(e) {}
+        }
+        // Convert Instagram /embed/ back to clean post/reel URL
+        clean = clean.replace(/\/embed\/?(\?.*)?$/i, '/');
+        clean = clean.replace(/#(vertical|portrait|landscape)$/i, '');
+        return clean;
+    }
+
+    async function getSocialVideoThumbnail(rawUrl) {
+        const cleanUrl = normalizeSocialSourceUrl(rawUrl);
+        if (!cleanUrl) return "";
+        if (resolvedVideoThumbCache[cleanUrl]) return resolvedVideoThumbCache[cleanUrl];
+
+        // 1. Try Microlink OpenGraph metadata (extracts exact FB/IG video/reel thumbnail)
+        try {
+            const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}`);
+            if (res.ok) {
+                const json = await res.json();
+                const thumbUrl = json?.data?.image?.url || json?.data?.logo?.url || "";
+                if (thumbUrl && await testImageLoads(thumbUrl, 4500)) {
+                    resolvedVideoThumbCache[cleanUrl] = thumbUrl;
+                    return thumbUrl;
+                }
+            }
+        } catch(e) {}
+
+        // 2. Fallback to Noembed
+        try {
+            const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(cleanUrl)}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.thumbnail_url && await testImageLoads(data.thumbnail_url, 4000)) {
+                    resolvedVideoThumbCache[cleanUrl] = data.thumbnail_url;
+                    return data.thumbnail_url;
+                }
+            }
+        } catch(e) {}
+
         return "";
     }
 
     async function captureVideoFrameDataUrl(domVideo, videoUrl) {
-        // 1. Try capturing directly from the DOM <video> if a frame is already decoded
+        if (videoUrl && resolvedVideoThumbCache[`mp4_${videoUrl}`]) {
+            return resolvedVideoThumbCache[`mp4_${videoUrl}`];
+        }
+
+        // 1. Capture from the post's <video> if a frame is already loaded
         if (domVideo && domVideo.readyState >= 2 && domVideo.videoWidth > 0) {
             try {
                 const canvas = document.createElement('canvas');
                 canvas.width = Math.min(domVideo.videoWidth, 960);
                 canvas.height = Math.round(canvas.width * (domVideo.videoHeight / domVideo.videoWidth));
                 canvas.getContext('2d').drawImage(domVideo, 0, 0, canvas.width, canvas.height);
-                return canvas.toDataURL('image/jpeg', 0.88);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                if (videoUrl) resolvedVideoThumbCache[`mp4_${videoUrl}`] = dataUrl;
+                return dataUrl;
             } catch(e) {}
         }
 
-        // 2. Try loading a temporary CORS-enabled <video> at 0.5s to capture the thumbnail frame
+        // 2. Load temporary CORS-enabled <video> at 0.5s to capture the exact frame
         if (!videoUrl) return "";
         return await new Promise((resolve) => {
             const v = document.createElement('video');
@@ -4530,9 +4773,10 @@
                 clearTimeout(timer);
                 v.removeAttribute('src');
                 v.load();
+                if (val) resolvedVideoThumbCache[`mp4_${videoUrl}`] = val;
                 resolve(val);
             };
-            const timer = setTimeout(() => finish(""), 3500);
+            const timer = setTimeout(() => finish(""), 4500);
 
             v.onloadeddata = () => {
                 try {
@@ -4554,129 +4798,45 @@
         });
     }
 
-    function generateVideoShareCardDataUrl(platformLabel, titleText, authorText, dateTimeText) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 800;
-        canvas.height = 450;
-        const ctx = canvas.getContext('2d');
-
-        // Dark blue gradient backdrop
-        const grad = ctx.createLinearGradient(0, 0, 800, 450);
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(0.55, '#1e3a8a');
-        grad.addColorStop(1, '#0866FF');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 800, 450);
-
-        // Subtle decorative circles
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-        ctx.beginPath(); ctx.arc(710, 90, 140, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(90, 390, 110, 0, Math.PI * 2); ctx.fill();
-
-        // Top school label & platform pill
-        ctx.fillStyle = '#bfdbfe';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('TDTTI THURAVOOR • LIVE PORTAL', 44, 56);
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        ctx.fillRect(44, 74, 240, 34);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`▶ ${platformLabel}`, 58, 97);
-
-        // Center Play Orb
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.beginPath(); ctx.arc(400, 200, 56, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0866FF';
-        ctx.beginPath(); ctx.arc(400, 200, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(387, 178);
-        ctx.lineTo(422, 200);
-        ctx.lineTo(387, 222);
-        ctx.closePath();
-        ctx.fill();
-
-        // Post Title (up to 2 wrapped lines)
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 26px sans-serif';
-        const words = (titleText || 'Watch Video Update').split(/\s+/);
-        let line1 = '', line2 = '';
-        for (const w of words) {
-            if ((line1 + ' ' + w).trim().length <= 42) line1 = (line1 + ' ' + w).trim();
-            else if ((line2 + ' ' + w).trim().length <= 40) line2 = (line2 + ' ' + w).trim();
-        }
-        if (line2) {
-            ctx.fillText(line1, 44, 330);
-            ctx.fillText(line2 + (words.join(' ').length > (line1 + ' ' + line2).length ? '...' : ''), 44, 364);
-        } else {
-            ctx.fillText(line1, 44, 348);
-        }
-
-        // Bottom Author & Date strip
-        ctx.fillStyle = '#dbeafe';
-        ctx.font = '600 17px sans-serif';
-        ctx.fillText(`👤 ${authorText}   •   📅 ${dateTimeText}`, 44, 412);
-
-        return canvas.toDataURL('image/jpeg', 0.9);
-    }
-
-    async function resolveShareImageForPost(post, postObj, titleText, authorText, dateTimeText) {
+    async function resolveShareImageForPost(post, postObj) {
         const mediaList = postObj ? getMediaItems(postObj) : [];
-        let videoFallbackLabel = "";
+        let fallbackVideoUrl = "";
 
         for (const m of mediaList) {
             const ytId = extractYtVideoId(m);
             if (ytId) {
-                const ytThumb = await getWorkingYouTubeThumb(ytId);
-                if (ytThumb) return ytThumb;
-                videoFallbackLabel = videoFallbackLabel || 'YouTube Video';
+                const ytThumb = await getWorkingYouTubeThumb(ytId, post);
+                if (ytThumb) return { imgSrc: ytThumb, videoPreviewUrl: "" };
                 continue;
             }
 
             if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(m)) {
                 const domVid = post.querySelector('.fb-media video');
                 const frameUrl = await captureVideoFrameDataUrl(domVid, m);
-                if (frameUrl) return frameUrl;
-                videoFallbackLabel = videoFallbackLabel || 'Video Update';
+                if (frameUrl) return { imgSrc: frameUrl, videoPreviewUrl: "" };
+                if (!fallbackVideoUrl) fallbackVideoUrl = m;
                 continue;
             }
 
-            if (getFacebookEmbedInfo(m)) {
-                const fbInfo = getFacebookEmbedInfo(m);
-                if (fbInfo.type === 'video') {
-                    videoFallbackLabel = videoFallbackLabel || (fbInfo.isVertical ? 'Facebook Reel' : 'Facebook Video');
-                }
-                continue;
-            }
-
-            if (getInstagramEmbedInfo(m)) {
-                const igInfo = getInstagramEmbedInfo(m);
-                videoFallbackLabel = videoFallbackLabel || (igInfo.isReel ? 'Instagram Reel' : 'Instagram Post');
+            if (getFacebookEmbedInfo(m) || getInstagramEmbedInfo(m)) {
+                const socialThumb = await getSocialVideoThumbnail(m);
+                if (socialThumb) return { imgSrc: socialThumb, videoPreviewUrl: "" };
                 continue;
             }
 
             // Standard image in mediaList
-            if (await testImageLoads(m)) return m;
+            if (await testImageLoads(m)) {
+                return { imgSrc: m, videoPreviewUrl: "" };
+            }
         }
 
         // Check DOM images (excluding broken or SVG placeholders)
         const domImg = post.querySelector('.fb-media img:not(.yt-clean-poster)');
         if (domImg && domImg.src && !domImg.src.startsWith('data:image/svg+xml')) {
-            return domImg.src;
+            return { imgSrc: domImg.src, videoPreviewUrl: "" };
         }
 
-        // If post is a video whose platform blocks cross-origin frame extraction (e.g. FB/IG/CORS MP4),
-        // generate a clean visual Video Share Card so Share Image & Briefing always loads an image!
-        if (videoFallbackLabel || post.querySelector('.fb-media video, .fb-media iframe')) {
-            return generateVideoShareCardDataUrl(
-                videoFallbackLabel || 'Video Post',
-                titleText,
-                authorText,
-                dateTimeText
-            );
-        }
-        return "";
+        return { imgSrc: "", videoPreviewUrl: fallbackVideoUrl };
     }
 
     async function urlOrBase64ToFile(urlOrBase64, filename = 'tdtti_share.jpg') {
@@ -4703,7 +4863,6 @@
                     }
                 } catch(fetchErr) {}
 
-                // Canvas fallback if direct fetch fails
                 return await new Promise((resolve) => {
                     const img = new Image();
                     img.crossOrigin = 'anonymous';
@@ -4776,6 +4935,7 @@
         let dateTimeText = "";
         let bodyText = "";
         let imgSrc = "";
+        let videoPreviewUrl = "";
 
         startYtLoader(35);
 
@@ -4803,7 +4963,9 @@
             dateTimeText = formatShareDateTime(postObj?.Timestamp, postObj?.createdAt);
             bodyText = postObj?.Content || post.querySelector('.fb-content p')?.innerText.trim() || "";
 
-            imgSrc = await resolveShareImageForPost(post, postObj, titleText, authorText, dateTimeText);
+            const resolved = await resolveShareImageForPost(post, postObj);
+            imgSrc = resolved.imgSrc;
+            videoPreviewUrl = resolved.videoPreviewUrl;
         }
 
         let imageFile = null;
@@ -4829,17 +4991,25 @@
 
         const imgWrap = document.getElementById('sharePreviewImgWrap');
         const previewImg = document.getElementById('sharePreviewImg');
-        const dlBtn = document.getElementById('btnDownloadShareImg');
+        const previewVid = document.getElementById('sharePreviewVideo');
         const nativeBtn = document.getElementById('btnNativeShare');
 
         if (imgSrc) {
             previewImg.src = imgSrc;
+            previewImg.style.display = 'block';
+            if (previewVid) { previewVid.pause(); previewVid.removeAttribute('src'); previewVid.style.display = 'none'; }
             imgWrap.style.display = 'block';
-            if (dlBtn) dlBtn.style.display = 'inline-flex';
+        } else if (videoPreviewUrl && previewVid) {
+            previewImg.src = "";
+            previewImg.style.display = 'none';
+            previewVid.src = `${videoPreviewUrl}#t=0.5`;
+            previewVid.style.display = 'block';
+            imgWrap.style.display = 'block';
         } else {
             previewImg.src = "";
+            previewImg.style.display = 'none';
+            if (previewVid) { previewVid.pause(); previewVid.removeAttribute('src'); previewVid.style.display = 'none'; }
             imgWrap.style.display = 'none';
-            if (dlBtn) dlBtn.style.display = 'none';
         }
 
         document.getElementById('sharePreviewTitle').innerText = titleText;
@@ -4855,6 +5025,12 @@
     }
 
     function closeShareModal() {
+        const previewVid = document.getElementById('sharePreviewVideo');
+        if (previewVid) {
+            previewVid.pause();
+            previewVid.removeAttribute('src');
+            previewVid.load();
+        }
         document.getElementById('sharePostModal').classList.remove('active');
     }
 
@@ -4919,22 +5095,6 @@
         incrementShareCounter();
         closeShareModal();
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, '_blank');
-    }
-
-    function downloadShareImage() {
-        if (!activeShareData) return;
-        if (activeShareData.imageFile) {
-            const url = URL.createObjectURL(activeShareData.imageFile);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `tdtti-post-${Date.now()}.jpg`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-        } else if (activeShareData.imgSrc) {
-            window.open(activeShareData.imgSrc, '_blank');
-        }
     }
 
     function filterFairs(category, btnElement) {
@@ -6802,6 +6962,91 @@
         }
     });
 
+    function isGalleryVideoUrl(url) {
+        if (!url) return false;
+        const clean = String(url).trim();
+        return Boolean(
+            getYouTubeEmbedUrl(clean) ||
+            getFacebookEmbedInfo(clean) ||
+            getInstagramEmbedInfo(clean) ||
+            /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean)
+        );
+    }
+
+    function renderGalleryImageTileHtml(item, imgUrl, idx) {
+        const rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
+        const displayDate = rawDate.replace(/:/g, '/');
+        const cleanTitle = (item.Title || "").trim();
+        const cleanContent = (item.Content || "").trim();
+        const authorName = item.Author || "TDTTI THURAVOOR";
+        const safeCaption = (cleanTitle || `${item.Section || 'Photo Gallery'}${displayDate ? ' • ' + displayDate : ''}`)
+            .replace(/"/g, '&quot;');
+        const safeSearchText = `${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`
+            .replace(/"/g, '&quot;')
+            .toLowerCase();
+
+        return `
+        <div class="fb-post gallery-img-tile"
+             data-section="${item.Section || ''}"
+             data-subsection="${item.SubSection || 'Other'}"
+             data-date="${rawDate}"
+             data-searchtext="${safeSearchText}"
+             data-caption="${safeCaption}"
+             id="post-GalleryItem-${item.id}-${idx}"
+             data-docid="${item.id}"
+             onclick="openGalleryLightbox(this)">
+            <img src="${imgUrl}" alt="${safeCaption}" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="handleGalleryImgError(this)">
+        </div>`;
+    }
+
+    function handleGalleryImgError(img) {
+        if (!img) return;
+        const src = img.getAttribute('src') || '';
+        if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
+            img.dataset.upgradedHttps = '1';
+            img.src = src.replace(/^http:\/\//i, 'https://');
+            return;
+        }
+        img.onerror = null;
+        const tile = img.closest('.gallery-img-tile');
+        if (tile) tile.remove();
+    }
+
+    let galleryLightboxItems = [];
+    let galleryLightboxIndex = 0;
+
+    function openGalleryLightbox(tileEl) {
+        const allTiles = Array.from(document.querySelectorAll('#grid-Gallery .gallery-img-tile'))
+            .filter(el => el.style.display !== 'none' && el.querySelector('img'));
+        if (allTiles.length === 0) return;
+
+        galleryLightboxItems = allTiles.map(el => ({
+            src: el.querySelector('img').src,
+            caption: el.getAttribute('data-caption') || 'Photo Gallery'
+        }));
+        galleryLightboxIndex = Math.max(0, allTiles.indexOf(tileEl));
+        updateGalleryLightboxView();
+        document.getElementById('galleryLightboxModal').classList.add('active');
+    }
+
+    function updateGalleryLightboxView() {
+        const item = galleryLightboxItems[galleryLightboxIndex];
+        if (!item) return;
+        document.getElementById('galleryLightboxImg').src = item.src;
+        document.getElementById('galleryLightboxTitle').innerText = item.caption;
+        document.getElementById('galleryLightboxCounter').innerText = `${galleryLightboxIndex + 1} / ${galleryLightboxItems.length}`;
+    }
+
+    function stepGalleryLightbox(delta) {
+        if (galleryLightboxItems.length <= 1) return;
+        galleryLightboxIndex = (galleryLightboxIndex + delta + galleryLightboxItems.length) % galleryLightboxItems.length;
+        updateGalleryLightboxView();
+    }
+
+    function closeGalleryLightbox() {
+        document.getElementById('galleryLightboxModal').classList.remove('active');
+    }
+
     function searchPosts() {
         let textInput = document.getElementById('globalSearch').value.toLowerCase().trim();
         let selectedSection = document.getElementById('sectionFilter').value;
@@ -6836,8 +7081,8 @@
             layoutContainer.classList.toggle('single-col-desktop', !(showMainFeed && hasVisibleSidebar));
         }
 
-        document.querySelectorAll('#mainUnifiedFeed .fb-post, #grid-Gallery .fb-post').forEach(post => {
-            let isInGalleryGrid = Boolean(post.closest('#grid-Gallery'));
+        document.querySelectorAll('#mainUnifiedFeed .fb-post, #grid-Gallery .fb-post, #grid-Gallery-Videos .fb-post').forEach(post => {
+            let isInGalleryGrid = Boolean(post.closest('#grid-Gallery') || post.closest('#grid-Gallery-Videos'));
             let postSection = post.getAttribute('data-section') || '';
             let textContent = (post.getAttribute('data-searchtext') || post.innerText || '').toLowerCase();
 
@@ -6847,7 +7092,7 @@
             let matchesSearch = (!isSearchingText || textContent.includes(textInput));
 
             if (matchesSection && matchesSearch) {
-                post.style.display = 'flex';
+                post.style.display = post.classList.contains('gallery-img-tile') ? 'block' : 'flex';
                 post.classList.remove('is-hidden');
             } else {
                 post.style.display = 'none';
