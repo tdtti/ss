@@ -1695,8 +1695,134 @@
             gap: 10px;
             background: #0f172a;
         }
+      /* === DESKTOP 60:40 BALANCING: FEATURED POSTS IN 40% COLUMN === */
+        #featuredPostsSidebarSection {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .featured-section-header {
+            background: #ffffff;
+            padding: 10px 14px;
+            border-radius: var(--radius-large);
+            border: var(--border-subtle);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .featured-section-header h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .featured-badge-pill {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 3px 9px;
+            border-radius: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        #featuredPostsGrid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
 
+        /* Never show Featured Posts on mobile/tablet single-column view or single-column desktop filter */
+        @media (max-width: 959px) {
+            #featuredPostsSidebarSection {
+                display: none !important;
+            }
+        }
+        .layout-container.single-col-desktop #featuredPostsSidebarSection {
+            display: none !important;
+        }
       
+      /* === DESKTOP 40% COLUMN ONLY: ENTIRE EDITORIAL BOARD BEFORE GALLERY === */
+        #sidebarEditorialBoard {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        .sidebar-ed-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0866FF 100%);
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-subtle);
+        }
+        .sidebar-ed-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .sidebar-ed-header h3 {
+            font-size: 0.96rem;
+            font-weight: 800;
+            margin: 0;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-ed-header p {
+            margin: 4px 0 0 0;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #bfdbfe;
+        }
+        .sidebar-ed-header .featured-badge-pill {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .sidebar-ed-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        /* Compact fit inside the 40% column */
+        #sidebarEditorialBoard .ed-desks-grid,
+        #sidebarEditorialBoard .ed-leadership-grid {
+            grid-template-columns: 1fr;
+            padding: 10px;
+            gap: 10px;
+        }
+        #sidebarEditorialBoard .ed-division-banner,
+        #sidebarEditorialBoard .ed-division-teacher-bar,
+        #sidebarEditorialBoard .ed-leadership-header {
+            padding: 10px 12px;
+        }
+        #sidebarEditorialBoard .ed-member-info .ed-name {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+        }
+
+        /* Show ONLY in Desktop 60:40 two-column view */
+        @media (max-width: 959px) {
+            #sidebarEditorialBoard {
+                display: none !important;
+            }
+        }
+        .layout-container.single-col-desktop #sidebarEditorialBoard {
+            display: none !important;
+        }
 
     </style>
     
@@ -4148,22 +4274,222 @@
             ${galleryVideoCardsHtml ? `<div class="cards-grid" id="grid-Gallery-Videos">${galleryVideoCardsHtml}</div>` : ''}
         </div>`;
 
+        window.__featuredPostPool = getFeaturedPostPool(feedPosts);
+
+        let featuredSidebarHtml = `
+        <div class="section-wrapper" id="featuredPostsSidebarSection">
+            <div class="featured-section-header">
+                <h3>⭐ Featured Posts</h3>
+                <span class="featured-badge-pill">Highlights</span>
+            </div>
+            <div class="cards-grid" id="featuredPostsGrid"></div>
+        </div>`;
+
+        let editorialSidebarHtml = `
+        <div class="section-wrapper" id="sidebarEditorialBoard">
+            <div class="sidebar-ed-header">
+                <div class="sidebar-ed-title-row">
+                    <h3>✍️ Editorial Board</h3>
+                    <span class="featured-badge-pill">Full Team</span>
+                </div>
+                <p>Student Journalism • Editorial Mentorship • Campus Leadership</p>
+            </div>
+            <div class="sidebar-ed-body" id="sidebarEditorialBoardBody">
+                ${buildEntireEditorialBoardHtml()}
+            </div>
+        </div>`;
+
         let sidebarHtml = `
         <aside class="sidebar-widgets-area" id="sidebarWidgetsArea">
             ${topHtml}
+            ${editorialSidebarHtml}
             ${galleryHtml}
+            ${featuredSidebarHtml}
         </aside>`;
 
         container.innerHTML = feedHtml + sidebarHtml;
 
         updateBirthdayGrid(); 
         updateTodayGrid(); 
+        attachFeaturedBalanceObservers();
+        scheduleFeaturedBalance(60);
         setTimeout(syncFbVideoEmbedSizes, 80);
         requestAnimationFrame(() => refreshPostExpandButtons(container));
         if (typeof scrollToSharedPostIfHash === 'function') {
             scrollToSharedPostIfHash();
         }
     }
+
+    // Session-stable random weights so posts appear in a random order on each visit
+    // without re-shuffling under your cursor when reactions/comments update live
+    const featuredRandomWeights = {};
+    let featuredBalanceTimer = null;
+    let featuredResizeObserver = null;
+    let isBalancingFeatured = false;
+
+    function getFeaturedPostPool(feedPosts) {
+        if (!Array.isArray(feedPosts) || feedPosts.length === 0) return [];
+        const pool = feedPosts.filter(item => {
+            const hasText = Boolean((item.Title || '').trim() || (item.Content || '').trim());
+            const hasMedia = getMediaItems(item).length > 0;
+            return hasText || hasMedia;
+        });
+
+        pool.forEach(item => {
+            if (featuredRandomWeights[item.id] === undefined) {
+                featuredRandomWeights[item.id] = Math.random();
+            }
+        });
+
+        return [...pool].sort((a, b) => featuredRandomWeights[a.id] - featuredRandomWeights[b.id]);
+    }
+
+    function renderFeaturedPostCardHtml(item) {
+        const rawHtml = renderPostCardHtml(item, false);
+        const origId = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
+        const featId = `featured-${item.id}`;
+        // Give the sidebar card a unique DOM ID & popup ID to avoid ID collisions with the 60% column
+        return rawHtml
+            .replace(`id="${origId}"`, `id="${featId}"`)
+            .replace(`toggleReactionPopup('${origId}')`, `toggleReactionPopup('${featId}')`)
+            .replace(`id="popup-${origId}"`, `id="popup-${featId}"`)
+            .replace('class="fb-post ', 'class="fb-post featured-post-card ');
+    }
+
+    function getLastVisibleMainFeedPost() {
+        const mainFeed = document.getElementById('mainUnifiedFeed');
+        if (!mainFeed || window.getComputedStyle(mainFeed).display === 'none') return null;
+        const posts = Array.from(mainFeed.querySelectorAll(':scope > .fb-post'));
+        for (let i = posts.length - 1; i >= 0; i--) {
+            if (window.getComputedStyle(posts[i]).display !== 'none' && posts[i].offsetHeight > 0) {
+                return posts[i];
+            }
+        }
+        return null;
+    }
+
+    function balanceDesktopFeaturedColumn() {
+        if (isBalancingFeatured) return;
+        const featuredSec = document.getElementById('featuredPostsSidebarSection');
+        const featuredGrid = document.getElementById('featuredPostsGrid');
+        const layoutContainer = document.getElementById('main-content');
+        if (!featuredSec || !featuredGrid || !layoutContainer) return;
+
+        isBalancingFeatured = true;
+        try {
+            const isDesktopTwoCol = window.innerWidth >= 960 && !layoutContainer.classList.contains('single-col-desktop');
+            const lastMainPost = isDesktopTwoCol ? getLastVisibleMainFeedPost() : null;
+            const pool = window.__featuredPostPool || [];
+
+            if (!isDesktopTwoCol || !lastMainPost || pool.length === 0) {
+                featuredSec.style.display = 'none';
+                featuredGrid.innerHTML = '';
+                return;
+            }
+
+            // Determine active search/section filter so featured cards match current view
+            const textInput = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+            const selectedSection = document.getElementById('sectionFilter')?.value || 'All';
+            const filteredPool = pool.filter(item => {
+                const secOk = (selectedSection === 'All' || item.Section === selectedSection);
+                if (!secOk) return false;
+                if (!textInput) return true;
+                const hay = `${item.Title || ''} ${item.Content || ''} ${item.Author || ''} ${item.Section || ''} ${item.SubSection || ''}`.toLowerCase();
+                return hay.includes(textInput);
+            });
+
+            if (filteredPool.length === 0) {
+                featuredSec.style.display = 'none';
+                featuredGrid.innerHTML = '';
+                return;
+            }
+
+            featuredSec.style.display = 'flex';
+            const targetBottom = lastMainPost.getBoundingClientRect().bottom;
+
+            // If pool changed due to search/filter, reset grid to re-fit cleanly
+            const activePoolKey = filteredPool.map(p => p.id).join(',');
+            if (featuredGrid.dataset.poolKey !== activePoolKey) {
+                featuredGrid.innerHTML = '';
+                featuredGrid.dataset.poolKey = activePoolKey;
+            }
+
+            // 1. Trim any trailing featured cards that now extend past the last 60% post
+            while (featuredGrid.lastElementChild) {
+                const lastFeatBottom = featuredGrid.lastElementChild.getBoundingClientRect().bottom;
+                if (lastFeatBottom > targetBottom + 6) {
+                    featuredGrid.lastElementChild.remove();
+                } else {
+                    break;
+                }
+            }
+
+            // 2. Append random featured posts only while they fit above/level with the last 60% post
+            const mountedCount = featuredGrid.children.length;
+            const maxCards = Math.min(filteredPool.length, 15);
+            for (let i = mountedCount; i < maxCards; i++) {
+                const tempWrap = document.createElement('div');
+                tempWrap.innerHTML = renderFeaturedPostCardHtml(filteredPool[i]).trim();
+                const cardEl = tempWrap.firstElementChild;
+                if (!cardEl) continue;
+
+                featuredGrid.appendChild(cardEl);
+
+                // Re-balance when images inside this featured card finish loading
+                cardEl.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => scheduleFeaturedBalance(120), { once: true });
+                        img.addEventListener('error', () => scheduleFeaturedBalance(120), { once: true });
+                    }
+                });
+
+                const newBottom = cardEl.getBoundingClientRect().bottom;
+                if (newBottom > targetBottom + 6) {
+                    cardEl.remove();
+                    break;
+                }
+            }
+
+            // Hide section completely if not even 1 featured post fits before the 60% column ends
+            if (featuredGrid.children.length === 0) {
+                featuredSec.style.display = 'none';
+            } else {
+                setTimeout(syncFbVideoEmbedSizes, 60);
+                requestAnimationFrame(() => refreshPostExpandButtons(featuredGrid));
+            }
+        } finally {
+            isBalancingFeatured = false;
+        }
+    }
+
+    function scheduleFeaturedBalance(delayMs = 120) {
+        clearTimeout(featuredBalanceTimer);
+        featuredBalanceTimer = setTimeout(balanceDesktopFeaturedColumn, delayMs);
+    }
+
+    function attachFeaturedBalanceObservers() {
+        const mainFeed = document.getElementById('mainUnifiedFeed');
+        const sidebar = document.getElementById('sidebarWidgetsArea');
+        if (!mainFeed || !sidebar) return;
+
+        // Re-balance as images/videos inside the 60% column or gallery finish loading
+        mainFeed.querySelectorAll('img').forEach(img => {
+            if (!img.complete) {
+                img.addEventListener('load', () => scheduleFeaturedBalance(140), { once: true });
+                img.addEventListener('error', () => scheduleFeaturedBalance(140), { once: true });
+            }
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+            if (featuredResizeObserver) featuredResizeObserver.disconnect();
+            featuredResizeObserver = new ResizeObserver(() => {
+                if (!isBalancingFeatured) scheduleFeaturedBalance(150);
+            });
+            featuredResizeObserver.observe(mainFeed);
+        }
+    }
+
+    window.addEventListener('resize', () => scheduleFeaturedBalance(180));
 
     let hasScrolledToSharedHash = false;
     function scrollToSharedPostIfHash() {
@@ -7064,6 +7390,10 @@
         let showToday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Today"));
         if (todaySec) todaySec.style.display = showToday ? 'block' : 'none';
 
+        let edSidebar = document.getElementById('sidebarEditorialBoard');
+        let showEdSidebar = !(isSearchingText || selectedSection !== "All");
+        if (edSidebar) edSidebar.style.display = showEdSidebar ? '' : 'none';
+
         let mainFeed = document.getElementById('mainUnifiedFeed');
         let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText);
         if (mainFeed) mainFeed.style.display = showMainFeed ? 'flex' : 'none';
@@ -7100,6 +7430,7 @@
         });
         setTimeout(syncFbVideoEmbedSizes, 80);
         requestAnimationFrame(() => refreshPostExpandButtons());
+        scheduleFeaturedBalance(80);
     }
 
     // PWA INSTALLATION BANNER & PROMPT CONTROLLER
@@ -8561,6 +8892,77 @@
                 }).join('')}
             </div>
         </div>`;
+    }
+
+    function buildEntireEditorialBoardHtml() {
+        let html = EDITORIAL_BOARD_DATA.divisions.map(div => {
+            const t = div.teacher;
+            const tWaUrl = buildEdWaUrl(t);
+            return `
+            <div class="ed-division-box">
+                <div class="ed-division-banner">
+                    <strong>📂 ${div.divisionTitle}</strong>
+                    <span class="ed-division-duty">${div.divisionDuty}</span>
+                </div>
+                <div class="ed-desks-grid">
+                    ${div.desks.map(desk => renderDeskCardHtml(desk, null)).join('')}
+                </div>
+                <div class="ed-division-teacher-bar">
+                    <div class="ed-division-teacher-left">
+                        <div class="ed-avatar-ring teacher-ring">
+                            <img src="${t.photo || DEFAULT_PERSON_AVATAR}" alt="${t.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                        </div>
+                        <div>
+                            <span class="ed-tier-label teacher-lbl">👩‍🏫 Supervising Staff Editor</span>
+                            <h4 class="ed-name">${t.name}</h4>
+                            <div class="ed-roles-wrap">${renderRoleBadgesHtml(t.designations, 'role-teacher')}</div>
+                        </div>
+                    </div>
+                    ${tWaUrl ? `
+                        <a href="${tWaUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp Teacher
+                        </a>
+                    ` : ''}
+                </div>
+            </div>`;
+        }).join('');
+
+        html += renderLeadershipSectionHtml();
+        return html;
+    }
+
+    function renderEditorialBoard(filterKey = activeEditorialFilter) {
+        activeEditorialFilter = filterKey;
+        const filterBar = document.getElementById('edFilterBar');
+        const body = document.getElementById('editorialBoardBody');
+        if (!filterBar || !body) return;
+
+        const allDesks = EDITORIAL_BOARD_DATA.divisions.flatMap(d => d.desks.map(desk => desk.deskName));
+        const pills = ["All", ...allDesks, "Leadership"];
+        filterBar.innerHTML = pills.map(p => `
+            <button type="button" class="ed-filter-pill ${activeEditorialFilter === p ? 'active' : ''}" onclick="renderEditorialBoard('${p.replace(/'/g, "\\'")}')">
+                ${p === 'All' ? 'All Desks' : p}
+            </button>
+        `).join('');
+
+        let html = "";
+
+        if (activeEditorialFilter === "All") {
+            html = buildEntireEditorialBoardHtml();
+        } else if (activeEditorialFilter === "Leadership") {
+            html += renderLeadershipSectionHtml();
+        } else {
+            for (const div of EDITORIAL_BOARD_DATA.divisions) {
+                const match = div.desks.find(d => d.deskName === activeEditorialFilter);
+                if (match) {
+                    html += renderDeskCardHtml(match, div.teacher);
+                    break;
+                }
+            }
+            html += renderLeadershipSectionHtml();
+        }
+
+        body.innerHTML = html;
     }
 
     function renderEditorialBoard(filterKey = activeEditorialFilter) {
