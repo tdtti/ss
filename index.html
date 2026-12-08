@@ -6843,10 +6843,8 @@
     let deferredPwaPrompt = window.__deferredPwaPrompt || null;
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js').catch((err) => {
-                console.warn('ServiceWorker registration failed:', err);
-            });
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('ServiceWorker registration failed:', err);
         });
     }
 
@@ -6856,7 +6854,6 @@
                              document.referrer.includes('android-app://');
 
         const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
-
         const banner = document.getElementById("pwaGuideBanner");
         if (!banner) return;
 
@@ -6865,7 +6862,11 @@
             return;
         }
 
-        banner.classList.remove("hidden");
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        // On Android/Desktop, reveal the bar as soon as native 1-tap install is ready (or immediately on iOS)
+        if (window.__deferredPwaPrompt || deferredPwaPrompt || isIOS) {
+            banner.classList.remove("hidden");
+        }
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
