@@ -1,7 +1,12 @@
-const CACHE_NAME = 'tdtti-news-v3';
+const CACHE_NAME = 'tdtti-news-v4';
 
-self.addEventListener('install', () => {
-    self.skipWaiting();
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then((cache) => cache.addAll(['./']))
+            .catch(() => {})
+            .then(() => self.skipWaiting())
+    );
 });
 
 self.addEventListener('activate', (event) => {
@@ -25,7 +30,7 @@ self.addEventListener('fetch', (event) => {
                     caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
                     return response;
                 })
-                .catch(() => caches.match(event.request))
+                .catch(() => caches.match(event.request).then((res) => res || caches.match('./')))
         );
     }
 });
