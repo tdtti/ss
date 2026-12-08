@@ -197,7 +197,7 @@
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
         }
-        .profile-pic-container { max-width: 850px; margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
+        .profile-pic-container { max-width: auto; margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
         .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer;}
         .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px;}
         
@@ -215,7 +215,7 @@
 
         /* Nav & Search (Not sticky so ONLY School Radio stays sticky) */
         .nav-wrapper { background: #ffffff; border-bottom: 1px solid #eef1f5; position: relative; z-index: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-        .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; max-width: 850px; margin: 0 auto; }
+        .search-container { display: flex; gap: 8px; align-items: center; padding: 8px 12px; max-width: auto; margin: 0 auto; }
         .search-container input { 
             flex: 1; min-width: 0; padding: 9px 14px; border-radius: 20px; border: 1px solid #d1d5db; background: #f9fafb; 
             font-family: inherit; font-size: 0.88rem; outline: none; transition: border-color 0.2s;
@@ -312,10 +312,61 @@
         }
 
         /* Feeds & Layout */
-        .layout-container { width: 100%; max-width: 850px; margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
-        .main-feed-area { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .layout-container { width: 100%; max-width: auto; margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
+        .main-feed-area { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .sidebar-widgets-area { display: contents; }
         .section-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: transparent; border: none; }
         .cards-grid { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+        /* Mobile / Tablet (< 960px): keeps exact original single-column order */
+        @media (max-width: 959px) {
+            #quickLinksWidget { order: 1; }
+            #Birthdays { order: 2; }
+            #Today { order: 3; }
+            #mainUnifiedFeed { order: 4; }
+            #Gallery { order: 5; }
+        }
+
+        /* Desktop (>= 960px): Two-column 60:40 layout */
+        @media (min-width: 960px) {
+            .cover-overlay-top,
+            .profile-pic-container,
+            .search-container {
+                max-width: 1240px;
+            }
+            .layout-container {
+                max-width: 1240px;
+                padding: 16px 16px 40px 16px;
+                display: grid;
+                grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+                gap: 18px;
+                align-items: start;
+            }
+            .layout-container.single-col-desktop {
+                grid-template-columns: minmax(0, 1fr);
+                max-width: 850px;
+            }
+            .main-feed-area {
+                grid-column: 1;
+                grid-row: 1;
+                gap: 12px;
+            }
+            .sidebar-widgets-area {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                min-width: 0;
+                grid-column: 2;
+                grid-row: 1;
+            }
+            .layout-container.single-col-desktop .main-feed-area,
+            .layout-container.single-col-desktop .sidebar-widgets-area {
+                grid-column: 1;
+            }
+            #Gallery {
+                margin-top: 0 !important;
+            }
+        }
 
         /* Post Card */
         .fb-post { 
@@ -388,8 +439,13 @@
             display: block;
         }
 
-        /* Single Media (count-1): Exact original ratio; portrait scales cleanly to viewport on all devices */
-        .multi-media-grid.count-1 .multi-media-item.is-image {
+        /* Single Media (count-1): All images 100% width across both columns */
+        .multi-media-grid.count-1 .multi-media-item.is-image,
+        .multi-media-grid.count-1 .multi-media-item.is-image.is-vertical {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            border-radius: 0;
             aspect-ratio: 4 / 3;
             background: #f8fafc;
         }
@@ -397,7 +453,7 @@
         .multi-media-grid.count-1 .multi-media-item.is-fb-video {
             aspect-ratio: 16 / 9;
         }
-        .multi-media-grid.count-1 .multi-media-item.is-vertical {
+        .multi-media-grid.count-1 .multi-media-item.is-vertical:not(.is-image) {
             aspect-ratio: 9 / 16;
             max-width: min(420px, 44vh);
             margin: 0 auto;
@@ -1322,8 +1378,9 @@
         /* === INSTAGRAM POST & REEL (HIDES PROFILE, PROGRESS SLIDER, VOLUME & LIKE/COMMENT/SHARE) === */
         .multi-media-grid.count-1 .multi-media-item.is-insta:not(.is-vertical) {
             aspect-ratio: 1 / 1;
-            max-width: 480px;
-            margin: 0 auto;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
             background: #ffffff;
         }
         .multi-media-item.is-insta iframe {
@@ -1433,6 +1490,10 @@
         }
         .super-verify-input:focus { border-color: var(--accent-blue); }
 
+      #grid-Gallery .social-bar,
+      #grid-Gallery .comments-section {
+      display: none !important;
+      }
 
     </style>
     
@@ -3865,15 +3926,23 @@
             ${feedPosts.map(item => renderPostCardHtml(item)).join('')}
         </div>`;
 
-        // 5. LAST: PHOTO GALLERY
-        const galleryPosts = postsData.filter(p => p.Section === "Gallery");
+        // 5. LAST: PHOTO GALLERY (All published images, photos & videos across all sections, newest posted first)
+        const getPostedOrderMs = (item) => {
+            if (item && item.createdAt) {
+                if (typeof item.createdAt.toMillis === 'function') return item.createdAt.toMillis();
+                if (item.createdAt.seconds) {
+                    return (item.createdAt.seconds * 1000) + Math.floor((item.createdAt.nanoseconds || 0) / 1e6);
+                }
+            }
+            return parseCustomDate(item ? item.Timestamp : 0);
+        };
+
+        const galleryPosts = postsData.filter(p => p.Section !== "Scrolling" && getMediaItems(p).length > 0);
         galleryPosts.sort((a, b) => {
-            let timeA = parseCustomDate(a.Timestamp);
-            let timeB = parseCustomDate(b.Timestamp);
-            if (timeB !== timeA) return timeB - timeA;
-            let createB = (b.createdAt && b.createdAt.seconds) ? b.createdAt.seconds * 1000 : 0;
-            let createA = (a.createdAt && a.createdAt.seconds) ? a.createdAt.seconds * 1000 : 0;
-            return createB - createA;
+            let postedB = getPostedOrderMs(b);
+            let postedA = getPostedOrderMs(a);
+            if (postedB !== postedA) return postedB - postedA;
+            return parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp);
         });
 
         let galleryHtml = `
@@ -3884,11 +3953,17 @@
                 </h3>
             </div>
             <div class="cards-grid" id="grid-Gallery">
-                ${galleryPosts.map(item => renderPostCardHtml(item)).join('')}
+                ${galleryPosts.map(item => renderPostCardHtml(item, true)).join('')}
             </div>
         </div>`;
 
-        container.innerHTML = topHtml + feedHtml + galleryHtml;
+        let sidebarHtml = `
+        <aside class="sidebar-widgets-area" id="sidebarWidgetsArea">
+            ${topHtml}
+            ${galleryHtml}
+        </aside>`;
+
+        container.innerHTML = feedHtml + sidebarHtml;
 
         updateBirthdayGrid(); 
         updateTodayGrid(); 
@@ -3919,7 +3994,7 @@
         }
     }
 
-    function renderPostCardHtml(item) {
+    function renderPostCardHtml(item, isGalleryView = false) {
         let rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
         let displayDate = rawDate.replace(/:/g, '/'); 
         let authorName = item.Author || "TDTTI THURAVOOR";
@@ -3935,19 +4010,28 @@
         let shares = parseInt(item.Shares) || 0;
         
         let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
-        let postIdStr = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
+        let postIdStr = isGalleryView
+            ? `post-GalleryItem-${item.id}`
+            : `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
         let myReaction = userReactions[postIdStr]; 
         let cleanTitle = (item.Title || "").trim();
         let cleanContent = (item.Content || "").trim();
-        let showHeader = (item.Section !== "Gallery");
-        let showContent = (item.Section !== "Gallery");
-        let hasTextBlock = Boolean(cleanTitle || (cleanContent && showContent));
-        let hiddenClass = (item.Section === "Today") ? 'is-hidden' : '';
+
+        let isGalleryCard = Boolean(isGalleryView || item.Section === "Gallery");
+        let showHeader = !isGalleryCard;
+        let showTitle = !isGalleryCard;
+        let showContent = !isGalleryCard;
+        let hasTextBlock = Boolean((showTitle && cleanTitle) || (showContent && cleanContent));
+        let hiddenClass = (!isGalleryView && item.Section === "Today") ? 'is-hidden' : '';
+
+        let safeSearchText = `${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`
+            .replace(/"/g, '&quot;')
+            .toLowerCase();
 
         const mediaList = getMediaItems(item);
 
         return `
-        <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" id="${postIdStr}" data-docid="${item.id}">
+        <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" data-searchtext="${safeSearchText}" id="${postIdStr}" data-docid="${item.id}">
             ${showHeader ? `
             <div class="fb-header">
                 <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
@@ -3958,8 +4042,8 @@
             </div>` : ''}
             ${hasTextBlock ? `
             <div class="fb-content">
-                ${cleanTitle ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
-                ${(cleanContent && showContent) ? `
+                ${(showTitle && cleanTitle) ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
+                ${(showContent && cleanContent) ? `
                     <p class="post-desc-text is-clamped">${cleanContent}</p>
                     <button type="button" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">Show more</button>
                 ` : ''}
@@ -6687,25 +6771,42 @@
         let isSearchingText = textInput !== "";
 
         let ql = document.getElementById('quickLinksWidget');
-        if (ql) ql.style.display = (isSearchingText || selectedSection !== "All") ? 'none' : 'block';
+        let showQl = !(isSearchingText || selectedSection !== "All");
+        if (ql) ql.style.display = showQl ? 'block' : 'none';
 
         let bdaySec = document.getElementById('Birthdays');
-        if (bdaySec) bdaySec.style.display = (isSearchingText || (selectedSection !== "All" && selectedSection !== "Birthdays")) ? 'none' : 'block';
+        let showBday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Birthdays"));
+        if (bdaySec) bdaySec.style.display = showBday ? 'block' : 'none';
 
         let todaySec = document.getElementById('Today');
-        if (todaySec) todaySec.style.display = (isSearchingText || (selectedSection !== "All" && selectedSection !== "Today")) ? 'none' : 'block';
+        let showToday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Today"));
+        if (todaySec) todaySec.style.display = showToday ? 'block' : 'none';
 
         let mainFeed = document.getElementById('mainUnifiedFeed');
-        if (mainFeed) mainFeed.style.display = (selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText ? 'none' : 'flex';
+        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText);
+        if (mainFeed) mainFeed.style.display = showMainFeed ? 'flex' : 'none';
 
         let gallerySec = document.getElementById('Gallery');
-        if (gallerySec) gallerySec.style.display = (selectedSection === "All" || selectedSection === "Gallery" || isSearchingText) ? 'block' : 'none';
+        let showGallery = (selectedSection === "All" || selectedSection === "Gallery" || isSearchingText);
+        if (gallerySec) gallerySec.style.display = showGallery ? 'block' : 'none';
+
+        let sidebarArea = document.getElementById('sidebarWidgetsArea');
+        let hasVisibleSidebar = showQl || showBday || showToday || showGallery;
+        if (sidebarArea) sidebarArea.style.display = hasVisibleSidebar ? '' : 'none';
+
+        let layoutContainer = document.getElementById('main-content');
+        if (layoutContainer) {
+            layoutContainer.classList.toggle('single-col-desktop', !(showMainFeed && hasVisibleSidebar));
+        }
 
         document.querySelectorAll('#mainUnifiedFeed .fb-post, #grid-Gallery .fb-post').forEach(post => {
+            let isInGalleryGrid = Boolean(post.closest('#grid-Gallery'));
             let postSection = post.getAttribute('data-section') || '';
-            let textContent = post.innerText.toLowerCase();
+            let textContent = (post.getAttribute('data-searchtext') || post.innerText || '').toLowerCase();
 
-            let matchesSection = (selectedSection === "All" || postSection === selectedSection);
+            let matchesSection = isInGalleryGrid
+                ? (selectedSection === "All" || selectedSection === "Gallery")
+                : (selectedSection === "All" || postSection === selectedSection);
             let matchesSearch = (!isSearchingText || textContent.includes(textInput));
 
             if (matchesSection && matchesSearch) {
@@ -6715,6 +6816,7 @@
                 post.style.display = 'none';
             }
         });
+        setTimeout(syncFbVideoEmbedSizes, 80);
         requestAnimationFrame(() => refreshPostExpandButtons());
     }
 
