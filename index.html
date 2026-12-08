@@ -9,6 +9,28 @@
     <meta name="apple-mobile-web-app-title" content="TDTTI SS 7">
     <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png">
     <title>TDTTI THURAVOOR | Live Portal</title>
+    <!-- PWA Manifest & Theme -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0866FF">
+
+    <!-- Early PWA Install Event Capture (Must run in <head>) -->
+    <script>
+        window.__deferredPwaPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__deferredPwaPrompt = e;
+            if (typeof window.__onPwaPromptReady === 'function') {
+                window.__onPwaPromptReady();
+            }
+        });
+        window.addEventListener('appinstalled', function () {
+            window.__deferredPwaPrompt = null;
+            try { localStorage.setItem('pwa_installed', 'true'); } catch (e) {}
+            if (typeof window.__onPwaInstalled === 'function') {
+                window.__onPwaInstalled();
+            }
+        });
+    </script>
 
     <!-- WhatsApp / Social Link Preview Tags -->
     <meta property="og:type" content="website">
@@ -1581,7 +1603,7 @@
             <button type="button" id="pwaDirectInstallBtn" class="pwa-icon-btn pwa-install-icon" onclick="triggerPwaInstallPrompt()" title="Install App" aria-label="Install App">
                 <i class="fa-solid fa-download"></i>
             </button>
-            <button type="button" class="pwa-icon-btn pwa-dismiss-icon" onclick="markPwaInstalledAndHide()" title="Dismiss" aria-label="Dismiss">
+            <button type="button" class="pwa-icon-btn pwa-dismiss-icon" onclick="dismissPwaBannerPermanently()" title="Dismiss" aria-label="Dismiss">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -2397,7 +2419,7 @@
     let currentAdminMode = "create";
 
     const DEFAULT_PERSON_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23e5e7eb'/><circle cx='50' cy='38' r='18' fill='%239ca3af'/><path d='M50 62c-18 0-32 10-32 24v4h64v-4c0-14-14-24-32-24z' fill='%239ca3af'/></svg>";
-
+    const PWA_LOGO_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png";
     let isWebProtectionEnabled = true;
 
     function openSameWindow(targetUrl) {
@@ -2843,17 +2865,12 @@
             prevTitle.style.display = 'block';
 
             const prevContent = document.getElementById('prevContent');
-        if (contentVal) {
-            prevContent.innerText = contentVal;
+            prevContent.innerText = "Each valid CSV row (Date, Title, Content, Author, MediaLink) will appear as a 'Today in History' card.";
             prevContent.style.fontStyle = 'normal';
             prevContent.style.color = '#374151';
-        } else {
-            prevContent.innerText = "Post content preview will appear here in real-time as you type...";
-            prevContent.style.fontStyle = 'italic';
-            prevContent.style.color = '#94a3b8';
             prevContent.dataset.expanded = 'false';
-        }
-        requestAnimationFrame(() => refreshPostExpandButtons(postCard));
+            const prevReadMoreBtn = document.getElementById('prevReadMoreBtn');
+            if (prevReadMoreBtn) prevReadMoreBtn.classList.add('hidden');
 
             const mediaArea = document.getElementById('prevMediaArea');
             mediaArea.style.display = 'none';
@@ -2960,7 +2977,9 @@
             prevContent.innerText = "Post content preview will appear here in real-time as you type...";
             prevContent.style.fontStyle = 'italic';
             prevContent.style.color = '#94a3b8';
+            prevContent.dataset.expanded = 'false';
         }
+        requestAnimationFrame(() => refreshPostExpandButtons(postCard));
 
         const enteredLinks = Array.from(document.querySelectorAll('.media-link-input')).map(i => i.value.trim()).filter(Boolean);
         const uploadedImages = Object.values(slotCompressedData).filter(Boolean);
@@ -6842,6 +6861,41 @@
     // PWA INSTALLATION BANNER & PROMPT CONTROLLER
     let deferredPwaPrompt = window.__deferredPwaPrompt || null;
     window.__swError = "";
+    let isPwaInstalling = false;
+
+    function isPwaHiddenPermanently() {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                             window.navigator.standalone === true ||
+                             document.referrer.includes('android-app://');
+        if (isStandalone) return true;
+
+        try {
+            if (localStorage.getItem('pwa_install_dismissed') === 'true') return true;
+            if (localStorage.getItem('pwa_installed') === 'true') return true;
+        } catch (e) {}
+
+        if (document.cookie.split('; ').some(c => c.startsWith('tdtti_pwa_dismissed=1'))) {
+            return true;
+        }
+        return false;
+    }
+
+    function hidePwaBannerForever(storageKey) {
+        try {
+            localStorage.setItem(storageKey, 'true');
+        } catch (e) {}
+        document.cookie = "tdtti_pwa_dismissed=1; max-age=315360000; path=/; SameSite=Lax";
+
+        const banner = document.getElementById("pwaGuideBanner");
+        if (banner) {
+            banner.classList.add("hidden");
+            banner.style.setProperty("display", "none", "important");
+        }
+    }
+
+    function dismissPwaBannerPermanently() {
+        hidePwaBannerForever('pwa_install_dismissed');
+    }
 
     async function registerPwaServiceWorker() {
         if (!('serviceWorker' in navigator) || !window.location.protocol.startsWith('http')) {
@@ -6858,7 +6912,6 @@
                 return regRoot;
             } catch (err2) {
                 window.__swError = err1.message || err2.message || "Unknown registration error";
-                console.warn('ServiceWorker registration failed:', window.__swError);
                 return null;
             }
         }
@@ -6867,102 +6920,180 @@
     registerPwaServiceWorker();
 
     function initPwaGuidanceBanner() {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
-                             window.navigator.standalone === true || 
-                             document.referrer.includes('android-app://');
-
-        const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
         const banner = document.getElementById("pwaGuideBanner");
         if (!banner) return;
 
-        if (isStandalone || isInstalledStored) {
+        if (isPwaHiddenPermanently()) {
             banner.classList.add("hidden");
+            banner.style.setProperty("display", "none", "important");
             return;
         }
-
         banner.classList.remove("hidden");
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPwaPrompt = e;
-        window.__deferredPwaPrompt = e;
+    window.__onPwaPromptReady = function () {
+        deferredPwaPrompt = window.__deferredPwaPrompt;
         const banner = document.getElementById("pwaGuideBanner");
-        const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
-        if (banner && !isInstalledStored) {
+        if (banner && !isPwaHiddenPermanently()) {
             banner.classList.remove("hidden");
         }
-    });
+    };
 
-    async function triggerPwaInstallPrompt() {
-        const promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
-        if (promptEvent) {
-            promptEvent.prompt();
-            const choice = await promptEvent.userChoice;
-            if (choice.outcome === 'accepted') {
-                localStorage.setItem('pwa_installed', 'true');
-                closePwaGuideBanner();
-                showCustomAlert("✅ App Installed Successfully! Ready for TDTTI School News.");
-            }
-            deferredPwaPrompt = null;
-            window.__deferredPwaPrompt = null;
-            return;
+    window.__onPwaInstalled = function () {
+        deferredPwaPrompt = null;
+        hidePwaBannerForever('pwa_installed');
+        showCustomAlert(
+            "✅ App Installed Successfully!\n\n'TD SCHOOL NEWS' is now installed on your device.",
+            "Install Success"
+        );
+    };
+
+    function verifyImageResource(src, minWidth, minHeight) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                if (img.naturalWidth < minWidth || img.naturalHeight < minHeight) {
+                    resolve({ ok: false, reason: `Icon '${src}' is ${img.naturalWidth}x${img.naturalHeight}px (must be at least ${minWidth}x${minHeight}px).` });
+                } else {
+                    resolve({ ok: true });
+                }
+            };
+            img.onerror = () => resolve({ ok: false, reason: `Icon '${src}' failed to load (404 Not Found or blocked).` });
+            img.src = src;
+        });
+    }
+
+    async function diagnosePwaFailureReason() {
+        const ua = navigator.userAgent || "";
+
+        // 1. Already running in standalone app mode
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            return "The app is already installed and you are currently using it.";
         }
 
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        // 2. HTTPS / Secure context check
+        if (!window.location.protocol.startsWith('http') || !window.isSecureContext) {
+            return "PWA installation requires a secure HTTPS (https://) connection. Local file:// or insecure http:// pages cannot be installed.";
+        }
+
+        // 3. In-app browser detection (WhatsApp, Facebook, Instagram, etc.)
+        if (/FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger|\bwv\b/i.test(ua)) {
+            return "You opened this portal inside an in-app browser (such as WhatsApp, Facebook, or Instagram), which blocks app installation.\n\nFix: Tap the menu (⋮) and choose 'Open in Chrome' or 'Open in Browser'.";
+        }
+
+        // 4. iOS / iPadOS devices (Apple blocks one-tap install prompt)
+        const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
         if (isIOS) {
-            showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
-            return;
+            return "Apple iOS/iPadOS does not allow one-tap install buttons.\n\nTo install on iPhone/iPad:\n1. Open this site in Safari\n2. Tap the Share button\n3. Tap 'Add to Home Screen'.";
         }
 
-        if (!window.location.protocol.startsWith('http')) {
-            showCustomAlert("⚠️ Instant App Install requires hosting over https:// (it cannot run from file://).");
-            return;
+        // 5. Desktop Firefox / unsupported browsers
+        if (/Firefox/i.test(ua) && !/Mobile|Android/i.test(ua)) {
+            return "Desktop Firefox does not support installing Web Apps natively. Please open this site in Google Chrome or Microsoft Edge.";
         }
 
+        // 6. Check <link rel="manifest">
+        if (!document.querySelector('link[rel="manifest"]')) {
+            return "Missing <link rel=\"manifest\" href=\"./manifest.json\"> tag in index.html <head>.";
+        }
+
+        // 7. Validate manifest.json and its icons
         try {
             const mRes = await fetch('./manifest.json', { cache: 'no-store' });
             if (!mRes.ok) {
-                showCustomAlert("⚠️ manifest.json not found (" + mRes.status + "). Upload manifest.json in the same folder as index.html.");
-                return;
+                return `manifest.json returned HTTP ${mRes.status}. Ensure manifest.json is uploaded in the same folder as index.html.`;
+            }
+            const manifestData = await mRes.json();
+            if (!manifestData.icons || manifestData.icons.length === 0) {
+                return "manifest.json has no icons configured.";
+            }
+            for (const icon of manifestData.icons) {
+                const iconUrl = new URL(icon.src, window.location.href).href;
+                const sizeParts = (icon.sizes || "192x192").split('x').map(Number);
+                const check = await verifyImageResource(iconUrl, sizeParts[0] || 192, sizeParts[1] || 192);
+                if (!check.ok) return check.reason;
             }
         } catch (e) {
-            showCustomAlert("⚠️ Could not load manifest.json. Make sure manifest.json is uploaded next to index.html.");
-            return;
+            return "manifest.json could not be fetched or contains invalid JSON (" + e.message + ").";
         }
 
-        if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            if (!regs || regs.length === 0) {
-                const retryReg = await registerPwaServiceWorker();
-                if (!retryReg) {
-                    showCustomAlert("⚠️ sw.js failed to register:\n" + (window.__swError || "Check that sw.js is uploaded in the same folder as index.html."));
-                    return;
+        // 8. Validate Service Worker registration & control
+        if (!('serviceWorker' in navigator)) {
+            return "Your current browser does not support Service Workers required for app installation.";
+        }
+
+        const regs = await navigator.serviceWorker.getRegistrations();
+        if (!regs || regs.length === 0) {
+            const retryReg = await registerPwaServiceWorker();
+            if (!retryReg) {
+                return "Service Worker (sw.js) failed to register: " + (window.__swError || "Ensure sw.js is uploaded next to index.html.");
+            }
+            return "Service Worker (sw.js) was just registered for the first time. Please reload the page once and tap Install again.";
+        }
+
+        if (!navigator.serviceWorker.controller) {
+            return "Service Worker is registered but not controlling this page yet. Please reload the page once and tap Install again.";
+        }
+
+        // 9. Check if already installed (supported on Chrome/Edge Android & Desktop)
+        if (typeof navigator.getInstalledRelatedApps === 'function') {
+            try {
+                const installedApps = await navigator.getInstalledRelatedApps();
+                if (installedApps && installedApps.length > 0) {
+                    return "This app is already installed on your device.";
                 }
-                showCustomAlert("✅ sw.js registered now! Please reload the page once, then tap Install.");
+            } catch (e) {}
+        }
+
+        // 10. Browser suppressed the native prompt (already installed or cooldown after previous cancel)
+        return "Your browser did not provide an instant install prompt.\n\nPossible reasons:\n• The app is already installed on this device.\n• The browser's install prompt was cancelled earlier (browsers block re-prompting for a cooldown period).\n• Your browser requires manual install via Menu (⋮) → 'Install app' / 'Add to Home screen'.";
+    }
+
+    async function triggerPwaInstallPrompt() {
+        if (isPwaInstalling) return;
+        isPwaInstalling = true;
+
+        try {
+            let promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
+
+            // Give the browser a brief moment if SW just settled on initial load
+            if (!promptEvent) {
+                await new Promise(r => setTimeout(r, 250));
+                promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
+            }
+
+            if (promptEvent) {
+                await promptEvent.prompt();
+                const choice = await promptEvent.userChoice;
+
+                deferredPwaPrompt = null;
+                window.__deferredPwaPrompt = null;
+
+                if (choice && choice.outcome === 'accepted') {
+                    hidePwaBannerForever('pwa_installed');
+                    showCustomAlert(
+                        "✅ App Installed Successfully!\n\n'TD SCHOOL NEWS' has been installed on your device.",
+                        "Install Success"
+                    );
+                } else {
+                    showCustomAlert(
+                        "❌ Installation Failed / Cancelled\n\nReason: You cancelled the browser's installation confirmation dialog.",
+                        "Install Failed"
+                    );
+                }
                 return;
             }
+
+            // No native prompt available -> find exact failure reason
+            const reason = await diagnosePwaFailureReason();
+            showCustomAlert("❌ Installation Failed\n\nReason: " + reason, "Install Failed");
+        } catch (err) {
+            showCustomAlert("❌ Installation Failed\n\nReason: " + (err.message || "Unexpected error during installation."), "Install Failed");
+        } finally {
+            isPwaInstalling = false;
         }
     }
 
-    window.addEventListener('appinstalled', () => {
-        localStorage.setItem('pwa_installed', 'true');
-        closePwaGuideBanner();
-        showCustomAlert("✅ App Installed Successfully! You can now access it from your home screen.");
-    });
-
-    function closePwaGuideBanner() {
-        const banner = document.getElementById("pwaGuideBanner");
-        if (banner) {
-            banner.classList.add("hidden");
-        }
-    }
-
-    function markPwaInstalledAndHide() {
-        localStorage.setItem('pwa_installed', 'true');
-        closePwaGuideBanner();
-        showCustomAlert("✅ Notice dismissed. You can launch the app directly from your home screen anytime.");
-    }
     // =========================================================================
     // 📻 SCHOOL RADIO (AUDIO-ONLY, STICKY TOP-RIGHT, AUTOPLAY & RECORDER)
     // =========================================================================
