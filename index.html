@@ -6902,12 +6902,12 @@
             return null;
         }
         try {
-            const reg = await navigator.serviceWorker.register('./sw.js');
+            const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
             window.__swError = "";
             return reg;
         } catch (err1) {
             try {
-                const regRoot = await navigator.serviceWorker.register('/sw.js');
+                const regRoot = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
                 window.__swError = "";
                 return regRoot;
             } catch (err2) {
@@ -6965,9 +6965,12 @@
 
     async function diagnosePwaFailureReason() {
         const ua = navigator.userAgent || "";
+        let hasCrossOriginIcon = false;
 
         // 1. Already running in standalone app mode
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        if (window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true ||
+            document.referrer.includes('android-app://')) {
             return "The app is already installed and you are currently using it.";
         }
 
@@ -6976,7 +6979,7 @@
             return "PWA installation requires a secure HTTPS (https://) connection. Local file:// or insecure http:// pages cannot be installed.";
         }
 
-        // 3. In-app browser detection (WhatsApp, Facebook, Instagram, etc.)
+        // 3. In-app browser detection (WhatsApp, Facebook, Instagram, WebView, etc.)
         if (/FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger|\bwv\b/i.test(ua)) {
             return "You opened this portal inside an in-app browser (such as WhatsApp, Facebook, or Instagram), which blocks app installation.\n\nFix: Tap the menu (⋮) and choose 'Open in Chrome' or 'Open in Browser'.";
         }
@@ -7010,7 +7013,7 @@
             return "Missing <link rel=\"manifest\" href=\"./manifest.json\"> tag in index.html <head>.";
         }
 
-        // 7. Validate manifest.json and its icons
+        // 7. Validate manifest.json, icon dimensions, same-origin & true PNG format
         try {
             const mRes = await fetch('./manifest.json', { cache: 'no-store' });
             if (!mRes.ok) {
@@ -7020,17 +7023,30 @@
             if (!manifestData.icons || manifestData.icons.length === 0) {
                 return "manifest.json has no icons configured.";
             }
+
             for (const icon of manifestData.icons) {
                 const iconUrl = new URL(icon.src, window.location.href).href;
                 const sizeParts = (icon.sizes || "192x192").split('x').map(Number);
                 const check = await verifyImageResource(iconUrl, sizeParts[0] || 192, sizeParts[1] || 192);
                 if (!check.ok) return check.reason;
+
+                if (new URL(iconUrl).origin === window.location.origin) {
+                    try {
+                        const iRes = await fetch(iconUrl, { cache: 'no-store' });
+                        const cType = (iRes.headers.get('content-type') || '').toLowerCase();
+                        if (icon.type && cType && !cType.includes('png')) {
+                            return `Icon '${icon.src}' has Content-Type '${cType}' instead of 'image/png'. Android requires real PNG files.`;
+                        }
+                    } catch (e) {}
+                } else {
+                    hasCrossOriginIcon = true;
+                }
             }
         } catch (e) {
             return "manifest.json could not be fetched or contains invalid JSON (" + e.message + ").";
         }
 
-        // 8. Validate Service Worker registration & control
+        // 8. Validate Service Worker registration & active controller
         if (!('serviceWorker' in navigator)) {
             return "Your current browser does not support Service Workers required for app installation.";
         }
@@ -7048,7 +7064,7 @@
             return "Service Worker is registered but not controlling this page yet. Please reload the page once and tap Install again.";
         }
 
-        // 9. Check if already installed (supported on Chrome/Edge Android & Desktop)
+        // 9. Check if already installed (Chrome / Edge Android & Desktop)
         if (typeof navigator.getInstalledRelatedApps === 'function') {
             try {
                 const installedApps = await navigator.getInstalledRelatedApps();
@@ -7058,8 +7074,12 @@
             } catch (e) {}
         }
 
-        // 10. Browser suppressed the native prompt
-        return "Your site passed all PWA checks, but this browser withheld the instant prompt.\n\nExact causes:\n• Incognito / Private mode is active (PWA install is disabled in Private tabs).\n• The browser's native install prompt was cancelled earlier (Chrome enforces a cooldown—clear site data for tdschoolnews.in to reset).\n• The app is already installed under another profile/browser.\n\nManual Install: Tap browser Menu (⋮) → 'Install app' or 'Add to Home screen'.";
+        // 10. Browser withheld the instant prompt
+        const crossOriginNote = hasCrossOriginIcon
+            ? "\n• Third-party icon URL detected in manifest.json: Android Chrome's WebAPK builder often rejects external CDN icons (e.g. Blogger). Upload real icon-192.png & icon-512.png directly to tdschoolnews.in."
+            : "";
+
+        return "Your site passed all PWA checks, but this browser withheld the instant prompt.\n\nExact causes:\n• Incognito / Private mode is active (PWA install is disabled in Private tabs).\n• The browser's native install prompt was cancelled earlier (Chrome enforces a cooldown—clear site data for tdschoolnews.in to reset).\n• The app is already installed under another profile/browser." + crossOriginNote + "\n\nManual Install: Tap browser Menu (⋮) → 'Install app' or 'Add to Home screen'.";
     }
 
     async function triggerPwaInstallPrompt() {
