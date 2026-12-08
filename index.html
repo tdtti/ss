@@ -110,6 +110,80 @@
         }
         .yt-loader.loading { opacity: 1; }
 
+        /* Compact PWA Install Bar (Right before Notice) */
+        .pwa-compact-banner {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            width: 100%;
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .pwa-compact-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .pwa-compact-left img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2px;
+            flex-shrink: 0;
+        }
+        .pwa-compact-text {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+        .pwa-compact-text strong {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .pwa-compact-text span {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #e0f2fe;
+        }
+        .pwa-compact-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .pwa-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            color: #ffffff;
+            transition: transform 0.15s ease;
+        }
+        .pwa-icon-btn:hover {
+            transform: scale(1.08);
+        }
+        .pwa-install-icon {
+            background: #22c55e;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.35);
+        }
+        .pwa-dismiss-icon {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
         /* Notice Ticker */
         .ticker-wrapper { 
             background: var(--accent-blue); color: #ffffff; display: flex; align-items: center; 
@@ -472,16 +546,6 @@
             object-fit: cover;
             display: block;
             pointer-events: none;
-        }
-
-        .img-unavailable-box {
-            padding: 24px 16px;
-            text-align: center;
-            color: #64748b;
-            font-size: 0.82rem;
-            font-weight: 700;
-            background: #f8fafc;
-            border-top: 1px solid #eef1f5;
         }
 
         /* Social Bar */
@@ -1504,28 +1568,23 @@
     <!-- Progressive YouTube Loader -->
     <div id="yt-loader" class="yt-loader"></div>
 
-    <!-- PWA INSTALLATION GUIDANCE BANNER -->
-    <div id="pwaGuideBanner" class="hidden" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 14px 18px; border-radius: 12px; margin: 10px auto 15px auto; max-width: 850px; position: relative; box-shadow: 0 4px 15px rgba(2,132,199,0.3); border: 1px solid rgba(255,255,255,0.2);">
-      <button onclick="closePwaGuideBanner()" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.2); color: white; border: none; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; margin:0;" title="Close">✕</button>
-      
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png" style="width:36px !important; height:36px !important; margin:0 !important; object-fit:contain;" alt="App Icon">
-        <div>
-          <h4 style="margin:0; font-size:1rem; font-weight:700; color:white;">News App Install Now !! </h4>
-          <p style="margin:2px 0 0 0; font-size:0.78rem; opacity:0.9;">TD SCHOOL NEWS ANYTIME !</p>
+    <!-- COMPACT PWA INSTALL BAR (DIRECTLY BEFORE NOTICE) -->
+    <div id="pwaGuideBanner" class="pwa-compact-banner hidden">
+        <div class="pwa-compact-left">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png" alt="App Icon">
+            <div class="pwa-compact-text">
+                <strong>News App</strong>
+                <span>TD SCHOOL NEWS</span>
+            </div>
         </div>
-      </div>
-
-      <div id="pwaGuideSteps" style="font-size:0.8rem; background:rgba(0,0,0,0.18); padding:8px 12px; border-radius:8px; margin-bottom:10px; line-height:1.4;"></div>
-
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button id="pwaDirectInstallBtn" onclick="triggerPwaInstallPrompt()" style="background:#22c55e; color:white; width:auto; padding:7px 16px; font-size:0.82rem; border-radius:20px; font-weight:700; margin:0; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          <i class="fa-solid fa-download"></i> Install App Now
-        </button>
-        <button onclick="markPwaInstalledAndHide()" style="background:BLUE; color:white; width:auto; padding:7px 14px; font-size:0.78rem; border-radius:20px; font-weight:600; margin:0; border:none; cursor:pointer;">
-          Already Installed / Dismiss
-        </button>
-      </div>
+        <div class="pwa-compact-actions">
+            <button type="button" id="pwaDirectInstallBtn" class="pwa-icon-btn pwa-install-icon" onclick="triggerPwaInstallPrompt()" title="Install App" aria-label="Install App">
+                <i class="fa-solid fa-download"></i>
+            </button>
+            <button type="button" class="pwa-icon-btn pwa-dismiss-icon" onclick="markPwaInstalledAndHide()" title="Dismiss" aria-label="Dismiss">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
     </div>
 
     <!-- LIVE NOTICE -->
@@ -2311,7 +2370,7 @@
             </div>
         </div>
     </div>
-</body>
+
 
     <script>
     const PWA_LOGO_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8JiVmEpr0ghbXQ1Z2Mk-5ZFi1lKNN0f9Eygw999ZF7-Sa4OyQRrhXU646M9kpwRa0Gr5dISn2pGtD_xD-ZEbarFZLrnMquwiMvtGw2U151LH7Jckv2gaRkWJ_CtSbzVM_i1dT-JZb4QeCkLbtyrzczfUnKfP33vi21IPIGHMWhD4SkJQ/s1600/Logo2.png";
@@ -3245,11 +3304,47 @@
         }
     }
 
+    function removeUnavailableMediaTile(itemWrap) {
+        if (!itemWrap) return;
+        const grid = itemWrap.closest('.multi-media-grid');
+        const fbMedia = itemWrap.closest('.fb-media');
+        const postEl = itemWrap.closest('.fb-post');
+
+        itemWrap.remove();
+
+        if (grid) {
+            const remaining = grid.querySelectorAll('.multi-media-item').length;
+            if (remaining > 0) {
+                grid.className = 'multi-media-grid ' + (remaining <= 5 ? `count-${remaining}` : 'count-more');
+                if (remaining === 1) {
+                    const remImg = grid.querySelector('.multi-media-item.is-image img');
+                    if (remImg && remImg.complete && remImg.naturalWidth > 0) {
+                        detectImageOrientation(remImg);
+                    }
+                }
+            } else {
+                const isGalleryCard = Boolean(postEl && (postEl.closest('#grid-Gallery') || postEl.getAttribute('data-section') === 'Gallery'));
+                const hasText = Boolean(postEl && (
+                    (postEl.querySelector('.fb-content p') && postEl.querySelector('.fb-content p').innerText.trim() !== '') ||
+                    (postEl.querySelector('.fb-content h3') && postEl.querySelector('.fb-content h3').innerText.trim() !== '')
+                ));
+
+                if (hasText && !isGalleryCard) {
+                    // Post has text/title: remove only the empty media wrapper
+                    if (fbMedia) fbMedia.remove();
+                } else {
+                    // Media-only / Gallery card: remove the entire card so no empty/unavailable box shows
+                    if (postEl) postEl.remove();
+                }
+            }
+        }
+    }
+
     function handlePostImageError(img) {
         if (!img) return;
         const src = img.getAttribute('src') || '';
 
-        // 1. Retry once by upgrading http:// to https://
+        // Retry once by upgrading http:// to https://
         if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
             img.dataset.upgradedHttps = '1';
             img.src = src.replace(/^http:\/\//i, 'https://');
@@ -3257,32 +3352,12 @@
         }
 
         img.onerror = null;
-        const itemWrap = img.closest('.multi-media-item');
-        const grid = img.closest('.multi-media-grid');
-        const fbMedia = img.closest('.fb-media');
-        const postEl = img.closest('.fb-post');
+        removeUnavailableMediaTile(img.closest('.multi-media-item'));
+    }
 
-        // 2. Remove the dead/corrupted image tile cleanly
-        if (itemWrap) itemWrap.remove();
-
-        if (grid) {
-            const remaining = grid.querySelectorAll('.multi-media-item').length;
-            if (remaining > 0) {
-                // Re-balance the grid count class so remaining photos stay neat
-                grid.className = 'multi-media-grid ' + (remaining <= 5 ? `count-${remaining}` : 'count-more');
-            } else if (fbMedia) {
-                const hasText = postEl && (
-                    (postEl.querySelector('.fb-content p') && postEl.querySelector('.fb-content p').innerText.trim() !== '') ||
-                    (postEl.querySelector('.fb-content h3') && postEl.querySelector('.fb-content h3').innerText.trim() !== '')
-                );
-                if (hasText && postEl.getAttribute('data-section') !== 'Gallery') {
-                    // Hide empty media bar if the post already has title/text
-                    fbMedia.style.display = 'none';
-                } else {
-                    fbMedia.innerHTML = `<div class="img-unavailable-box">🖼️ Image unavailable from external source</div>`;
-                }
-            }
-        }
+    function handlePostVideoError(el) {
+        if (!el) return;
+        removeUnavailableMediaTile(el.closest('.multi-media-item'));
     }
 
     function getMediaItems(item) {
@@ -3447,7 +3522,12 @@
         }
         try {
             const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + vidId)}&format=json`);
-            if (!res.ok) return;
+            if (!res.ok) {
+                if ([400, 401, 403, 404].includes(res.status)) {
+                    removeUnavailableMediaTile(itemWrap);
+                }
+                return;
+            }
             const data = await res.json();
             if (data && data.width && data.height) {
                 const ratio = data.width / data.height;
@@ -3607,8 +3687,8 @@
                         return `
                         <div class="${mp4Class}">
                             <div class="yt-clean-player" id="${vidUid}">
-                                <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')">
-                                    <source src="${clean}">
+                                <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')" onerror="handlePostVideoError(this)">
+                                    <source src="${clean}" onerror="handlePostVideoError(this)">
                                 </video>
                                 <div class="yt-clean-shield" onclick="toggleHtml5FeedVideo('${vidUid}')">
                                     <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
@@ -3640,7 +3720,7 @@
             return;
         }
         img.onerror = null;
-        img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><rect width='100%' height='100%' fill='%230f172a'/></svg>";
+        removeUnavailableMediaTile(img.closest('.multi-media-item'));
     }
 
     function pauseAllOtherFeedMedia(activeUid) {
@@ -3797,9 +3877,7 @@
                 onError: () => {
                     const el = document.getElementById(uid);
                     if (el) {
-                        el.classList.remove('is-playing', 'is-paused');
-                        const btnIcon = el.querySelector('.yt-only-playpause-btn i');
-                        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+                        removeUnavailableMediaTile(el.closest('.multi-media-item'));
                     }
                 }
             }
@@ -6835,31 +6913,10 @@
 
         if (isStandalone || isInstalledStored) {
             banner.classList.add("hidden");
-            banner.style.display = "none";
             return;
         }
 
-        const stepsContainer = document.getElementById("pwaGuideSteps");
-        if (!stepsContainer) return;
-
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-        if (isIOS) {
-            stepsContainer.innerHTML = `
-                <strong>iOS Safari Setup Guide:</strong><br>
-                1. Tap the <strong>Share</strong> icon <i class="fa-solid fa-share-nodes"></i> at the bottom of Safari.<br>
-                2. Scroll down and select <strong>Add to Home Screen</strong> <i class="fa-solid fa-square-plus"></i>.
-            `;
-        } else {
-            stepsContainer.innerHTML = `
-                <strong>Android / Chrome / Desktop Setup Guide:</strong><br>
-                • Click the <strong>Install App Now</strong> button below, OR<br>
-                • Tap <strong>3 Dots Menu ⋮</strong> in browser and select <strong>Install app / Add to Home screen</strong>.
-            `;
-        }
-
         banner.classList.remove("hidden");
-        banner.style.display = "block";
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -6869,7 +6926,6 @@
         const isInstalledStored = localStorage.getItem('pwa_installed') === 'true';
         if (banner && !isInstalledStored) {
             banner.classList.remove("hidden");
-            banner.style.display = "block";
         }
     });
 
@@ -6886,9 +6942,9 @@
         } else {
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             if (isIOS) {
-                showCustomAlert("📲 To install on iOS:\n\n1. Tap the 'Share' icon at the bottom of Safari\n2. Select 'Add to Home Screen'");
+                showCustomAlert("You Got It");
             } else {
-                showCustomAlert("📲 To install:\n\nTap your browser menu (⋮ or ⋯) and choose 'Install App' or 'Add to Home Screen'.");
+                showCustomAlert("You Got It");
             }
         }
     }
@@ -6903,7 +6959,6 @@
         const banner = document.getElementById("pwaGuideBanner");
         if (banner) {
             banner.classList.add("hidden");
-            banner.style.display = "none";
         }
     }
 
