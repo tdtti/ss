@@ -6874,35 +6874,45 @@
 
     let authorStatsSortMode = 'highest'; // 'highest' | 'alpha'
 
+    const ALLOWED_AUTHOR_LIST = [
+        "TDTTI THURAVOOR",
+        "Principal Asha V",
+        "KRISHNA KUMARI", "SUMESH J SHARMA", "AJITH V",
+        "ALEENA", "AMRUTHA", "ANJANA", "ATHULYA", "DEVIKA", "GOURI",
+        "MUKUND RAM RAJ", "PETER", "ADIKES B", "AARADYA PRADEEP",
+        "ADVAIT KIRAN", "PARVATHY SANKAR", "HAADIYAH FATHIMA", "ABHIDEVAN P",
+        "ABHINAA LAKSHMI", "ABHIMANYU", "REYHAN RHYNOID", "VAISHNAVI REGHU",
+        "VYSHNAV DHYAN", "MEERA SURESH", "J JENEESH"
+    ];
+
     function getAuthorPostStats() {
         const statsMap = new Map();
 
-        // Include all configured Author Profiles (starting at 0 posts)
-        AUTHOR_PROFILES.forEach(prof => {
-            const cleanName = (prof.name || '').trim();
-            if (!cleanName) return;
+        // Include strictly TDTTI THURAVOOR, Principal, Staff Editors, D.El.Ed Coordinators, Student Reporters & Leadership/PTA
+        const selectOpts = Array.from(document.querySelectorAll('#postAuthor option:not([data-legacy-author="1"])'))
+            .map(o => (o.value || '').trim())
+            .filter(Boolean);
+        const allowedNames = selectOpts.length > 0 ? selectOpts : ALLOWED_AUTHOR_LIST;
+
+        allowedNames.forEach(cleanName => {
             const key = cleanName.toLowerCase();
             if (!statsMap.has(key)) {
+                const prof = AUTHOR_PROFILES.find(a => (a.name || '').trim().toLowerCase() === key);
                 statsMap.set(key, {
                     name: cleanName,
-                    avatar: prof.avatar || DEFAULT_PERSON_AVATAR,
+                    avatar: prof?.avatar || DEFAULT_PERSON_AVATAR,
                     count: 0
                 });
             }
         });
 
-        // Count all posts per Author from globalPosts
+        // Count only posts belonging to those 26 allowed Author Profiles (avoid all others)
         globalPosts.forEach(post => {
             const rawAuthor = (post.Author || 'TDTTI THURAVOOR').trim() || 'TDTTI THURAVOOR';
-            const key = rawAuthor.toLowerCase();
+            let key = rawAuthor.toLowerCase();
+            if (key === 'asha v') key = 'principal asha v';
             if (statsMap.has(key)) {
                 statsMap.get(key).count += 1;
-            } else {
-                statsMap.set(key, {
-                    name: rawAuthor,
-                    avatar: DEFAULT_PERSON_AVATAR,
-                    count: 1
-                });
             }
         });
 
