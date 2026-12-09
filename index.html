@@ -220,7 +220,7 @@
         /* Header */
         .site-profile-header { background: #ffffff; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; position: relative; z-index: 9500; }
         .cover-overlay-top { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 5; max-width: 1000px; margin: 0 auto; gap: 8px; }
-        .cover-school-name-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .cover-school-name-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
         .cover-school-name { 
             background: rgba(255, 255, 255, 0.95); color: var(--accent-blue); padding: 9px 16px; 
             border-radius: var(--radius-large); font-weight: 800; font-size: 1.15rem; 
@@ -230,10 +230,18 @@
         .cover-school-name:hover { transform: translateY(-2px); }
 
         .live-viewers-badge {
-            background: rgba(255, 255, 255, 0.95); color: #22c55e; padding: 6px 12px;
-            border-radius: 10px; font-size: 1.4rem; font-weight: 700; display: inline-flex;
-            align-items: center; gap: 6px; backdrop-filter: blur(8px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            background: rgba(255, 255, 255, 0.95); color: #16a34a; padding: 6px 14px;
+            border-radius: 10px; display: inline-flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 3px;
+            backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .visitors-label-row {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.65rem; font-weight: 800; letter-spacing: 0.6px;
+            text-transform: uppercase; color: #16a34a; line-height: 1;
+        }
+        #live-viewer-count {
+            font-size: 1.65rem; font-weight: 800; line-height: 1.05; color: #15803d;
         }
         .live-pulse-dot {
             width: 8px; height: 8px; background-color: #22c55e; border-radius: 50%;
@@ -299,7 +307,9 @@
             .cover-photo { height: 200px; }
             .cover-overlay-top { top: 12px; left: 12px; right: 12px; }
             .cover-school-name { font-size: 0.85rem; padding: 6px 10px; }
-            .live-viewers-badge { font-size: 0.7rem; padding: 4px 8px; }
+            .live-viewers-badge { padding: 4px 10px; gap: 2px; }
+            .visitors-label-row { font-size: 0.56rem; gap: 4px; }
+            #live-viewer-count { font-size: 1.15rem; }
             .cover-editorial-btn { font-size: 0.72rem; padding: 6px 10px; gap: 4px; }
             .cover-logo-login img { width: 34px; height: 34px; }
             .profile-pic-container { flex-direction: column; align-items: center; text-align: center; margin-top: -65px; }
@@ -729,10 +739,22 @@
         .school-about-photo-wrap {
             flex: 0 0 auto;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #eef1f5;
             border-radius: 8px;
-            padding: 10px 14px;
+            padding: 8px 12px;
+        }
+        .school-estd-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            line-height: 1;
         }
         .school-about-photo-wrap img {
             width: 84px;
@@ -1971,9 +1993,12 @@
         <div class="cover-overlay-top">
             <div class="cover-school-name-wrap">
                 <div class="cover-school-name">TDTTI THURAVOOR</div>
-                <div class="live-viewers-badge" title="Active Live Users">
-                    <span class="live-pulse-dot"></span>
-                    <span id="live-viewer-count">50</span> Live
+                <div class="live-viewers-badge" title="Total Visitors Up-to-Date">
+                    <span class="visitors-label-row">
+                        <span class="live-pulse-dot"></span>
+                        <span>Visitors</span>
+                    </span>
+                    <span id="live-viewer-count"></span>
                 </div>
             </div>
             
@@ -2994,19 +3019,50 @@
         }, 200);
     }
 
-    let baseViewerCount = 28;
+    let hasIncrementedPageView = false;
     function initLiveViewers() {
         const el = document.getElementById('live-viewer-count');
         if (!el) return;
-        const hour = new Date().getHours();
-        baseViewerCount = (hour >= 8 && hour <= 21) ? Math.floor(25 + Math.random() * 18) : Math.floor(12 + Math.random() * 10);
-        el.innerText = baseViewerCount;
 
-        setInterval(() => {
-            const delta = Math.floor(Math.random() * 5) - 2;
-            baseViewerCount = Math.max(14, baseViewerCount + delta);
-            el.innerText = baseViewerCount;
-        }, 4500);
+        const BASE_VISITORS = 188;
+        const statsRef = db.collection('site_stats').doc('visitors');
+
+        // Keep visitor count synced in real time across all viewers
+        statsRef.onSnapshot((doc) => {
+            if (doc.exists && typeof doc.data().count === 'number') {
+                el.innerText = doc.data().count;
+            }
+        }, () => {});
+
+        if (hasIncrementedPageView) return;
+        hasIncrementedPageView = true;
+
+        // Atomically increment page views by +1 (188 -> 189, 190, ...)
+        db.runTransaction(async (tx) => {
+            const snap = await tx.get(statsRef);
+            if (!snap.exists) {
+                const startCount = BASE_VISITORS + 1;
+                tx.set(statsRef, { count: startCount });
+                return startCount;
+            } else {
+                const current = parseInt(snap.data().count, 10);
+                const nextCount = (!isNaN(current) && current >= BASE_VISITORS ? current : BASE_VISITORS) + 1;
+                tx.update(statsRef, { count: nextCount });
+                return nextCount;
+            }
+        }).then((newCount) => {
+            el.innerText = newCount;
+        }).catch(() => {
+            // Local fallback if site_stats rule has not been published yet
+            try {
+                const saved = parseInt(localStorage.getItem('tdtti_page_views') || String(BASE_VISITORS), 10);
+                const nextLocal = (isNaN(saved) || saved < BASE_VISITORS ? BASE_VISITORS : saved) + 1;
+                localStorage.setItem('tdtti_page_views', String(nextLocal));
+                el.innerText = nextLocal;
+            } catch (e) {
+                el.innerText = BASE_VISITORS + 1;
+            }
+        });
     }
 
     // MULTI-MEDIA LINK & PHOTO SLOTS
@@ -4365,17 +4421,28 @@
             <h3>🏫 School Profile &amp; Details</h3>
             <div class="school-about-top-row">
                 <div class="school-about-photo-wrap">
+                    <span class="school-estd-label">ESTD : 1942</span>                    
                     <img src="${escapeHtml(schoolAboutPhotoUrl)}" alt="TDTTI Thuravoor" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'logo')">
+                    <span class="school-estd-label">2026-27</span>
                 </div>
-                <div class="school-personal-details">
+                <div class="school-personal-details">                  
                     <div><strong>Institution:</strong> TDTTI Thuravoor</div>
-                    <div><strong>Principal:</strong> Asha V</div>
+                    <div><strong>School Code:</strong> 34347</div>
+                    <div><strong>Principal:</strong> ASHA V</div>
+                    <div><strong>PTA President:</strong> J JENEESH </div>
+                    <div><strong>MPTA President:</strong> MEERA SURESH </div>
+                    <div><strong>Senior Assistant:</strong> T AMRITHAKALA </div>
+                    <div><strong>Staff Secretary:</strong> SUMESH J SHARMA</div>
+                    <div><strong>School Leader:</strong> VYSHNAV DHYAN </div>
                     <div><strong>Location:</strong> <a href="https://maps.app.goo.gl/kMUSj2AtuHuoJa3B9" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700; text-decoration: none;">📍 TDTTI THURAVOOR</a></div>
-                    <div><strong>Phone No(s):</strong> <a href="tel:+919446541166" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 94465 41166</a></div>
+                    <div><strong>Email:</strong> <a href="mailto:34347alappuzha@gmail.com" style="color: var(--accent-blue); font-weight: 600; text-decoration: none; overflow-wrap: anywhere;">34347alappuzha@gmail.com</a></div>
+                    <div><strong>Phone No:</strong> <a href="tel:+919446541166" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 94465 41166</a> | <a href="tel:+9194004 76747" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+9194004 76747</a> | <a href="tel:+9198478 62112" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+9198478 62112</a> | <a href="tel:+9194467 36625" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+9194467 36625</a>  </div>
+                    <div><strong>School Bus:</strong> <a href="tel:+91 97447 59646" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 97447 59646</a> | <a href="tel:+91 97478 49634" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 97478 49634</a></div>
                 </div>
+                
             </div>
             <p class="school-about-text">
-                TDTTI Thuravoor is dedicated to <em>Empowering Minds and Shaping Futures</em> through academic excellence, D.El.Ed teacher training, co-curricular talent, and daily campus journalism.
+                T.D.T.T.I. Thuravoor (Thirumala Devaswom Teachers' Training Institute) is a respected educational institution located in Thuravoor, Alappuzha district, Kerala. Managed by the Thirumala Devaswom, the institute has a strong legacy of preparing aspiring primary school educators through its D.El.Ed. program. Alongside its teacher training wing, the campus also features a vibrant upper primary school section that focuses on strong foundational academics, cultural engagement, and student-centered learning. The institution actively embraces modern digital education through initiatives like Little KITEs and Educational Technology Clubs, helping both trainees and young students build practical IT skills. Deeply rooted in community values and academic excellence, T.D.T.T.I. Thuravoor remains a cornerstone of learning and teacher development in the Cherthala–Thuravoor region.
             </p>
             <div class="school-about-updated">
                 <span>🕒 Last updated on 09/12/2026 09.15 PM</span>
