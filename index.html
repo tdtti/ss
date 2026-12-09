@@ -4594,7 +4594,8 @@
             <div class="gallery-grid-4" id="grid-Gallery-Videos">${galleryVideoTilesHtml}</div>
         </div>`;
 
-        window.__featuredPostPool = getFeaturedPostPool(feedPosts);
+        const allFeaturedCandidates = postsData.filter(p => p.Section !== "Scrolling");
+        window.__featuredPostPool = getFeaturedPostPool(allFeaturedCandidates);
 
         let featuredSidebarHtml = `
         <div class="section-wrapper" id="featuredPostsSidebarSection">
@@ -4649,13 +4650,14 @@
 
     function renderFeaturedPostCardHtml(item) {
         const rawHtml = renderPostCardHtml(item, false);
-        const origId = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
+        const origId = `post-${(item.Section || 'post').replace(/[^A-Za-z0-9_-]/g, '')}-${item.id}`;
         const featId = `featured-${item.id}`;
         return rawHtml
             .replace(`id="${origId}"`, `id="${featId}"`)
             .replace(`toggleReactionPopup('${origId}')`, `toggleReactionPopup('${featId}')`)
             .replace(`id="popup-${origId}"`, `id="popup-${featId}"`)
-            .replace('class="fb-post ', 'class="fb-post featured-post-card ');
+            .replace('class="fb-post is-hidden"', 'class="fb-post featured-post-card"')
+            .replace('class="fb-post "', 'class="fb-post featured-post-card ');
     }
 
     function getLastVisibleMainFeedPost() {
@@ -4714,7 +4716,10 @@
                 featuredGrid.dataset.poolKey = activePoolKey;
             }
 
-            while (featuredGrid.lastElementChild) {
+            const minCards = Math.min(filteredPool.length, 25);
+            const maxCards = filteredPool.length;
+
+            while (featuredGrid.children.length > minCards && featuredGrid.lastElementChild) {
                 const lastFeatBottom = featuredGrid.lastElementChild.getBoundingClientRect().bottom;
                 if (lastFeatBottom > targetBottom + 6) {
                     featuredGrid.lastElementChild.remove();
@@ -4724,7 +4729,6 @@
             }
 
             const mountedCount = featuredGrid.children.length;
-            const maxCards = Math.min(filteredPool.length, 15);
             for (let i = mountedCount; i < maxCards; i++) {
                 const tempWrap = document.createElement('div');
                 tempWrap.innerHTML = renderFeaturedPostCardHtml(filteredPool[i]).trim();
@@ -4741,7 +4745,7 @@
                 });
 
                 const newBottom = cardEl.getBoundingClientRect().bottom;
-                if (newBottom > targetBottom + 6) {
+                if (featuredGrid.children.length > minCards && newBottom > targetBottom + 6) {
                     cardEl.remove();
                     break;
                 }
