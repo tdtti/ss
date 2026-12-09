@@ -43,18 +43,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Firebase SDK (Compat Version) -->
+
+    <!-- Firebase SDK (Compat Version: App, Auth, Firestore) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    
-    <!-- EARLY LOGIN TRIGGER HANDLER (Prevents ReferenceError on fast clicks) -->
+
+    <!-- EARLY LOGIN TRIGGER HANDLER -->
     <script>
         let loginHoldTimer = null;
-        function startLoginPress(e) {
-            if (e && e.type === 'touchstart' && e.touches && e.touches.length === 1) {
-                // Safe touch handling
-            }
+        function startLoginPress() {
             clearTimeout(loginHoldTimer);
             loginHoldTimer = setTimeout(() => {
                 if (typeof openLoginModal === 'function') {
@@ -294,8 +292,8 @@
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 85%, rgba(0,0,0,0) 100%);
         }
         .profile-pic-container { margin: 0 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 16px; margin-top: -60px; z-index: 9500; }
-        .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer;}
-        .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px;}
+        .profile-pic { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); cursor: pointer; }
+        .school-slogan { font-size: 1.3rem; font-weight: 700; margin-left: 18px; margin-bottom: 12px; color: #000080; letter-spacing: -0.3px; }
         
         @media (max-width: 520px) {
             .cover-photo { height: 200px; }
@@ -306,7 +304,7 @@
             .cover-logo-login img { width: 34px; height: 34px; }
             .profile-pic-container { flex-direction: column; align-items: center; text-align: center; margin-top: -65px; }
             .profile-pic { width: 110px; height: 110px; }
-            .school-slogan { margin-left: 0; margin-top: 8px; margin-bottom: 0; font-size: 1.1rem;}
+            .school-slogan { margin-left: 0; margin-top: 8px; margin-bottom: 0; font-size: 1.1rem; }
         }
 
         /* Nav & Search (Not sticky so ONLY School Radio stays sticky) */
@@ -408,13 +406,13 @@
         }
 
         /* Feeds & Layout */
-        .layout-container { width: 100%;margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
+        .layout-container { width: 100%; margin: 0 auto; padding: 8px 8px 30px 8px; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
         .main-feed-area { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
         .sidebar-widgets-area { display: contents; }
         .section-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: transparent; border: none; }
         .cards-grid { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 
-        /* Mobile / Tablet (< 960px): keeps exact original single-column order */
+        /* Mobile / Tablet (< 960px): single-column order */
         @media (max-width: 959px) {
             #quickLinksWidget { order: 1; }
             #Birthdays { order: 2; }
@@ -489,20 +487,21 @@
             background: none;
             border: none;
             padding: 2px 0 0 0;
-            margin-top: 1px;
-            color: black;
+            margin-top: 2px;
+            color: var(--accent-blue);
             font-family: inherit;
             font-size: 0.84rem;
+            font-weight: 700;
             cursor: pointer;
             display: inline-block;
         }
         .post-read-more-btn:hover {
-            color: black;
+            text-decoration: underline;
+            color: var(--accent-blue-dark);
         }
         .fb-media { width: 100%; background: transparent; overflow: hidden; }
-        
 
-        /* === UNIFORM / ORIGINAL-ASPECT MEDIA GRID (100% VIEWABLE ON ALL DEVICES, ZERO BLACK SPACES) === */
+        /* === UNIFORM / ORIGINAL-ASPECT MEDIA GRID === */
         .multi-media-grid {
             display: grid;
             gap: 3px;
@@ -532,8 +531,6 @@
             background: #000000;
             display: block;
         }
-
-        /* Single Media (count-1): All images 100% width across both columns */
         .multi-media-grid.count-1 .multi-media-item.is-image,
         .multi-media-grid.count-1 .multi-media-item.is-image.is-vertical {
             width: 100%;
@@ -553,12 +550,9 @@
             margin: 0 auto;
             border-radius: 10px;
         }
-
-        /* Multi-Media Posts (count-2+): Uniform 1:1 tiles for Images, Videos & Mixed Image+Video */
         .multi-media-grid:not(.count-1) .multi-media-item {
             aspect-ratio: 1 / 1;
         }
-
         .multi-media-item img,
         .multi-media-item video {
             width: 100%;
@@ -590,30 +584,30 @@
         .comments-section { padding: 10px 14px; background: #fafbfc; border-top: 1px solid #f0f2f5; display: none; }
         .comment-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
         .comment-item { display: flex; gap: 8px; }
-        .c-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #e5e7eb; border: 1px solid #d1d5db; flex-shrink: 0;}
+        .c-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #e5e7eb; border: 1px solid #d1d5db; flex-shrink: 0; }
         .c-bubble { background: #f0f2f5; padding: 7px 12px; border-radius: 16px; max-width: 88%; }
-        .c-bubble strong { font-size: 0.82rem; color: var(--text-dark); display: block; margin-bottom: 1px;}
-        .c-bubble span { font-size: 0.72rem; color: var(--text-gray); margin-left: 4px; font-weight: normal;}
-        .c-bubble p { font-size: 0.86rem; color: #1f2937; margin: 0; white-space: pre-wrap; word-wrap: break-word;}
+        .c-bubble strong { font-size: 0.82rem; color: var(--text-dark); display: block; margin-bottom: 1px; }
+        .c-bubble span { font-size: 0.72rem; color: var(--text-gray); margin-left: 4px; font-weight: normal; }
+        .c-bubble p { font-size: 0.86rem; color: #1f2937; margin: 0; white-space: pre-wrap; word-wrap: break-word; }
         
         .add-comment-box { display: flex; flex-direction: column; gap: 6px; }
         .add-comment-box input, .add-comment-box textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 16px; font-family: inherit; font-size: 0.86rem; background: #fff; }
         .add-comment-box textarea { border-radius: 10px; resize: none; }
-        .add-comment-box button { align-self: flex-end; background: #111827; color: #fff; border: none; padding: 6px 14px; border-radius: 16px; font-weight: 700; font-size: 0.82rem; cursor: pointer;}
+        .add-comment-box button { align-self: flex-end; background: #111827; color: #fff; border: none; padding: 6px 14px; border-radius: 16px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
         
-        .admin-comment-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #e5e7eb;}
+        .admin-comment-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #e5e7eb; gap: 8px; }
         .admin-comment-actions { display: flex; gap: 4px; }
-        .admin-comment-actions button { padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold;}
+        .admin-comment-actions button { padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; }
 
         /* Birthdays */
         .bday-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #fff; }
         .bday-nav button { background: #f3f4f6; color: var(--text-dark); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 0.95rem; }
         .birthday-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 12px; }
-        .bday-item { position: relative; border-radius: 10px; height: auto; box-shadow: var(--shadow-subtle); background: #fff; display: flex; flex-direction: column; overflow: hidden; border: var(--border-subtle);}
-        .bday-img-wrapper { position: relative; height: 190px; width: 100%; background: #f3f4f6; overflow: hidden;}
+        .bday-item { position: relative; border-radius: 10px; height: auto; box-shadow: var(--shadow-subtle); background: #fff; display: flex; flex-direction: column; overflow: hidden; border: var(--border-subtle); }
+        .bday-img-wrapper { position: relative; height: 190px; width: 100%; background: #f3f4f6; overflow: hidden; }
         .bday-img-wrapper img { width: 100%; height: 100%; object-fit: cover; object-position: center top; pointer-events: none; }
-        .bday-info { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); padding: 6px; text-align: center; color: #fff; border-radius: 6px;}
-        .bday-info h5 { margin: 0; font-size: 0.95rem; font-weight: 700; text-transform: uppercase;}
+        .bday-info { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); padding: 6px; text-align: center; color: #fff; border-radius: 6px; }
+        .bday-info h5 { margin: 0; font-size: 0.95rem; font-weight: 700; text-transform: uppercase; }
         .bday-info p { margin: 0; font-size: 0.78rem; font-weight: 600; color: #e5e7eb; }
         .bday-special-card {
             grid-column: 1 / -1;
@@ -662,16 +656,10 @@
         .bday-special-wish-btn:hover { opacity: 0.92; }
 
         .is-hidden { display: none !important; }
-        .show-post { display: flex !important; }
         
-        /* Fairs & Quick Links */
-        .fairs-tabs-container { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 4px; padding: 4px 0; }
-        .fair-tab { padding: 6px 18px; background: #e5e7eb; border: 1px solid #d1d5db; border-radius: 20px; font-weight: 700; color: var(--text-dark); cursor: pointer; white-space: nowrap; font-size: 0.82rem; }
-        .fair-tab.active, .fair-tab:hover { background: #111827; color: white; border-color: #111827; }
-        .fair-hidden { display: none !important; }
-
+        /* Quick Links */
         .quick-links-wrapper { width: 100%; background: #ffffff; border-radius: var(--radius-large); padding: 14px; border: var(--border-subtle); box-shadow: var(--shadow-subtle); }
-        .quick-links-wrapper h3 { font-size: 0.92rem; margin-bottom: 10px; color: var(--text-dark); display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #f3f4f6; padding-bottom: 6px;}
+        .quick-links-wrapper h3 { font-size: 0.92rem; margin-bottom: 10px; color: var(--text-dark); display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #f3f4f6; padding-bottom: 6px; }
         .ql-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .ql-btn { 
             display: flex; align-items: center; justify-content: center; background: #f9fafb; 
@@ -680,21 +668,6 @@
             text-decoration: none;
         }
         .ql-btn:hover { background: #111827; color: white; border-color: #111827; }
-
-        /* In-App Browser */
-        .in-app-browser-overlay { position: fixed; inset: 0; background: #ffffff; z-index: 999999; display: none; flex-direction: column; width: 100vw; height: 100vh; height: 100dvh; }
-        .in-app-browser-overlay.active { display: flex; }
-        .in-app-browser-header { background: #0866FF; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; gap: 10px; flex-shrink: 0; }
-        .btn-browser-back { background: rgba(255, 255, 255, 0.2); color: #ffffff; border: none; border-radius: 20px; padding: 6px 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-        .in-app-browser-title-wrap { flex: 1; overflow: hidden; text-align: center; }
-        .in-app-browser-title-wrap h4 { margin: 0; font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff; }
-        .in-app-browser-title-wrap span { display: block; font-size: 0.72rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e0f2fe; }
-        .btn-browser-action { background: rgba(255, 255, 255, 0.2); color: #ffffff; border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; cursor: pointer; }
-        .in-app-browser-body { position: relative; flex: 1; width: 100%; height: 100%; background: #f8fafc; overflow: hidden; }
-        .in-app-browser-body iframe { width: 100%; height: 100%; border: none; display: block; }
-        .browser-spinner-overlay { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 5; color: #475569; font-weight: 700; font-size: 0.88rem; }
-        .browser-spinner { width: 36px; height: 36px; border: 3.5px solid #e2e8f0; border-top-color: #0866FF; border-radius: 50%; animation: spinBrowser 0.8s linear infinite; }
-        @keyframes spinBrowser { to { transform: rotate(360deg); } }
 
         /* Media Add Buttons */
         .btn-media-add {
@@ -837,10 +810,14 @@
         .activity-card-item { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; overflow: hidden; width: 100%; }
         .activity-card-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; background: #f9fafb; cursor: pointer; user-select: none; gap: 8px; }
         .activity-card-header:hover { background: #f3f4f6; }
+        .activity-admin-meta { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; flex-wrap: wrap; }
+        .activity-admin-meta span { color: var(--text-gray); font-size: 0.76rem; }
         .activity-card-body { padding: 12px 14px; display: none; background: #ffffff; border-top: 1px solid #f3f4f6; font-size: 0.82rem; color: #374151; }
         .activity-card-body.show { display: block; }
         
         .super-user-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+        .super-user-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+        .super-user-info span { font-size: 0.76rem; color: var(--text-gray); word-break: break-all; }
         .admin-actions-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .admin-icon-btn {
             width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
@@ -851,7 +828,7 @@
         .btn-icon-delete { background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; }
 
         .site-footer { text-align: center; padding: 30px 16px; color: var(--text-gray); font-weight: 700; background: #ffffff; border-top: 1px solid #e5e7eb; margin-top: 30px; }
-        .footer-socials { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;}
+        .footer-socials { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
         .footer-socials a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #f3f4f6; color: var(--text-dark); text-decoration: none; }
         .footer-socials a svg { width: 20px; height: 20px; fill: currentColor; }
         .social-btn.reacted-like { color: #0866FF !important; }
@@ -859,7 +836,6 @@
         .social-btn.reacted-clap { color: #f59e0b !important; }
 
         /* === SCHOOL RADIO HEADER WIDGET === */
-        
         .profile-left-wrap { display: flex; align-items: flex-end; }
         .radio-sticky-anchor {
             margin-left: auto;
@@ -885,10 +861,10 @@
         }
         .school-radio-outer-wrap.is-sticky-top-right .radio-playing-theme {
             text-shadow: 0 0 6px rgba(255, 255, 255, 0.98), 0 0 3px #ffffff;
-            background: transparent;
-            backdrop-filter: blur(0.5px);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(4px);
             padding: 2px 8px;
-            border-radius: 0.5px;
+            border-radius: 6px;
         }
         .school-radio-outer-wrap.is-sticky-top-right .school-radio-widget {
             padding: 6px 10px;
@@ -1306,7 +1282,7 @@
         }
         .ed-wa-pill:hover { transform: scale(1.03); }
 
-        /* === CLEAN VIDEO PLAYERS (PLAY/PAUSE ONLY — ZERO SLIDER BAR, MORE, SPEED, VOLUME, FULLSCREEN OR RESIZE) === */
+        /* === CLEAN VIDEO PLAYERS (PLAY/PAUSE ONLY) === */
         .yt-clean-player {
             position: relative;
             width: 100%;
@@ -1314,8 +1290,6 @@
             background: #000000;
             overflow: hidden;
         }
-
-        /* YouTube Tall-Iframe Technique: 100% uncropped video in center; 120px top/bottom pushes More/Slider/Title out */
         .multi-media-item.is-video .yt-clean-player .yt-clean-iframe-holder,
         .multi-media-item.is-video .yt-clean-player iframe {
             position: absolute !important;
@@ -1329,8 +1303,6 @@
             z-index: 1;
             pointer-events: none !important;
         }
-
-        /* Multi-grid (1:1 tile) YouTube: fill square edge-to-edge + keep 240px vertical UI buffer */
         .multi-media-grid:not(.count-1) .multi-media-item.is-video:not(.is-vertical) .yt-clean-player .yt-clean-iframe-holder,
         .multi-media-grid:not(.count-1) .multi-media-item.is-video:not(.is-vertical) .yt-clean-player iframe {
             width: 177.8% !important;
@@ -1346,7 +1318,6 @@
             width: 100% !important;
             height: calc(100% + 240px) !important;
         }
-
         .yt-clean-poster {
             position: absolute;
             inset: 0;
@@ -1359,7 +1330,6 @@
             transition: none;
             pointer-events: none;
         }
-        /* Smooth fade ONLY when hiding poster to reveal playing video; 0ms instant snap when pausing */
         .yt-clean-player.is-playing .yt-clean-poster {
             opacity: 0;
             transition: opacity 0.25s ease;
@@ -1369,7 +1339,6 @@
             filter: brightness(0.55);
             transition: none;
         }
-
         .yt-clean-shield {
             position: absolute;
             inset: 0;
@@ -1385,7 +1354,6 @@
         }
         .yt-clean-player.is-playing .yt-clean-shield { background: transparent; }
         .yt-clean-player.is-paused .yt-clean-shield { background: rgba(15, 23, 42, 0.35); }
-
         .yt-only-playpause-btn {
             width: 58px;
             height: 58px;
@@ -1414,7 +1382,7 @@
         }
         .yt-clean-player.is-playing .yt-only-playpause-btn:hover { background: rgba(8, 102, 255, 0.95); }
 
-        /* === FACEBOOK VIDEO / REEL (PROPORTIONAL OVERSCAN PUSHES SLIDER, SPEED, VOLUME, FULLSCREEN & MORE OUTSIDE) === */
+        /* === FACEBOOK & INSTAGRAM EMBEDS === */
         .multi-media-item.is-fb-video iframe {
             position: absolute;
             top: 50%;
@@ -1442,7 +1410,6 @@
             width: calc(100% + 228px);
             height: calc(100% + 128px);
         }
-
         .multi-media-grid.count-1 .multi-media-item.is-fb-post {
             aspect-ratio: 4 / 3;
             background: #ffffff;
@@ -1459,8 +1426,6 @@
             display: block;
             background: #ffffff;
         }
-
-        /* === INSTAGRAM POST & REEL (HIDES PROFILE, PROGRESS SLIDER, VOLUME & LIKE/COMMENT/SHARE) === */
         .multi-media-grid.count-1 .multi-media-item.is-insta:not(.is-vertical) {
             aspect-ratio: 1 / 1;
             width: 100%;
@@ -1484,7 +1449,6 @@
             width: calc(100% + 56px);
             height: calc(100% + 275px);
         }
-
         .embed-edge-guard-top,
         .embed-edge-guard-bottom {
             position: absolute;
@@ -1502,7 +1466,6 @@
             background: transparent;
         }
 
-        /* Single Consolidated Mobile Media Query */
         @media (max-width: 520px) {
             .multi-media-grid.count-1 .multi-media-item.is-vertical {
                 max-width: 100%;
@@ -1511,7 +1474,8 @@
             .ed-body { padding: 12px; gap: 14px; }
             .ed-desks-grid, .ed-leadership-grid { grid-template-columns: 1fr; padding: 10px; }
         }
-        /* === UPGRADE 1: 4-DIGIT SUPERADMIN VERIFICATION UI === */
+
+        /* === 4-DIGIT SUPERADMIN VERIFICATION UI === */
         .auth-code-display {
             font-size: 2.1rem;
             font-weight: 800;
@@ -1575,7 +1539,7 @@
         }
         .super-verify-input:focus { border-color: var(--accent-blue); }
 
-      #grid-Gallery .social-bar,
+        #grid-Gallery .social-bar,
         #grid-Gallery .comments-section,
         #grid-Gallery-Videos .social-bar,
         #grid-Gallery-Videos .comments-section {
@@ -1593,6 +1557,9 @@
             border: var(--border-subtle);
             box-shadow: var(--shadow-subtle);
             width: 100%;
+        }
+        #grid-Gallery.gallery-grid-4:empty {
+            display: none !important;
         }
         #grid-Gallery.gallery-grid-4 .gallery-img-tile {
             position: relative;
@@ -1623,9 +1590,6 @@
         #grid-Gallery-Videos {
             margin-top: 8px;
         }
-        #grid-Gallery.gallery-grid-4:empty {
-            display: none !important;
-        }      
 
         /* Gallery Lightbox Modal */
         .gallery-lightbox-box {
@@ -1699,7 +1663,8 @@
             gap: 10px;
             background: #0f172a;
         }
-      /* === DESKTOP 60:40 BALANCING: FEATURED POSTS IN 40% COLUMN === */
+
+        /* === DESKTOP 60:40 BALANCING: FEATURED POSTS IN 40% COLUMN === */
         #featuredPostsSidebarSection {
             display: none;
             flex-direction: column;
@@ -1744,17 +1709,7 @@
             width: 100%;
         }
 
-        /* Never show Featured Posts on mobile/tablet single-column view or single-column desktop filter */
-        @media (max-width: 959px) {
-            #featuredPostsSidebarSection {
-                display: none !important;
-            }
-        }
-        .layout-container.single-col-desktop #featuredPostsSidebarSection {
-            display: none !important;
-        }
-      
-      /* === DESKTOP 40% COLUMN ONLY: ENTIRE EDITORIAL BOARD BEFORE GALLERY === */
+        /* === DESKTOP 40% COLUMN ONLY: ENTIRE EDITORIAL BOARD BEFORE GALLERY === */
         #sidebarEditorialBoard {
             display: flex;
             flex-direction: column;
@@ -1800,7 +1755,6 @@
             gap: 12px;
             width: 100%;
         }
-        /* Compact fit inside the 40% column */
         #sidebarEditorialBoard .ed-desks-grid,
         #sidebarEditorialBoard .ed-leadership-grid {
             grid-template-columns: 1fr;
@@ -1818,23 +1772,23 @@
             text-overflow: unset;
         }
 
-        /* Show ONLY in Desktop 60:40 two-column view */
+        /* Show Sidebar Editorial Board & Featured Posts ONLY in Desktop 60:40 view */
         @media (max-width: 959px) {
+            #featuredPostsSidebarSection,
             #sidebarEditorialBoard {
                 display: none !important;
             }
         }
+        .layout-container.single-col-desktop #featuredPostsSidebarSection,
         .layout-container.single-col-desktop #sidebarEditorialBoard {
             display: none !important;
         }
-
     </style>
-    
 </head>
 
 <body class="web-protected">
 
-    <!-- Progressive YouTube Loader -->
+    <!-- Progressive Top Loader -->
     <div id="yt-loader" class="yt-loader"></div>
 
     <!-- COMPACT PWA INSTALL BAR (DIRECTLY BEFORE NOTICE) -->
@@ -1842,8 +1796,8 @@
         <div class="pwa-compact-left">
             <img src="./logo%20192.png" alt="App Icon">
             <div class="pwa-compact-text">
-                <strong>INSTALL NOW</strong>
-                <span>tdschoolnews,in</span>
+                <strong>News App</strong>
+                <span>TD SCHOOL NEWS</span>
             </div>
         </div>
         <div class="pwa-compact-actions">
@@ -1880,10 +1834,10 @@
                 </button>
 
                 <div class="cover-logo-login" 
-                     onmousedown="startLoginPress(event)" 
+                     onmousedown="startLoginPress()" 
                      onmouseup="cancelLoginPress()" 
                      onmouseleave="cancelLoginPress()" 
-                     ontouchstart="startLoginPress(event)" 
+                     ontouchstart="startLoginPress()" 
                      ontouchend="cancelLoginPress()" 
                      title="Admin Login"
                      style="-webkit-touch-callout: none;">
@@ -1904,7 +1858,6 @@
                 <div class="school-radio-outer-wrap" id="schoolRadioOuterWrap">
                     <div id="radioNowPlayingTheme" class="radio-playing-theme"><span></span></div>
 
-                    <!-- SCHOOL RADIO WIDGET (Play/Pause + Next + Playlist Button) -->
                     <div class="school-radio-widget" id="schoolRadioWidget">
                         <div class="radio-label">
                             <span class="radio-live-dot" id="radioLiveDot"></span>
@@ -1947,42 +1900,13 @@
 
     <footer class="site-footer">
         <div class="footer-socials">
-            <a href="https://wa.me/911234567890" class="wa" target="_blank" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2m.01 1.67c4.54 0 8.23 3.7 8.23 8.24 0 4.54-3.7 8.23-8.23 8.23-1.53 0-3.04-.42-4.36-1.2l-.31-.18-3.24.85.86-3.16-.2-.32c-.86-1.37-1.31-2.96-1.31-4.59 0-4.54 3.7-8.24 8.24-8.24m4.67 11.23c-.26-.13-1.52-.75-1.76-.84-.23-.08-.41-.13-.58.13-.18.26-.67.84-.82 1.01-.15.18-.3.2-.56.08-1.2-.55-2.22-1.12-3.05-2.24-.22-.29-.02-.45.1-.58.11-.11.26-.3.39-.45.13-.15.17-.26.26-.44.08-.17.04-.32-.02-.45-.06-.13-.58-1.4-.8-1.92-.21-.5-.42-.43-.58-.44h-.5c-.21 0-.56.08-.85.4s-1.12 1.1-1.12 2.68c0 1.58 1.15 3.1 1.31 3.32.16.21 2.27 3.46 5.49 4.85.77.33 1.37.53 1.84.68.77.24 1.47.2 2.02.12.61-.09 1.52-.62 1.74-1.22.21-.6.21-1.12.15-1.22-.07-.1-.24-.15-.5-.28z"/></svg></a>
-            <a href="https://facebook.com" class="fb" target="_blank" title="Facebook"><svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-1.1 0-2 .9-2 2v1h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg></a>
-            <a href="https://youtube.com" class="yt" target="_blank" title="YouTube"><svg viewBox="0 0 24 24"><path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z"/></svg></a>
-            <a href="https://instagram.com" class="ig" target="_blank" title="Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></a>
+            <a href="https://wa.me/911234567890" class="wa" target="_blank" rel="noopener noreferrer" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2m.01 1.67c4.54 0 8.23 3.7 8.23 8.24 0 4.54-3.7 8.23-8.23 8.23-1.53 0-3.04-.42-4.36-1.2l-.31-.18-3.24.85.86-3.16-.2-.32c-.86-1.37-1.31-2.96-1.31-4.59 0-4.54 3.7-8.24 8.24-8.24m4.67 11.23c-.26-.13-1.52-.75-1.76-.84-.23-.08-.41-.13-.58.13-.18.26-.67.84-.82 1.01-.15.18-.3.2-.56.08-1.2-.55-2.22-1.12-3.05-2.24-.22-.29-.02-.45.1-.58.11-.11.26-.3.39-.45.13-.15.17-.26.26-.44.08-.17.04-.32-.02-.45-.06-.13-.58-1.4-.8-1.92-.21-.5-.42-.43-.58-.44h-.5c-.21 0-.56.08-.85.4s-1.12 1.1-1.12 2.68c0 1.58 1.15 3.1 1.31 3.32.16.21 2.27 3.46 5.49 4.85.77.33 1.37.53 1.84.68.77.24 1.47.2 2.02.12.61-.09 1.52-.62 1.74-1.22.21-.6.21-1.12.15-1.22-.07-.1-.24-.15-.5-.28z"/></svg></a>
+            <a href="https://facebook.com" class="fb" target="_blank" rel="noopener noreferrer" title="Facebook"><svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-1.1 0-2 .9-2 2v1h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg></a>
+            <a href="https://youtube.com" class="yt" target="_blank" rel="noopener noreferrer" title="YouTube"><svg viewBox="0 0 24 24"><path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z"/></svg></a>
+            <a href="https://instagram.com" class="ig" target="_blank" rel="noopener noreferrer" title="Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></a>
         </div>
         <div style="font-size: 0.88rem;">&copy; 2026 TDTTI THURAVOOR Portal</div>
     </footer>
-
-    <!-- IN-APP BROWSER MODAL -->
-    <div class="in-app-browser-overlay" id="inAppBrowserModal">
-        <div class="in-app-browser-header">
-            <button type="button" class="btn-browser-back" onclick="closeInAppBrowser()" title="Back to Portal">
-                <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
-            </button>
-            <div class="in-app-browser-title-wrap">
-                <h4 id="inAppBrowserTitle">Web Portal</h4>
-                <span id="inAppBrowserUrl">https://...</span>
-            </div>
-            <div class="in-app-browser-actions">
-                <button type="button" class="btn-browser-action" onclick="refreshInAppBrowser()" title="Reload page">
-                    <i class="fa-solid fa-rotate-right"></i>
-                </button>
-                <a id="inAppBrowserExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-browser-action" title="Open in External Browser">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-                <button type="button" class="btn-browser-action btn-browser-close" onclick="closeInAppBrowser()" title="Close">&times;</button>
-            </div>
-        </div>
-        <div class="in-app-browser-body">
-            <div id="inAppBrowserLoader" class="browser-spinner-overlay">
-                <div class="browser-spinner"></div>
-                <span>Loading page inside app...</span>
-            </div>
-            <iframe id="inAppBrowserIframe" src="" frameborder="0" allowfullscreen allow="geolocation; camera; microphone"></iframe>
-        </div>
-    </div>
 
     <!-- HIDDEN AUDIO & AUDIO-ONLY YOUTUBE PLAYERS FOR SCHOOL RADIO -->
     <audio id="html5RadioAudio" preload="auto" playsinline></audio>
@@ -2027,16 +1951,17 @@
         </div>
     </div>
 
-    <!-- Admin Login Modal -->
+    <!-- Admin Login Modal (Firebase Authentication) -->
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <button class="close-modal" onclick="closeModals()">&times;</button>
             <div id="loginFormWrap">
-                <h2 style="margin-bottom: 16px;">Portal Login</h2>
+                <h2 style="margin-bottom: 16px;">Portal Admin Login</h2>
                 <form onsubmit="verifyLogin(event)">
-                    <div class="form-group"><label>Admin ID</label><input type="text" id="adminId" class="form-control" required placeholder="Enter ID"></div>
-                    <div class="form-group"><label>Password</label><input type="password" id="adminPass" class="form-control" required placeholder="Enter Password"></div>
-                    <button type="submit" class="btn-submit">Login</button>
+                    <div class="form-group"><label>Admin Email</label><input type="email" id="adminEmail" class="form-control" required placeholder="admin@tdschoolnews.in" autocomplete="username"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="adminPass" class="form-control" required placeholder="Enter Password" autocomplete="current-password"></div>
+                    <button type="submit" class="btn-submit">Sign In</button>
+                    <button type="button" onclick="resetAdminPassword()" style="background: none; border: none; color: var(--accent-blue); font-size: 0.82rem; font-weight: 700; margin-top: 10px; cursor: pointer; width: 100%; text-align: center;">Forgot Password? Send Reset Email</button>
                 </form>
             </div>
 
@@ -2110,7 +2035,7 @@
                             <div class="fb-content">
                                 <h3 id="prevTitle" style="display: none; font-size: 1rem; margin-bottom: 6px; color: var(--text-dark);"></h3>
                                 <p id="prevContent" class="post-desc-text is-clamped" style="color: #64748b; font-style: italic;">Post content preview will appear here in real-time as you type...</p>
-                                <button type="button" id="prevReadMoreBtn" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">Show more</button>
+                                <button type="button" id="prevReadMoreBtn" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">more</button>
                             </div>
 
                             <div class="fb-media" id="prevMediaArea" style="display: none;"></div>
@@ -2220,14 +2145,14 @@
                         <button type="button" class="btn-section-back" onclick="closeAdminSection()">← Back to Apps</button>
                     </div>
 
-                    <!-- Super Users Management -->
+                    <!-- Super Users Management (Firebase Auth + Firestore Role Doc) -->
                     <div id="superUsersSection" style="display: none; width: 100%; margin-bottom: 15px;">
                         <div style="background: #faf5ff; border: 1px solid #d8b4fe; padding: 14px; border-radius: 8px; margin-bottom: 14px; width: 100%;">
-                            <strong style="color: #7e22ce; font-size: 0.92rem; display:block; margin-bottom:10px;" id="adminFormTitle">➕ Add Admin User</strong>
+                            <strong style="color: #7e22ce; font-size: 0.92rem; display:block; margin-bottom:10px;" id="adminFormTitle">➕ Add Admin User (Firebase Auth)</strong>
                             <input type="hidden" id="editAdminDocId">
                             <div class="form-group"><label>Admin Name</label><input type="text" id="newAdminName" class="form-control" placeholder="e.g. Vice Principal Office"></div>
-                            <div class="form-group"><label>Admin ID</label><input type="text" id="newAdminId" class="form-control" placeholder="Login ID"></div>
-                            <div class="form-group"><label>Password</label><input type="password" id="newAdminPass" class="form-control" placeholder="Password"></div>
+                            <div class="form-group"><label>Admin Email</label><input type="email" id="newAdminEmail" class="form-control" placeholder="editor@tdschoolnews.in"></div>
+                            <div class="form-group" id="fg-newAdminPass"><label>Initial Password (min 6 chars)</label><input type="password" id="newAdminPass" class="form-control" placeholder="Strong password"></div>
                             <div class="form-group">
                                 <label>Role</label>
                                 <select id="newAdminRole" class="form-control">
@@ -2242,12 +2167,13 @@
                                     <option value="inactive">🔴 Inactive</option>
                                 </select>
                             </div>
-                            <div style="display:flex; gap:8px;">
-                                <button type="button" class="btn-submit" style="background:#7e22ce; margin:0;" onclick="saveAdminUser()">Save Admin</button>
-                                <button type="button" class="btn-submit" style="background:#6b7280; margin:0; display:none;" id="cancelEditAdminBtn" onclick="resetAdminUserForm()">Cancel</button>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn-submit" style="background:#7e22ce; margin:0; flex:1;" onclick="saveAdminUser()">Save Admin</button>
+                                <button type="button" class="btn-submit" style="background:#0284c7; margin:0; flex:1; display:none;" id="sendResetEmailBtn" onclick="sendAdminResetEmail()">📧 Send Reset Email</button>
+                                <button type="button" class="btn-submit" style="background:#6b7280; margin:0; flex:1; display:none;" id="cancelEditAdminBtn" onclick="resetAdminUserForm()">Cancel</button>
                             </div>
                         </div>
-                        <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Existing Admins:</strong>
+                        <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Registered Admins:</strong>
                         <div id="superAdminListContainer" style="width: 100%;">Loading admins...</div>
                     </div>
 
@@ -2656,32 +2582,65 @@
 
 
     <script>
-        
-    // FIREBASE INITIALIZATION
+    // =========================================================================
+    // 1. FIREBASE INITIALIZATION — PASTE YOUR NEW PROJECT CONFIG BELOW
+    // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyDoPsAZ2mUwOfLi6AkQauATGQcFmGULiPY",
-  authDomain: "project-5056f7aa-ff5d-4a09-a4e.firebaseapp.com",
-  databaseURL: "https://project-5056f7aa-ff5d-4a09-a4e-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "project-5056f7aa-ff5d-4a09-a4e",
-  storageBucket: "project-5056f7aa-ff5d-4a09-a4e.firebasestorage.app",
-  messagingSenderId: "760583934023",
-  appId: "1:760583934023:web:89b12200fd235c6812a162",
-  measurementId: "G-JN02KD0F8H"
-};
+    apiKey: "AIzaSyBQIScPwks1NVIxbdNzt7bW8pmjrI5iJzE",
+    authDomain: "tdtti-live-portal.firebaseapp.com",
+    projectId: "tdtti-live-portal",
+    storageBucket: "tdtti-live-portal.firebasestorage.app",
+    messagingSenderId: "100788118353",
+    appId: "1:100788118353:web:a5896988fbb133a72a6970",
+    measurementId: "G-4LDMJW2WPQ"
+    };
 
     if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
     }
+    const auth = firebase.auth();
     const db = firebase.firestore();
 
-    let currentAdminRole = null; 
+    // =========================================================================
+    // 2. SECURITY HELPERS (XSS ESCAPING & SAFE URL VALIDATION)
+    // =========================================================================
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function isSafeMediaUrl(url) {
+        if (!url) return false;
+        const trimmed = String(url).trim();
+        if (!trimmed) return false;
+        if (/^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)) {
+            return true;
+        }
+        if (/^data:image\/svg\+xml/i.test(trimmed)) {
+            return false; // Reject untrusted SVG data URIs from user/DB input
+        }
+        try {
+            const parsed = new URL(trimmed, window.location.origin);
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    let currentAdminRole = null;
     let currentAdminName = "Admin Desk";
+    let currentAdminUid = null;
     let activeAdminUsers = [];
     let currentAdminMode = "create";
+    let isWebProtectionEnabled = true;
 
     const DEFAULT_PERSON_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23e5e7eb'/><circle cx='50' cy='38' r='18' fill='%239ca3af'/><path d='M50 62c-18 0-32 10-32 24v4h64v-4c0-14-14-24-32-24z' fill='%239ca3af'/></svg>";
     const PWA_LOGO_URL = new URL('./logo%20192.png', window.location.href).href;
-    let isWebProtectionEnabled = true;
+
     function openSameWindow(targetUrl) {
         window.location.href = targetUrl;
     }
@@ -2744,23 +2703,23 @@
     });
 
     document.addEventListener('keydown', (e) => {
+        if (document.getElementById('galleryLightboxModal')?.classList.contains('active')) {
+            if (e.key === 'Escape') closeGalleryLightbox();
+            else if (e.key === 'ArrowLeft') stepGalleryLightbox(-1);
+            else if (e.key === 'ArrowRight') stepGalleryLightbox(1);
+        }
         if (!isWebProtectionEnabled) return;
         const key = (e.key || '').toLowerCase();
         const mod = e.ctrlKey || e.metaKey;
 
-        // Block F12 and DevTools inspect shortcuts
         if (e.key === 'F12' || (mod && e.shiftKey && ['i', 'j', 'c', 'k'].includes(key))) {
             e.preventDefault();
             return;
         }
-
-        // Block View Source, Save, and Print
         if (mod && ['u', 's', 'p'].includes(key)) {
             e.preventDefault();
             return;
         }
-
-        // Block Copy, Cut, and Select All outside form inputs
         if (mod && ['c', 'x', 'a'].includes(key) && !isEditableTarget(e.target)) {
             e.preventDefault();
         }
@@ -2780,6 +2739,12 @@
         }, 250);
     }
 
+    function setYtProgress(percent) {
+        const bar = document.getElementById('yt-loader');
+        if (!bar) return;
+        bar.style.width = percent + '%';
+    }
+
     function finishYtLoader() {
         const bar = document.getElementById('yt-loader');
         if (!bar) return;
@@ -2792,14 +2757,6 @@
             }, 300);
         }, 200);
     }
-
-    function setYtProgress(percent) {
-        const bar = document.getElementById('yt-loader');
-        if (!bar) return;
-        bar.style.width = percent + '%';
-    }
-
-    
 
     let baseViewerCount = 28;
     function initLiveViewers() {
@@ -2814,47 +2771,6 @@
             baseViewerCount = Math.max(14, baseViewerCount + delta);
             el.innerText = baseViewerCount;
         }, 4500);
-    }
-
-    function openInAppBrowser(url, title = "Live Portal") {
-        const modal = document.getElementById('inAppBrowserModal');
-        const iframe = document.getElementById('inAppBrowserIframe');
-        const titleEl = document.getElementById('inAppBrowserTitle');
-        const urlEl = document.getElementById('inAppBrowserUrl');
-        const extLink = document.getElementById('inAppBrowserExternalLink');
-        const loader = document.getElementById('inAppBrowserLoader');
-
-        if (!modal || !iframe) return;
-
-        titleEl.innerText = title;
-        urlEl.innerText = url;
-        extLink.href = url;
-
-        loader.style.display = 'flex';
-        iframe.onload = function() {
-            loader.style.display = 'none';
-        };
-
-        iframe.src = url;
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeInAppBrowser() {
-        const modal = document.getElementById('inAppBrowserModal');
-        const iframe = document.getElementById('inAppBrowserIframe');
-        if (modal) modal.classList.remove('active');
-        if (iframe) iframe.src = 'about:blank';
-        document.body.style.overflow = '';
-    }
-
-    function refreshInAppBrowser() {
-        const iframe = document.getElementById('inAppBrowserIframe');
-        const loader = document.getElementById('inAppBrowserLoader');
-        if (iframe && iframe.src && iframe.src !== 'about:blank') {
-            if (loader) loader.style.display = 'flex';
-            iframe.src = iframe.src;
-        }
     }
 
     // MULTI-MEDIA LINK & PHOTO SLOTS
@@ -2872,7 +2788,7 @@
         row.id = rowId;
         row.style.cssText = 'display: flex; gap: 6px; align-items: center;';
         row.innerHTML = `
-            <input type="text" class="form-control media-link-input" placeholder="Paste YouTube, Facebook video link, or Direct URL" value="${initialVal}" oninput="updateLivePreview()">
+            <input type="text" class="form-control media-link-input" placeholder="Paste YouTube, Facebook video link, or Direct URL" value="${escapeHtml(initialVal)}" oninput="updateLivePreview()">
             <button type="button" onclick="removeMediaLinkSlot('${rowId}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:8px; padding:9px 12px; cursor:pointer; font-weight:bold;" title="Remove this link">✕</button>
         `;
         container.appendChild(row);
@@ -2911,7 +2827,7 @@
         `;
         container.appendChild(slotDiv);
 
-        if (existingMedia) {
+        if (existingMedia && isSafeMediaUrl(existingMedia)) {
             slotCompressedData[id] = existingMedia;
             showSlotPreview(id, existingMedia, "Existing Saved Photo");
             updateLivePreview();
@@ -2942,7 +2858,7 @@
         const wrap = document.getElementById(`previewWrap_${slotId}`);
         const img = document.getElementById(`previewImg_${slotId}`);
         const info = document.getElementById(`previewInfo_${slotId}`);
-        if (wrap && img) {
+        if (wrap && img && isSafeMediaUrl(src)) {
             img.src = src;
             if (info) info.innerText = infoText || "Spark Compressed Image";
             wrap.style.display = 'flex';
@@ -3054,7 +2970,7 @@
                 badge.style.background = '#dcfce7';
                 badge.style.color = '#166534';
                 badge.style.borderColor = '#86efac';
-                badge.innerHTML = `✅ <strong>Spark Ready:</strong> ${result.originalSizeKB} KB ➔ <strong>${result.compressedSizeKB} KB</strong> (${result.dimensions})`;
+                badge.innerHTML = `✅ <strong>Spark Ready:</strong> ${escapeHtml(result.originalSizeKB)} KB ➔ <strong>${escapeHtml(result.compressedSizeKB)} KB</strong> (${escapeHtml(result.dimensions)})`;
             }
 
             showSlotPreview(slotId, result.base64, `${result.compressedSizeKB} KB • ${result.dimensions}`);
@@ -3096,7 +3012,6 @@
 
         if (!postCard || !bdayCard || !setCard) return;
 
-        // 1. Bulk Birthdays Preview
         if (currentAdminMode === 'bulk_birthdays') {
             if (badgeEl) badgeEl.innerText = "BULK BIRTHDAYS";
             postCard.style.display = 'none';
@@ -3109,7 +3024,6 @@
             return;
         }
 
-        // 2. Bulk Today in History Preview
         if (currentAdminMode === 'bulk_today') {
             if (badgeEl) badgeEl.innerText = "BULK HISTORY";
             postCard.style.display = 'flex';
@@ -3140,7 +3054,6 @@
             return;
         }
 
-        // 3. Profile & Cover Photo Settings Preview
         if (currentAdminMode === 'settings') {
             if (badgeEl) badgeEl.innerText = "SETTINGS";
             postCard.style.display = 'none';
@@ -3152,21 +3065,23 @@
             const prevCover = document.getElementById('prevCoverImg');
             const prevProf = document.getElementById('prevProfileAvatar');
 
-            if (setKey === 'CoverPhoto' && uploadedImg) {
+            const safeCover = normalizeImageUrl(globalSettings["CoverPhoto"]);
+            const safeProf = normalizeImageUrl(globalSettings["ProfilePicture"]);
+
+            if (setKey === 'CoverPhoto' && uploadedImg && isSafeMediaUrl(uploadedImg)) {
                 prevCover.src = uploadedImg;
             } else {
-                prevCover.src = globalSettings["CoverPhoto"] || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='100%' height='100%' fill='%230866FF'/></svg>";
+                prevCover.src = safeCover || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'><rect width='100%' height='100%' fill='%230866FF'/></svg>";
             }
 
-            if (setKey === 'ProfilePicture' && uploadedImg) {
+            if (setKey === 'ProfilePicture' && uploadedImg && isSafeMediaUrl(uploadedImg)) {
                 prevProf.src = uploadedImg;
             } else {
-                prevProf.src = globalSettings["ProfilePicture"] || AUTHOR_PROFILES[0].avatar;
+                prevProf.src = safeProf || AUTHOR_PROFILES[0].avatar;
             }
             return;
         }
 
-        // 4. Create / Edit Mode Preview
         const sec = document.getElementById('sectionSelect') ? document.getElementById('sectionSelect').value : "Scrolling";
         const titleVal = document.getElementById('postTitle') ? document.getElementById('postTitle').value.trim() : "";
         const contentVal = document.getElementById('postContent') ? document.getElementById('postContent').value.trim() : "";
@@ -3174,7 +3089,6 @@
         const subSecVal = document.getElementById('subSectionSelect') ? document.getElementById('subSectionSelect').value : "";
         const dateVal = document.getElementById('customPostDate') ? document.getElementById('customPostDate').value.trim() : "";
 
-        // Birthdays Section Preview
         if (sec === "Birthdays") {
             if (badgeEl) badgeEl.innerText = "BIRTHDAYS";
             postCard.style.display = 'none';
@@ -3189,7 +3103,7 @@
             document.getElementById('prevBdayName').innerText = sName || "STUDENT NAME";
             document.getElementById('prevBdayClass').innerText = (sClass || sDiv) ? `${sClass}${sDiv}` : "CLASS - DIV";
 
-            if (bdayImg) {
+            if (bdayImg && isSafeMediaUrl(bdayImg)) {
                 document.getElementById('prevBdayImg').src = bdayImg;
             } else {
                 const sDocId = document.getElementById('selectedStudentDocId').value;
@@ -3197,7 +3111,7 @@
                 let existingImg = "";
                 if (stud) {
                     for (let k in stud) {
-                        if (['imagelink', 'image link', 'image', 'photo'].includes(k.toLowerCase())) { existingImg = stud[k]; break; }
+                        if (['imagelink', 'image link', 'image', 'photo'].includes(k.toLowerCase())) { existingImg = normalizeImageUrl(stud[k]); break; }
                     }
                 }
                 document.getElementById('prevBdayImg').src = existingImg || DEFAULT_PERSON_AVATAR;
@@ -3205,7 +3119,6 @@
             return;
         }
 
-        // Standard Post / Gallery / Scrolling Preview
         postCard.style.display = 'flex';
         bdayCard.style.display = 'none';
         setCard.style.display = 'none';
@@ -3245,7 +3158,7 @@
 
         const enteredLinks = Array.from(document.querySelectorAll('.media-link-input')).map(i => i.value.trim()).filter(Boolean);
         const uploadedImages = Object.values(slotCompressedData).filter(Boolean);
-        const allMedia = [...enteredLinks, ...uploadedImages];
+        const allMedia = [...enteredLinks, ...uploadedImages].map(u => normalizeImageUrl(u)).filter(Boolean);
         const mediaArea = document.getElementById('prevMediaArea');
 
         if (allMedia.length > 0) {
@@ -3334,13 +3247,13 @@
     ];
 
     const SECTIONS = ["Today", "Notice Board", "Birthdays", "Achievements", "Updates", "Appraisals", "Personalised Skills", "Academic", "Sports", "Fairs", "Kalothswom", "Gallery"];
-    const SHOW_SECTION_HEADS = false; 
 
     let globalPosts = [];
     let globalBirthdays = [];
     let globalSettings = {};
     let currentBdayViewStr = ""; 
     let currentTodayViewStr = "";
+    let adminsUnsub = null;
     
     function getTodayDateStr() {
         const now = new Date();
@@ -3366,9 +3279,9 @@
                 }
             }
             const cleanPhoto = normalizeImageUrl(rawImg);
-         if (cleanPhoto && cleanPhoto.indexOf('blank-profile') === -1 && cleanPhoto.indexOf('placeholder') === -1) {
-             validPhotos.push(cleanPhoto);
-         }
+            if (cleanPhoto && cleanPhoto.indexOf('blank-profile') === -1 && cleanPhoto.indexOf('placeholder') === -1) {
+                validPhotos.push(cleanPhoto);
+            }
         });
 
         if (validPhotos.length === 0) return null;
@@ -3390,7 +3303,7 @@
         initFirebaseRealtimeSync();
     });
 
-    // FIREBASE REAL-TIME SYNC
+    // FIREBASE REAL-TIME SYNC (Public Collections Only Until Super Admin Signs In)
     function initFirebaseRealtimeSync() {
         startYtLoader(30);
 
@@ -3421,30 +3334,13 @@
         });
 
         db.collection('settings').doc('global').onSnapshot((doc) => {
-            if (doc.exists) {
-                globalSettings = doc.data() || {};
-            } else {
-                globalSettings = {};
-            }
-            
+            globalSettings = doc.exists ? (doc.data() || {}) : {};
             const protectionState = globalSettings.webProtection !== undefined ? globalSettings.webProtection : true;
             applyWebProtectionState(protectionState);
-
             renderAll(globalPosts, globalSettings);
         }, (error) => {
             console.error("Firestore Settings Error:", error);
         });
-
-        db.collection('admins').onSnapshot((snapshot) => {
-            activeAdminUsers = [];
-            snapshot.forEach((doc) => {
-                activeAdminUsers.push({ id: doc.id, ...doc.data() });
-            });
-            if (currentAdminRole === 'superadmin') {
-                renderSuperAdminUsers();
-                renderSuperAdminActivity();
-            }
-        }, (error) => {});
 
         db.collection('school_radio').onSnapshot((snapshot) => {
             radioFirestoreErrorMsg = "";
@@ -3462,10 +3358,34 @@
             tryAutoPlayRadioOnLoad();
         }, (error) => {
             console.error("Firestore Radio Error:", error);
-            radioFirestoreErrorMsg = error.message || "Permission denied on school_radio collection.";
+            radioFirestoreErrorMsg = error.message || "Could not load radio tracks.";
             renderRadioPlaylist();
             renderAdminRadioList();
         });
+    }
+
+    function startSuperAdminCollectionsListener() {
+        stopSuperAdminCollectionsListener();
+        adminsUnsub = db.collection('admins').onSnapshot((snapshot) => {
+            activeAdminUsers = [];
+            snapshot.forEach((doc) => {
+                activeAdminUsers.push({ id: doc.id, ...doc.data() });
+            });
+            if (currentAdminRole === 'superadmin') {
+                renderSuperAdminUsers();
+                renderSuperAdminActivity();
+            }
+        }, (error) => {
+            console.warn("Admins listener:", error.message);
+        });
+    }
+
+    function stopSuperAdminCollectionsListener() {
+        if (adminsUnsub) {
+            adminsUnsub();
+            adminsUnsub = null;
+        }
+        activeAdminUsers = [];
     }
 
     function normalizeImageUrl(rawUrl) {
@@ -3473,24 +3393,20 @@
         let clean = String(rawUrl).trim();
         if (!clean || ['null', 'undefined', 'none', 'n/a', '-'].includes(clean.toLowerCase())) return "";
 
-        // 1. Extract URL if wrapped inside <img src="..."> or quotes
         const srcMatch = clean.match(/src=["']([^"']+)["']/i);
         if (srcMatch) clean = srcMatch[1].trim();
         clean = clean.replace(/^["']|["']$/g, '').trim();
 
-        // 2. Clean whitespace/newlines inside Base64 data URIs and validate payload
-        if (/^data:image\//i.test(clean)) {
+        if (/^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(clean)) {
             clean = clean.replace(/\s+/g, '');
             const commaIdx = clean.indexOf(',');
             if (commaIdx === -1 || clean.length <= commaIdx + 10) return "";
             return clean;
         }
 
-        // 3. Auto-prefix raw JPEG/PNG Base64 strings missing the data:image header
         if (/^\/9j\//.test(clean)) return `data:image/jpeg;base64,${clean}`;
         if (/^iVBORw0KGgo/.test(clean)) return `data:image/png;base64,${clean}`;
 
-        // 4. Convert Google Drive share/view/uc links into direct displayable thumbnail URLs
         let driveId = "";
         const dMatch1 = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
         const dMatch2 = clean.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
@@ -3500,16 +3416,14 @@
             return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
         }
 
-        // 5. Encode stray spaces in external URLs
         clean = clean.replace(/ /g, '%20');
-        return clean;
+        return isSafeMediaUrl(clean) ? clean : "";
     }
 
     function handleSimpleImgError(img, mode) {
         if (!img) return;
         const src = img.getAttribute('src') || '';
 
-        // Retry once by upgrading http:// to https://
         if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
             img.dataset.upgradedHttps = '1';
             img.src = src.replace(/^http:\/\//i, 'https://');
@@ -3545,17 +3459,15 @@
                     }
                 }
             } else {
-                const isGalleryCard = Boolean(postEl && (postEl.closest('#grid-Gallery') || postEl.getAttribute('data-section') === 'Gallery'));
+                const isGalleryCard = Boolean(postEl && (postEl.closest('#grid-Gallery') || postEl.closest('#grid-Gallery-Videos') || postEl.getAttribute('data-section') === 'Gallery'));
                 const hasText = Boolean(postEl && (
                     (postEl.querySelector('.fb-content p') && postEl.querySelector('.fb-content p').innerText.trim() !== '') ||
                     (postEl.querySelector('.fb-content h3') && postEl.querySelector('.fb-content h3').innerText.trim() !== '')
                 ));
 
                 if (hasText && !isGalleryCard) {
-                    // Post has text/title: remove only the empty media wrapper
                     if (fbMedia) fbMedia.remove();
                 } else {
-                    // Media-only / Gallery card: remove the entire card so no empty/unavailable box shows
                     if (postEl) postEl.remove();
                 }
             }
@@ -3566,7 +3478,6 @@
         if (!img) return;
         const src = img.getAttribute('src') || '';
 
-        // Retry once by upgrading http:// to https://
         if (/^http:\/\//i.test(src) && !img.dataset.upgradedHttps) {
             img.dataset.upgradedHttps = '1';
             img.src = src.replace(/^http:\/\//i, 'https://');
@@ -3597,7 +3508,6 @@
                 if (rawStr.startsWith('data:image')) {
                     list = [rawStr];
                 } else {
-                    // Only split on newlines or commas followed by a new URL/data URI
                     list = rawStr.split(/\n+|,(?=\s*(?:https?:\/\/|data:image|<iframe|<blockquote))/i).map(s => s.trim()).filter(Boolean);
                 }
             }
@@ -3618,17 +3528,33 @@
         return [...new Set(list.map(u => normalizeImageUrl(u)).filter(Boolean))];
     }
 
+    function extractYtVideoId(url) {
+        if (!url) return null;
+        let clean = String(url).trim();
+        const matchSrc = clean.match(/src=["']([^"']+)["']/i);
+        if (matchSrc) clean = matchSrc[1];
+
+        let rawId = '';
+        if (clean.includes('youtu.be/')) rawId = clean.split('youtu.be/')[1].split(/[?&#]/)[0];
+        else if (clean.includes('youtube.com/shorts/')) rawId = clean.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
+        else if (clean.includes('youtube.com/live/')) rawId = clean.split('youtube.com/live/')[1].split(/[?&#]/)[0];
+        else if (clean.includes('/embed/')) rawId = clean.split('/embed/')[1].split(/[?&#]/)[0];
+        else if (clean.includes('v=')) rawId = clean.split('v=')[1].split(/[&#]/)[0];
+
+        return /^[A-Za-z0-9_-]{6,20}$/.test(rawId) ? rawId : null;
+    }
+
     function getYouTubeEmbedUrl(url) {
         const id = extractYtVideoId(url);
         return id ? `https://www.youtube.com/embed/${id}` : null;
     }
 
     function getFacebookEmbedInfo(url) {
-        let clean = url.trim();
+        let clean = String(url || '').trim();
         let matchSrc = clean.match(/src=["']([^"']+)["']/i);
         if (matchSrc) clean = matchSrc[1];
+        if (!isSafeMediaUrl(clean)) return null;
 
-        // Read explicit width & height if present in Facebook embed URL/snippet
         let wMatch = clean.match(/[?&]width=(\d+)/i);
         let hMatch = clean.match(/[?&]height=(\d+)/i);
         let ratio = (wMatch && hMatch && Number(hMatch[1]) > 0)
@@ -3639,10 +3565,10 @@
         const isVertical = isForcedPortrait || (ratio !== null && ratio < 0.95);
         const cleanHref = clean.replace(/#(vertical|portrait|landscape)$/i, '');
 
-        if (clean.includes('facebook.com/plugins/video.php')) {
+        if (/^https:\/\/(?:www\.)?facebook\.com\/plugins\/video\.php/i.test(clean)) {
             return { type: 'video', isVertical, ratio: ratio || (isVertical ? 9/16 : 16/9), embedUrl: clean };
         }
-        if (clean.includes('facebook.com/plugins/post.php')) {
+        if (/^https:\/\/(?:www\.)?facebook\.com\/plugins\/post\.php/i.test(clean)) {
             return { type: 'post', isVertical: false, ratio: 4/3, embedUrl: clean };
         }
         if (clean.includes('facebook.com') || clean.includes('fb.watch') || clean.includes('fb.com')) {
@@ -3666,7 +3592,7 @@
     }
 
     function getInstagramEmbedInfo(url) {
-        let clean = url.trim();
+        let clean = String(url || '').trim();
         const permaMatch = clean.match(/data-instgrm-permalink=["']([^"']+)["']/i);
         if (permaMatch) clean = permaMatch[1];
         const srcMatch = clean.match(/src=["']([^"']+)["']/i);
@@ -3692,7 +3618,6 @@
         const grid = itemWrap.closest('.multi-media-grid');
         const isSingle = grid && grid.classList.contains('count-1');
 
-        // Lock portrait ratio for /shorts/ or #portrait URLs even if oEmbed returns 16:9
         const lockedVertical = itemWrap.dataset.forcedVertical === '1';
         const effectiveRatio = (lockedVertical && ratio >= 0.95) ? (9 / 16) : ratio;
         const isPortrait = lockedVertical || effectiveRatio < 0.95;
@@ -3700,12 +3625,10 @@
         if (isPortrait) itemWrap.classList.add('is-vertical');
         else itemWrap.classList.remove('is-vertical');
 
-        if (!isSingle) return; // Multi-grid stays uniform 1:1 tiles
+        if (!isSingle) return;
 
-        // Resize container to exact original video ratio (100% viewable, zero black bars)
         itemWrap.style.aspectRatio = String(effectiveRatio);
 
-        // Tall-iframe technique: keep width 100% and height +240px so YouTube's More/Slider/Title sit outside
         const holder = itemWrap.querySelector('.yt-clean-iframe-holder');
         const iframe = itemWrap.querySelector('iframe');
         const applyCleanDims = (el) => {
@@ -3744,7 +3667,6 @@
         } catch(e) {}
     }
 
-    // Match Facebook plugins/video.php ?width=&height= to the actual rendered iframe size on any device
     function syncFbVideoEmbedSizes() {
         document.querySelectorAll('.multi-media-item.is-fb-video iframe').forEach(iframe => {
             const w = Math.round(iframe.offsetWidth);
@@ -3764,7 +3686,6 @@
         });
     }
 
-       
     function detectImageOrientation(img) {
         if (!img || !img.naturalWidth || !img.naturalHeight) return;
         const itemWrap = img.closest('.multi-media-item.is-image');
@@ -3819,7 +3740,7 @@
 
     function renderMedia(mediaInput) {
         let items = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
-        items = items.filter(u => u && String(u).trim() !== '');
+        items = items.filter(u => u && String(u).trim() !== '' && isSafeMediaUrl(u));
         if (items.length === 0) return '';
 
         const countClass = items.length <= 5 ? `count-${items.length}` : 'count-more';
@@ -3830,31 +3751,26 @@
                     let clean = String(url).trim();
                     let isVerticalHint = /\/shorts\/|\/reel\/|\/share\/r\/|#vertical|#portrait/i.test(clean);
 
-                    // 1. YouTube (Auto-resizes via oEmbed + Shorts Lock + Play/Pause ONLY)
-                    let ytUrl = getYouTubeEmbedUrl(clean);
-                    if (ytUrl) {
-                        const vidId = extractYtVideoId(clean);
-                        if (vidId) {
-                            const uid = 'ytfeed_' + (++ytFeedCounter);
-                            const ytClass = isVerticalHint ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
-                            const forcedAttr = isVerticalHint ? 'data-forced-vertical="1"' : '';
-                            setTimeout(() => detectYouTubeOriginalRatio(uid, vidId), 0);
-                            return `
-                            <div class="${ytClass}" ${forcedAttr}>
-                                <div class="yt-clean-player" id="${uid}" data-ytid="${vidId}">
-                                    <img class="yt-clean-poster" src="https://img.youtube.com/vi/${vidId}/hqdefault.jpg" alt="Video" referrerpolicy="no-referrer" decoding="async" onerror="handleYtPosterFallback(this, '${vidId}')">
-                                    <div class="yt-clean-iframe-holder" id="${uid}_frame"></div>
-                                    <div class="yt-clean-shield" onclick="toggleFeedYtVideo('${uid}')">
-                                        <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
-                                            <i class="fa-solid fa-play"></i>
-                                        </button>
-                                    </div>
+                    const vidId = extractYtVideoId(clean);
+                    if (vidId) {
+                        const uid = 'ytfeed_' + (++ytFeedCounter);
+                        const ytClass = isVerticalHint ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
+                        const forcedAttr = isVerticalHint ? 'data-forced-vertical="1"' : '';
+                        setTimeout(() => detectYouTubeOriginalRatio(uid, vidId), 0);
+                        return `
+                        <div class="${ytClass}" ${forcedAttr}>
+                            <div class="yt-clean-player" id="${uid}" data-ytid="${escapeHtml(vidId)}">
+                                <img class="yt-clean-poster" src="https://img.youtube.com/vi/${escapeHtml(vidId)}/hqdefault.jpg" alt="Video" referrerpolicy="no-referrer" decoding="async" onerror="handleYtPosterFallback(this, '${escapeHtml(vidId)}')">
+                                <div class="yt-clean-iframe-holder" id="${uid}_frame"></div>
+                                <div class="yt-clean-shield" onclick="toggleFeedYtVideo('${uid}')">
+                                    <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
+                                        <i class="fa-solid fa-play"></i>
+                                    </button>
                                 </div>
-                            </div>`;
-                        }
+                            </div>
+                        </div>`;
                     }
 
-                    // 2. Facebook (NO allowfullscreen attribute & NO picture-in-picture)
                     let fbInfo = getFacebookEmbedInfo(clean);
                     if (fbInfo) {
                         if (fbInfo.type === 'video') {
@@ -3862,32 +3778,30 @@
                             const fbRatioStyle = (items.length === 1 && fbInfo.ratio) ? `style="aspect-ratio:${fbInfo.ratio};"` : '';
                             return `
                             <div class="${fbClass}" ${fbRatioStyle}>
-                                <iframe src="${fbInfo.embedUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
+                                <iframe src="${escapeHtml(fbInfo.embedUrl)}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
                                 <div class="embed-edge-guard-top"></div>
                                 <div class="embed-edge-guard-bottom"></div>
                             </div>`;
                         }
                         return `
                         <div class="multi-media-item is-fb-post">
-                            <iframe src="${fbInfo.embedUrl}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
+                            <iframe src="${escapeHtml(fbInfo.embedUrl)}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
                             <div class="embed-static-shield"></div>
                         </div>`;
                     }
 
-                    // 3. Instagram (NO allowfullscreen attribute)
                     let igInfo = getInstagramEmbedInfo(clean);
                     if (igInfo) {
                         const igClass = igInfo.isReel ? 'multi-media-item is-insta is-vertical' : 'multi-media-item is-insta';
                         return `
                         <div class="${igClass}">
-                            <iframe src="${igInfo.embedUrl}" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media"></iframe>
+                            <iframe src="${escapeHtml(igInfo.embedUrl)}" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media"></iframe>
                             ${igInfo.isReel
                                 ? '<div class="embed-edge-guard-top"></div><div class="embed-edge-guard-bottom"></div>'
                                 : '<div class="embed-static-shield"></div>'}
                         </div>`;
                     }
 
-                    // 4. Direct HTML5 Video (Play/Pause ONLY; no native controls/speed/volume/fullscreen/resize)
                     if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean)) {
                         const vidUid = 'mp4feed_' + (++ytFeedCounter);
                         const mp4Class = isVerticalHint ? 'multi-media-item is-video is-vertical' : 'multi-media-item is-video';
@@ -3895,7 +3809,7 @@
                         <div class="${mp4Class}">
                             <div class="yt-clean-player" id="${vidUid}">
                                 <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')" onerror="handlePostVideoError(this)">
-                                    <source src="${clean}" onerror="handlePostVideoError(this)">
+                                    <source src="${escapeHtml(clean)}" onerror="handlePostVideoError(this)">
                                 </video>
                                 <div class="yt-clean-shield" onclick="toggleHtml5FeedVideo('${vidUid}')">
                                     <button type="button" class="yt-only-playpause-btn" aria-label="Play or Pause Video">
@@ -3906,10 +3820,9 @@
                         </div>`;
                     }
 
-                    // 5. Standard Image
                     const safeImgUrl = normalizeImageUrl(clean);
                     if (!safeImgUrl) return '';
-                    return `<div class="multi-media-item is-image"><img src="${safeImgUrl}" referrerpolicy="no-referrer" decoding="async" onload="detectImageOrientation(this)" onerror="handlePostImageError(this)"></div>`;
+                    return `<div class="multi-media-item is-image"><img src="${escapeHtml(safeImgUrl)}" referrerpolicy="no-referrer" decoding="async" onload="detectImageOrientation(this)" onerror="handlePostImageError(this)"></div>`;
                 }).join('')}
             </div>
         `;
@@ -3923,7 +3836,7 @@
         if (!img) return;
         if (!img.dataset.triedMq) {
             img.dataset.triedMq = '1';
-            img.src = `https://i.ytimg.com/vi/${vidId}/mqdefault.jpg`;
+            img.src = `https://i.ytimg.com/vi/${encodeURIComponent(vidId)}/mqdefault.jpg`;
             return;
         }
         img.onerror = null;
@@ -3945,7 +3858,6 @@
                     const st = feedYtPlayers[id].player.getPlayerState();
                     if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
                         clearInterval(feedYtPlayers[id].revealTimer);
-                        // Cover iframe at 0ms BEFORE pausing so "More videos" never flashes
                         el.classList.remove('is-playing');
                         el.classList.add('is-paused');
                         const ic = el.querySelector('.yt-only-playpause-btn i');
@@ -4000,7 +3912,6 @@
 
         if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
             clearInterval(entry.revealTimer);
-            // Snap opaque poster on at 0ms BEFORE YouTube pauses
             wrap.classList.remove('is-playing');
             wrap.classList.add('is-paused');
             if (btnIcon) btnIcon.className = 'fa-solid fa-play';
@@ -4011,8 +3922,6 @@
             entry.player.playVideo();
         }
     }
-
-    
 
     function mountCleanFeedYtPlayer(uid, vidId) {
         if (feedYtPlayers[uid]) return;
@@ -4043,7 +3952,6 @@
                 onReady: (event) => {
                     if (!feedYtPlayers[uid]) return;
                     feedYtPlayers[uid].ready = true;
-                    // Re-apply detected ratio once YT replaces the holder div with an iframe
                     if (ytAspectCache[vidId]) {
                         const itemWrap = document.getElementById(uid)?.closest('.multi-media-item.is-video');
                         applyYouTubeRatioToItem(itemWrap, ytAspectCache[vidId]);
@@ -4091,8 +3999,6 @@
         });
     }
 
-    
-
     function renderAll(postsData, settingsData) {
         const container = document.getElementById('main-content');
         
@@ -4120,20 +4026,18 @@
             profileEl.src = normalizeImageUrl(profileImg) || defaultLogo;
         }
 
-        // Ticker Notices
         const notices = postsData.filter(i => i.Section === "Scrolling");
         if (notices.length > 0) {
-            document.getElementById('live-ticker-text').innerText = notices.map(n => `🔴 ${n.Content || n.Title}`).join("   |   ");
+            document.getElementById('live-ticker-text').innerText = notices.map(n => `🔴 ${n.Content || n.Title || ''}`).join("   |   ");
         } else {
             document.getElementById('live-ticker-text').innerText = "";
         }
 
-        // Section Filter Options (Preserving active selection + syncing custom dropdown)
         const secFilterEl = document.getElementById('sectionFilter');
         const prevSelectedSec = secFilterEl ? secFilterEl.value : 'All';
         let filterHtml = '<option value="All">All Sections</option>';
         SECTIONS.filter(s => s !== "Scrolling").forEach(sec => {
-            filterHtml += `<option value="${sec}">${sec}</option>`;
+            filterHtml += `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`;
         });
         if (secFilterEl) {
             secFilterEl.innerHTML = filterHtml;
@@ -4167,7 +4071,7 @@
             <div class="fb-post" style="padding:0; margin-bottom:0;">
                 <div class="bday-nav">
                     <button onclick="changeBday(-1)">&lt;</button>
-                    <h3 id="bday-display-title" style="margin:0; font-size:0.95rem; text-transform:uppercase;">${getFormattedDateDisplay(currentBdayViewStr)}</h3>
+                    <h3 id="bday-display-title" style="margin:0; font-size:0.95rem; text-transform:uppercase;">${escapeHtml(getFormattedDateDisplay(currentBdayViewStr))}</h3>
                     <button onclick="changeBday(1)">&gt;</button>
                 </div>
                 <h4 style="text-align:center; color:var(--accent-red); margin: 6px 0 2px 0; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; font-size:0.88rem;">Happy Birthday</h4>
@@ -4184,7 +4088,7 @@
             <div class="fb-post" style="padding:0; margin-bottom: 0;">
                 <div class="bday-nav">
                     <button onclick="changeToday(-1)">&lt;</button>
-                    <h3 id="today-display-title" style="margin:0; font-size:0.95rem; text-transform:uppercase;">${currentTodayViewStr.replace(/:/g, '/')}</h3>
+                    <h3 id="today-display-title" style="margin:0; font-size:0.95rem; text-transform:uppercase;">${escapeHtml(currentTodayViewStr.replace(/:/g, '/'))}</h3>
                     <button onclick="changeToday(1)">&gt;</button>
                 </div>
                 <h4 style="text-align:center; color:var(--accent-blue); margin: 6px 0 2px 0; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; font-size:0.88rem;">Today in History</h4>
@@ -4194,7 +4098,7 @@
             </div>
         </div>`;
 
-        // 4. FOURTH: MAIN FEED (Excluding Scrolling, Today, Gallery)
+        // 4. FOURTH: MAIN FEED (60% Desktop Column)
         const feedPosts = postsData.filter(p => p.Section !== "Scrolling" && p.Section !== "Today" && p.Section !== "Gallery");
         feedPosts.sort((a, b) => {
             let timeA = parseCustomDate(a.Timestamp);
@@ -4211,7 +4115,7 @@
             ${feedPosts.map(item => renderPostCardHtml(item)).join('')}
         </div>`;
 
-        // 5. LAST: PHOTO GALLERY (All published images, photos & videos across all sections, newest posted first)
+        // 5. GALLERY (4 Images in a Row + Videos)
         const getPostedOrderMs = (item) => {
             if (item && item.createdAt) {
                 if (typeof item.createdAt.toMillis === 'function') return item.createdAt.toMillis();
@@ -4259,9 +4163,7 @@
                     🖼️ Gallery
                 </h3>
             </div>
-            <div class="gallery-grid-4" id="grid-Gallery">
-                ${galleryImageTilesHtml}
-            </div>
+            <div class="gallery-grid-4" id="grid-Gallery">${galleryImageTilesHtml}</div>
             ${galleryVideoCardsHtml ? `<div class="cards-grid" id="grid-Gallery-Videos">${galleryVideoCardsHtml}</div>` : ''}
         </div>`;
 
@@ -4311,8 +4213,6 @@
         }
     }
 
-    // Session-stable random weights so posts appear in a random order on each visit
-    // without re-shuffling under your cursor when reactions/comments update live
     const featuredRandomWeights = {};
     let featuredBalanceTimer = null;
     let featuredResizeObserver = null;
@@ -4339,7 +4239,6 @@
         const rawHtml = renderPostCardHtml(item, false);
         const origId = `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
         const featId = `featured-${item.id}`;
-        // Give the sidebar card a unique DOM ID & popup ID to avoid ID collisions with the 60% column
         return rawHtml
             .replace(`id="${origId}"`, `id="${featId}"`)
             .replace(`toggleReactionPopup('${origId}')`, `toggleReactionPopup('${featId}')`)
@@ -4378,7 +4277,6 @@
                 return;
             }
 
-            // Determine active search/section filter so featured cards match current view
             const textInput = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
             const selectedSection = document.getElementById('sectionFilter')?.value || 'All';
             const filteredPool = pool.filter(item => {
@@ -4398,14 +4296,12 @@
             featuredSec.style.display = 'flex';
             const targetBottom = lastMainPost.getBoundingClientRect().bottom;
 
-            // If pool changed due to search/filter, reset grid to re-fit cleanly
             const activePoolKey = filteredPool.map(p => p.id).join(',');
             if (featuredGrid.dataset.poolKey !== activePoolKey) {
                 featuredGrid.innerHTML = '';
                 featuredGrid.dataset.poolKey = activePoolKey;
             }
 
-            // 1. Trim any trailing featured cards that now extend past the last 60% post
             while (featuredGrid.lastElementChild) {
                 const lastFeatBottom = featuredGrid.lastElementChild.getBoundingClientRect().bottom;
                 if (lastFeatBottom > targetBottom + 6) {
@@ -4415,7 +4311,6 @@
                 }
             }
 
-            // 2. Append random featured posts only while they fit above/level with the last 60% post
             const mountedCount = featuredGrid.children.length;
             const maxCards = Math.min(filteredPool.length, 15);
             for (let i = mountedCount; i < maxCards; i++) {
@@ -4426,7 +4321,6 @@
 
                 featuredGrid.appendChild(cardEl);
 
-                // Re-balance when images inside this featured card finish loading
                 cardEl.querySelectorAll('img').forEach(img => {
                     if (!img.complete) {
                         img.addEventListener('load', () => scheduleFeaturedBalance(120), { once: true });
@@ -4441,7 +4335,6 @@
                 }
             }
 
-            // Hide section completely if not even 1 featured post fits before the 60% column ends
             if (featuredGrid.children.length === 0) {
                 featuredSec.style.display = 'none';
             } else {
@@ -4463,7 +4356,6 @@
         const sidebar = document.getElementById('sidebarWidgetsArea');
         if (!mainFeed || !sidebar) return;
 
-        // Re-balance as images/videos inside the 60% column or gallery finish loading
         mainFeed.querySelectorAll('img').forEach(img => {
             if (!img.complete) {
                 img.addEventListener('load', () => scheduleFeaturedBalance(140), { once: true });
@@ -4477,7 +4369,7 @@
                 if (!isBalancingFeatured) scheduleFeaturedBalance(150);
             });
             featuredResizeObserver.observe(mainFeed);
-            ['Gallery', 'Birthdays', 'sidebarEditorialBoard'].forEach(id => {
+            ['Gallery', 'Birthdays', 'Today', 'sidebarEditorialBoard'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) featuredResizeObserver.observe(el);
             });
@@ -4511,8 +4403,8 @@
         let displayDate = rawDate.replace(/:/g, '/'); 
         let authorName = item.Author || "TDTTI THURAVOOR";
         let author = AUTHOR_PROFILES.find(a => a.name === authorName) || AUTHOR_PROFILES[0];
-        let subSecAttr = item.SubSection ? `data-subsection="${item.SubSection}"` : `data-subsection="Other"`;
-        let secAttr = `data-section="${item.Section || ''}"`;
+        let subSecAttr = item.SubSection ? `data-subsection="${escapeHtml(item.SubSection)}"` : `data-subsection="Other"`;
+        let secAttr = `data-section="${escapeHtml(item.Section || '')}"`;
         let timeAgoStr = getPostTimeAgo(item.Timestamp);
         
         let reacts = {like:0, love:0, clap:0};
@@ -4522,9 +4414,11 @@
         let shares = parseInt(item.Shares) || 0;
         
         let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
+        let safeDocId = escapeHtml(item.id);
+        let safeSecClean = escapeHtml((item.Section || 'post').replace(/[^A-Za-z0-9_-]/g, ''));
         let postIdStr = isGalleryView
-            ? `post-GalleryItem-${item.id}`
-            : `post-${(item.Section || 'post').replace(/\s/g, '')}-${item.id}`;
+            ? `post-GalleryItem-${safeDocId}`
+            : `post-${safeSecClean}-${safeDocId}`;
         let myReaction = userReactions[postIdStr]; 
         let cleanTitle = (item.Title || "").trim();
         let cleanContent = (item.Content || "").trim();
@@ -4536,28 +4430,25 @@
         let hasTextBlock = Boolean((showTitle && cleanTitle) || (showContent && cleanContent));
         let hiddenClass = (!isGalleryView && item.Section === "Today") ? 'is-hidden' : '';
 
-        let safeSearchText = `${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`
-            .replace(/"/g, '&quot;')
-            .toLowerCase();
-
+        let safeSearchText = escapeHtml(`${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`.toLowerCase());
         const mediaList = getMediaItems(item);
 
         return `
-        <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${rawDate}" data-searchtext="${safeSearchText}" id="${postIdStr}" data-docid="${item.id}">
+        <div class="fb-post ${hiddenClass}" ${secAttr} ${subSecAttr} data-date="${escapeHtml(rawDate)}" data-searchtext="${safeSearchText}" id="${postIdStr}" data-docid="${safeDocId}">
             ${showHeader ? `
             <div class="fb-header">
-                <img src="${author.avatar}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                <img src="${escapeHtml(author.avatar)}" class="fb-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                 <div class="fb-header-info">
-                    <strong>${author.name} <span class="post-sec-pill">• ${item.Section}${item.SubSection ? ' (' + item.SubSection + ')' : ''}</span></strong>
-                    <span>${displayDate} • <b style="color:var(--accent-blue);">${timeAgoStr}</b></span>
+                    <strong>${escapeHtml(author.name)} <span class="post-sec-pill">• ${escapeHtml(item.Section)}${item.SubSection ? ' (' + escapeHtml(item.SubSection) + ')' : ''}</span></strong>
+                    <span>${escapeHtml(displayDate)} • <b style="color:var(--accent-blue);">${escapeHtml(timeAgoStr)}</b></span>
                 </div>
             </div>` : ''}
             ${hasTextBlock ? `
             <div class="fb-content">
-                ${(showTitle && cleanTitle) ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${cleanTitle}</h3>` : ''}
+                ${(showTitle && cleanTitle) ? `<h3 class="post-title-share" style="${!showHeader ? 'margin-top:10px;' : ''}">${escapeHtml(cleanTitle)}</h3>` : ''}
                 ${(showContent && cleanContent) ? `
-                    <p class="post-desc-text is-clamped">${cleanContent}</p>
-                    <button type="button" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">Show more</button>
+                    <p class="post-desc-text is-clamped">${escapeHtml(cleanContent)}</p>
+                    <button type="button" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">more</button>
                 ` : ''}
             </div>` : ''}
             ${mediaList.length > 0 ? `<div class="fb-media">${renderMedia(mediaList)}</div>` : ''}
@@ -4565,14 +4456,14 @@
             <div class="social-bar">
                 <div class="social-left-group">
                     <div class="reaction-container">
-                        <button class="social-btn main-react-btn ${myReaction ? 'reacted-'+myReaction : ''}" onclick="toggleReactionPopup('${postIdStr}')">
+                        <button class="social-btn main-react-btn ${myReaction ? 'reacted-' + escapeHtml(myReaction) : ''}" onclick="toggleReactionPopup('${postIdStr}')">
                             ${myReaction === 'love' ? '❤️' : myReaction === 'clap' ? '👏' : '👍'} 
-                            <span class="total-count">${(reacts.like || 0) + (reacts.love || 0) + (reacts.clap || 0)}</span>
+                            <span class="total-count">${(Number(reacts.like) || 0) + (Number(reacts.love) || 0) + (Number(reacts.clap) || 0)}</span>
                         </button>
                         <div class="reaction-popup" id="popup-${postIdStr}">
-                            <span class="reaction-option" onclick="doReaction(this, '${item.id}', 'posts', 'like')" title="Like">👍</span>
-                            <span class="reaction-option" onclick="doReaction(this, '${item.id}', 'posts', 'love')" title="Love">❤️</span>
-                            <span class="reaction-option" onclick="doReaction(this, '${item.id}', 'posts', 'clap')" title="Applaud">👏</span>
+                            <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'posts', 'like')" title="Like">👍</span>
+                            <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'posts', 'love')" title="Love">❤️</span>
+                            <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'posts', 'clap')" title="Applaud">👏</span>
                         </div>
                     </div>
 
@@ -4581,7 +4472,7 @@
                         <span>${comments.length}</span>
                     </button>
                     
-                    <button class="social-btn" onclick="sharePost(this, '${item.id}', 'posts')" title="Share Image">
+                    <button class="social-btn" onclick="sharePost(this, '${safeDocId}', 'posts')" title="Share Image">
                         <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
                         <span>${shares}</span>
                     </button>
@@ -4591,19 +4482,19 @@
             <div class="comments-section">
                 <div class="comment-list">
                     ${comments.map(c => `
-                        <div class="comment-item" id="comment-${c.id}">
-                            <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                        <div class="comment-item" id="comment-${escapeHtml(c.id)}">
+                            <img src="${escapeHtml(isSafeMediaUrl(c.avatar) ? c.avatar : DEFAULT_PERSON_AVATAR)}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                             <div class="c-bubble">
-                                <strong>${c.name} <span>${timeAgo(c.date)}</span></strong>
-                                <p>${c.text}</p>
+                                <strong>${escapeHtml(c.name)} <span>${escapeHtml(timeAgo(c.date))}</span></strong>
+                                <p>${escapeHtml(c.text)}</p>
                             </div>
                         </div>
                     `).join('')}
                 </div>
                 <div class="add-comment-box">
-                    <input type="text" class="c-input-name" placeholder="Your Name (Optional)">
-                    <textarea class="c-input-text" rows="1" placeholder="Write a comment..."></textarea>
-                    <button onclick="postInstantComment(this, '${item.id}', 'posts')">Post</button>
+                    <input type="text" class="c-input-name" placeholder="Your Name (Optional)" maxlength="50">
+                    <textarea class="c-input-text" rows="1" placeholder="Write a comment..." maxlength="500"></textarea>
+                    <button onclick="postInstantComment(this, '${safeDocId}', 'posts')">Post</button>
                 </div>
             </div>
         </div>`;
@@ -4637,13 +4528,9 @@
             const contentBox = p.closest('.fb-content');
             const btn = contentBox ? contentBox.querySelector('.post-read-more-btn') : null;
             if (!btn) return;
-
-            // Wait until post is actually visible (e.g. Today history / search results)
             if (p.offsetParent === null) return;
 
             const wasExpanded = p.dataset.expanded === 'true';
-
-            // Measure overflow in clamped state
             p.classList.add('is-clamped');
             const isOverflowing = p.scrollHeight > (p.clientHeight + 2);
 
@@ -4659,37 +4546,11 @@
                 p.classList.remove('is-clamped');
                 p.dataset.expanded = 'false';
                 btn.classList.add('hidden');
-                btn.innerText = 'Show more';
+                btn.innerText = 'more';
             }
         });
     }
 
-    function toggleInlineSectionPosts(wrapperId, btn) {
-        const wrapper = document.getElementById(wrapperId);
-        if (!wrapper) return;
-        const hiddenPosts = wrapper.querySelectorAll('.is-hidden, .show-post');
-        const isCurrentlyExpanded = btn.getAttribute('data-expanded') === 'true';
-
-        if (!isCurrentlyExpanded) {
-            hiddenPosts.forEach(p => {
-                p.classList.remove('is-hidden');
-                p.classList.add('show-post');
-            });
-            btn.setAttribute('data-expanded', 'true');
-            btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></svg>`;
-        } else {
-            hiddenPosts.forEach((p, idx) => {
-                if (idx > 0) {
-                    p.classList.add('is-hidden');
-                    p.classList.remove('show-post');
-                }
-            });
-            btn.setAttribute('data-expanded', 'false');
-            btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>`;
-            wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    }
-    
     function parseCustomDate(ts) {
         if (!ts) return 0;
         if (typeof ts === 'object') {
@@ -4761,7 +4622,7 @@
     function timeAgo(dateInput) {
         if (typeof dateInput === 'string' && dateInput.includes(':') && dateInput.length <= 10) return dateInput; 
         let date = new Date(Number(dateInput) || dateInput);
-        if (isNaN(date.getTime())) return dateInput; 
+        if (isNaN(date.getTime())) return String(dateInput || ''); 
     
         let seconds = Math.floor((new Date() - date) / 1000);
         if (seconds < 60) return "Just now";
@@ -4778,7 +4639,7 @@
         return "Just now";
     }
     
-  function toggleReactionPopup(postId) {
+    function toggleReactionPopup(postId) {
         document.querySelectorAll('.reaction-popup.show').forEach(p => {
             if (p.id !== `popup-${postId}`) p.classList.remove('show');
         });
@@ -4891,8 +4752,8 @@
         let nameField = box.querySelector('.c-input-name');
         let textField = box.querySelector('.c-input-text');
         
-        let nameInput = (nameField && nameField.value.trim()) ? nameField.value.trim().toUpperCase() : "TDTTI VISITOR";
-        let textInput = textField ? textField.value.trim() : "";
+        let nameInput = (nameField && nameField.value.trim()) ? nameField.value.trim().slice(0, 50).toUpperCase() : "TDTTI VISITOR";
+        let textInput = textField ? textField.value.trim().slice(0, 500) : "";
         
         if (!textInput) {
             showCustomAlert("Please write a comment before posting.");
@@ -4910,18 +4771,36 @@
             avatar: DEFAULT_PERSON_AVATAR
         };
 
+        // Safe DOM insertion using textContent (no raw HTML injection)
         let post = btn.closest('.bday-item, .fb-post');
         let commentList = post.querySelector('.comment-list');
         if (commentList) {
-            let commentItemHtml = `
-                <div class="comment-item" id="comment-${newComment.id}">
-                    <img src="${newComment.avatar}" class="c-avatar" loading="lazy">
-                    <div class="c-bubble">
-                        <strong>${newComment.name} <span>Just now</span></strong>
-                        <p>${newComment.text}</p>
-                    </div>
-                </div>`;
-            commentList.insertAdjacentHTML('beforeend', commentItemHtml);
+            const cItem = document.createElement('div');
+            cItem.className = 'comment-item';
+            cItem.id = `comment-${newComment.id}`;
+
+            const img = document.createElement('img');
+            img.src = newComment.avatar;
+            img.className = 'c-avatar';
+            img.loading = 'lazy';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'c-bubble';
+
+            const strong = document.createElement('strong');
+            strong.textContent = newComment.name + ' ';
+            const span = document.createElement('span');
+            span.textContent = 'Just now';
+            strong.appendChild(span);
+
+            const p = document.createElement('p');
+            p.textContent = newComment.text;
+
+            bubble.appendChild(strong);
+            bubble.appendChild(p);
+            cItem.appendChild(img);
+            cItem.appendChild(bubble);
+            commentList.appendChild(cItem);
             commentList.scrollTop = commentList.scrollHeight;
         }
 
@@ -4951,7 +4830,7 @@
 
     function testImageLoads(url, timeoutMs = 3500) {
         return new Promise((resolve) => {
-            if (!url) return resolve(false);
+            if (!url || !isSafeMediaUrl(url)) return resolve(false);
             const img = new Image();
             img.referrerPolicy = 'no-referrer';
             let settled = false;
@@ -4974,14 +4853,12 @@
         if (!ytId) return "";
         if (resolvedVideoThumbCache[`yt_${ytId}`]) return resolvedVideoThumbCache[`yt_${ytId}`];
 
-        // 1. Use already-loaded poster from the post card if available
         const domPoster = postEl ? postEl.querySelector(`.yt-clean-player[data-ytid="${ytId}"] .yt-clean-poster`) : null;
         if (domPoster && domPoster.complete && domPoster.naturalWidth > 0) {
             resolvedVideoThumbCache[`yt_${ytId}`] = domPoster.src;
             return domPoster.src;
         }
 
-        // 2. Try high-resolution YouTube thumbnail URLs
         const candidates = [
             `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
             `https://i.ytimg.com/vi/${ytId}/sddefault.jpg`,
@@ -4996,7 +4873,6 @@
             }
         }
 
-        // 3. Fallback to YouTube oEmbed thumbnail
         try {
             const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + ytId)}&format=json`);
             if (res.ok) {
@@ -5018,17 +4894,15 @@
         const permaMatch = clean.match(/data-instgrm-permalink=["']([^"']+)["']/i);
         if (permaMatch) clean = permaMatch[1].trim();
 
-        // Unwrap Facebook plugins/video.php or plugins/post.php ?href=
         if (clean.includes('facebook.com/plugins/')) {
             try {
                 const hrefParam = new URL(clean).searchParams.get('href');
                 if (hrefParam) clean = hrefParam;
             } catch(e) {}
         }
-        // Convert Instagram /embed/ back to clean post/reel URL
         clean = clean.replace(/\/embed\/?(\?.*)?$/i, '/');
         clean = clean.replace(/#(vertical|portrait|landscape)$/i, '');
-        return clean;
+        return isSafeMediaUrl(clean) ? clean : "";
     }
 
     async function getSocialVideoThumbnail(rawUrl) {
@@ -5036,7 +4910,6 @@
         if (!cleanUrl) return "";
         if (resolvedVideoThumbCache[cleanUrl]) return resolvedVideoThumbCache[cleanUrl];
 
-        // 1. Try Microlink OpenGraph metadata (extracts exact FB/IG video/reel thumbnail)
         try {
             const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}`);
             if (res.ok) {
@@ -5049,7 +4922,6 @@
             }
         } catch(e) {}
 
-        // 2. Fallback to Noembed
         try {
             const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(cleanUrl)}`);
             if (res.ok) {
@@ -5069,7 +4941,6 @@
             return resolvedVideoThumbCache[`mp4_${videoUrl}`];
         }
 
-        // 1. Capture from the post's <video> if a frame is already loaded
         if (domVideo && domVideo.readyState >= 2 && domVideo.videoWidth > 0) {
             try {
                 const canvas = document.createElement('canvas');
@@ -5082,8 +4953,7 @@
             } catch(e) {}
         }
 
-        // 2. Load temporary CORS-enabled <video> at 0.5s to capture the exact frame
-        if (!videoUrl) return "";
+        if (!videoUrl || !isSafeMediaUrl(videoUrl)) return "";
         return await new Promise((resolve) => {
             const v = document.createElement('video');
             v.crossOrigin = 'anonymous';
@@ -5138,7 +5008,7 @@
                 const domVid = post.querySelector('.fb-media video');
                 const frameUrl = await captureVideoFrameDataUrl(domVid, m);
                 if (frameUrl) return { imgSrc: frameUrl, videoPreviewUrl: "" };
-                if (!fallbackVideoUrl) fallbackVideoUrl = m;
+                if (!fallbackVideoUrl && isSafeMediaUrl(m)) fallbackVideoUrl = m;
                 continue;
             }
 
@@ -5148,15 +5018,13 @@
                 continue;
             }
 
-            // Standard image in mediaList
             if (await testImageLoads(m)) {
                 return { imgSrc: m, videoPreviewUrl: "" };
             }
         }
 
-        // Check DOM images (excluding broken or SVG placeholders)
         const domImg = post.querySelector('.fb-media img:not(.yt-clean-poster)');
-        if (domImg && domImg.src && !domImg.src.startsWith('data:image/svg+xml')) {
+        if (domImg && domImg.src && isSafeMediaUrl(domImg.src)) {
             return { imgSrc: domImg.src, videoPreviewUrl: "" };
         }
 
@@ -5165,7 +5033,7 @@
 
     async function urlOrBase64ToFile(urlOrBase64, filename = 'tdtti_share.jpg') {
         try {
-            if (!urlOrBase64) return null;
+            if (!urlOrBase64 || !isSafeMediaUrl(urlOrBase64)) return null;
             if (urlOrBase64.startsWith('data:image')) {
                 const arr = urlOrBase64.split(',');
                 const mimeMatch = arr[0].match(/:(.*?);/);
@@ -5274,7 +5142,7 @@
             bodyText = `Wishing ${bName}${bClass ? ' (' + bClass + ')' : ''} a very Happy Birthday filled with joy and success! 🎉`;
 
             const bImgEl = post.querySelector('.bday-img-wrapper img');
-            if (bImgEl && bImgEl.src && !bImgEl.src.startsWith('data:image/svg+xml')) {
+            if (bImgEl && bImgEl.src && isSafeMediaUrl(bImgEl.src)) {
                 imgSrc = bImgEl.src;
             }
         } else {
@@ -5418,29 +5286,7 @@
         const fullText = buildFormattedShareText(activeShareData);
         incrementShareCounter();
         closeShareModal();
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, '_blank');
-    }
-
-    function filterFairs(category, btnElement) {
-        document.querySelectorAll('.fair-tab').forEach(b => b.classList.remove('active'));
-        btnElement.classList.add('active');
-
-        const fairsGrid = document.getElementById('grid-Fairs');
-        if(!fairsGrid) return;
-        const posts = fairsGrid.querySelectorAll('.fb-post');
-        
-        if(category === 'All') {
-            posts.forEach(p => p.classList.remove('fair-hidden'));
-        } else {
-            posts.forEach(p => {
-                if(p.getAttribute('data-subsection') === category) {
-                    p.classList.remove('fair-hidden');
-                    p.classList.add('show-post'); 
-                } else {
-                    p.classList.add('fair-hidden');
-                }
-            });
-        }
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, '_blank', 'noopener,noreferrer');
     }
 
     function changeBday(offsetDays) {
@@ -5458,7 +5304,7 @@
         if (navigator.share) {
             navigator.share({ title: 'Happy Birthday!', text: text, url: window.location.href }).catch(() => {});
         } else {
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
     }
 
@@ -5485,8 +5331,8 @@
             gridContainer.innerHTML = `
                 <div class="bday-special-card">
                     <div class="bday-special-icon">🎂</div>
-                    <h4>${headingText}</h4>
-                    <p>${bodyText}</p>
+                    <h4>${escapeHtml(headingText)}</h4>
+                    <p>${escapeHtml(bodyText)}</p>
                     <div class="bday-special-sign">— Warm Wishes from Team TDTTI Thuravoor ✨</div>
                     <button type="button" class="bday-special-wish-btn" onclick="shareGeneralBirthdayWish()">
                         🎁 Send a Birthday Wish
@@ -5516,7 +5362,8 @@
             if (student.Comments) { try { comments = typeof student.Comments === 'string' ? JSON.parse(student.Comments) : student.Comments; } catch(e){} }
             let shares = parseInt(student.Shares) || 0;
             let wishes = parseInt(student.Wishes) || 0;
-            let postIdStr = `post-Birthdays-${student.id}`;
+            let safeDocId = escapeHtml(student.id);
+            let postIdStr = `post-Birthdays-${safeDocId}`;
             let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
             let myReaction = userReactions[postIdStr];
             
@@ -5525,41 +5372,41 @@
             let sDiv = student['Division'] || '';
 
             html += `
-<div class="bday-item" id="${postIdStr}" data-docid="${student.id}">
+<div class="bday-item" id="${postIdStr}" data-docid="${safeDocId}">
     <div class="bday-img-wrapper">
-        <img src="${imgLink}" alt="${sName}" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+        <img src="${escapeHtml(imgLink)}" alt="${escapeHtml(sName)}" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
         <div class="bday-info">
-            <h5>${sName}</h5>
-            <p>${sClass}${sDiv}</p>
+            <h5>${escapeHtml(sName)}</h5>
+            <p>${escapeHtml(sClass)}${escapeHtml(sDiv)}</p>
         </div>
     </div>
     
     <div class="social-bar">
         <div class="social-left-group">
             <div class="reaction-container">
-                <button type="button" class="social-btn main-react-btn ${myReaction ? 'reacted-'+myReaction : ''}" 
-                        onclick="handleMainLikeClick(this, '${student.id}', 'birthdays')">
+                <button type="button" class="social-btn main-react-btn ${myReaction ? 'reacted-' + escapeHtml(myReaction) : ''}" 
+                        onclick="handleMainLikeClick(this, '${safeDocId}', 'birthdays')">
                     ${myReaction === 'love' ? '❤️' : myReaction === 'clap' ? '👏' : '👍'} 
-                    <span class="total-count">${(reacts.like || 0) + (reacts.love || 0) + (reacts.clap || 0)}</span>
+                    <span class="total-count">${(Number(reacts.like) || 0) + (Number(reacts.love) || 0) + (Number(reacts.clap) || 0)}</span>
                 </button>
                 <button type="button" class="social-btn" onclick="toggleReactionPopup('${postIdStr}')" style="padding:4px 3px; margin-left:-9px;">
                     <span style="font-size:0.65rem; opacity:0.7;">⌄</span>
                 </button>
                 <div class="reaction-popup" id="popup-${postIdStr}">
-                    <span class="reaction-option" onclick="doReaction(this, '${student.id}', 'birthdays', 'like')">👍</span>
-                    <span class="reaction-option" onclick="doReaction(this, '${student.id}', 'birthdays', 'love')">❤️</span>
-                    <span class="reaction-option" onclick="doReaction(this, '${student.id}', 'birthdays', 'clap')">👏</span>
+                    <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'like')">👍</span>
+                    <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'love')">❤️</span>
+                    <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'clap')">👏</span>
                 </div>
             </div>
             <button class="social-btn" onclick="toggleComments(this)">
                 <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
                 <span class="comment-count">${comments.length}</span>
             </button>
-            <button class="social-btn" onclick="sendBirthdayWish(this, '${sName}', '${student.id}')">
+            <button class="social-btn" onclick="sendBirthdayWish('${safeDocId}')">
                 🎁 <span>${wishes}</span>
             </button>
         </div>
-        <button class="social-btn" onclick="sharePost(this, '${student.id}', 'birthdays')" title="Share Image">
+        <button class="social-btn" onclick="sharePost(this, '${safeDocId}', 'birthdays')" title="Share Image">
             <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
             <span>${shares}</span>
         </button>
@@ -5568,30 +5415,31 @@
     <div class="comments-section">
         <div class="comment-list">
             ${comments.map(c => `
-                <div class="comment-item" id="comment-${postIdStr}-${c.id}">
-                    <img src="${c.avatar || DEFAULT_PERSON_AVATAR}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                <div class="comment-item" id="comment-${postIdStr}-${escapeHtml(c.id)}">
+                    <img src="${escapeHtml(isSafeMediaUrl(c.avatar) ? c.avatar : DEFAULT_PERSON_AVATAR)}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
                     <div class="c-bubble">
-                        <strong>${c.name} <span>${timeAgo(c.date)}</span></strong>
-                        <p>${c.text}</p>
+                        <strong>${escapeHtml(c.name)} <span>${escapeHtml(timeAgo(c.date))}</span></strong>
+                        <p>${escapeHtml(c.text)}</p>
                     </div>
                 </div>
             `).join('')}
         </div>
         <div class="add-comment-box">
-            <input type="text" class="c-input-name" placeholder="Your Name (Required)" style="text-transform: uppercase;">
-            <textarea class="c-input-text" rows="1" placeholder="Add comment..."></textarea>
-            <button onclick="postInstantComment(this, '${student.id}', 'birthdays')">Post</button>
+            <input type="text" class="c-input-name" placeholder="Your Name (Required)" maxlength="50" style="text-transform: uppercase;">
+            <textarea class="c-input-text" rows="1" placeholder="Add comment..." maxlength="500"></textarea>
+            <button onclick="postInstantComment(this, '${safeDocId}', 'birthdays')">Post</button>
         </div>
     </div>
 </div>`;
         });
         gridContainer.innerHTML = html;
     }
-    
 
     let currentWishData = null;
-    function sendBirthdayWish(btn, studentName, docId) {
-        currentWishData = { btn: btn, studentName: studentName, docId: docId };
+    function sendBirthdayWish(docId) {
+        const studentObj = globalBirthdays.find(b => b.id === docId);
+        const studentName = studentObj?.['Student Name'] || 'Student';
+        currentWishData = { studentName: studentName, docId: docId };
         document.getElementById('wishModalText').innerText = `Enter your Name to wish ${studentName} a Happy Birthday:`;
         document.getElementById('wishSenderName').value = "TEAM TDTTI";
         document.getElementById('customWishModal').classList.add('active');
@@ -5616,13 +5464,16 @@
 
         db.collection('birthdays').doc(docId).update({
             Wishes: firebase.firestore.FieldValue.increment(1)
-        }).catch(e => {});
+        }).catch(() => {});
 
         let text = `🎉 *Happy Birthday ${studentName}!* 🎂\n\nWishing you a fantastic day filled with joy and success!\n\nBest wishes from: *${senderName.toUpperCase()}*\n\n👉 View on Live Portal: ${window.location.href}`;
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         closeWishModal();
     }
 
+    // =========================================================================
+    // 3. FIREBASE AUTHENTICATION + 4-DIGIT SUPER ADMIN VERIFICATION
+    // =========================================================================
     let pendingAdminSession = null;
     let pendingVerifyUnsub = null;
     let pendingVerifyTimer = null;
@@ -5634,7 +5485,7 @@
 
     function openLoginModal() {
         cancelStandardAdminVerification(false);
-        document.getElementById('adminId').value = "";
+        document.getElementById('adminEmail').value = "";
         document.getElementById('adminPass').value = "";
         document.getElementById('loginFormWrap').style.display = 'block';
         document.getElementById('adminVerifyWaitBox').style.display = 'none';
@@ -5648,65 +5499,86 @@
     }
 
     function logoutAdmin() {
-        showCustomConfirm("Are you sure you want to log out from the Admin session?", () => {
+        showCustomConfirm("Are you sure you want to log out from the Admin session?", async () => {
             stopSuperAdminAuthListener();
+            stopSuperAdminCollectionsListener();
+            if (currentAdminUid && currentAdminRole === 'admin') {
+                try {
+                    await db.collection('admins').doc(currentAdminUid).update({ verifiedUntilMs: 0 });
+                } catch(e) {}
+            }
+            try { await auth.signOut(); } catch(e) {}
             currentAdminRole = null;
             currentAdminName = "Admin Desk";
+            currentAdminUid = null;
             closeModals();
             showCustomAlert("✅ You have logged out successfully.");
         }, "Admin Log Out");
     }
 
+    async function resetAdminPassword() {
+        const email = document.getElementById('adminEmail').value.trim();
+        if (!email) {
+            showCustomAlert("⚠️ Please enter your Admin Email above first, then tap Forgot Password.");
+            return;
+        }
+        startYtLoader(40);
+        try {
+            await auth.sendPasswordResetEmail(email);
+            finishYtLoader();
+            showCustomAlert(`✅ Password reset link sent to ${email}. Please check your inbox.`);
+        } catch(err) {
+            finishYtLoader();
+            showCustomAlert("❌ Could not send reset email: " + err.message);
+        }
+    }
+
     async function verifyLogin(e) {
         e.preventDefault();
-        const idVal = document.getElementById('adminId').value.trim();
-        const passVal = document.getElementById('adminPass').value.trim();
+        const emailVal = document.getElementById('adminEmail').value.trim();
+        const passVal = document.getElementById('adminPass').value;
 
         startYtLoader(40);
 
-        let matchedRole = null;
-        let matchedName = null;
-
         try {
-            const querySnap = await db.collection('admins').where('adminId', '==', idVal).where('password', '==', passVal).get();
-            if (!querySnap.empty) {
-                const adminDoc = querySnap.docs[0].data();
-                if (adminDoc.status === 'inactive') {
-                    finishYtLoader();
-                    showCustomAlert("⚠️ Your admin account has been deactivated by Super Admin.");
-                    return;
-                }
-                matchedRole = adminDoc.role || "admin";
-                matchedName = adminDoc.name || (matchedRole === 'superadmin' ? "Super Admin" : "Administrator");
+            const cred = await auth.signInWithEmailAndPassword(emailVal, passVal);
+            const user = cred.user;
+            const adminSnap = await db.collection('admins').doc(user.uid).get();
+
+            if (!adminSnap.exists) {
+                await auth.signOut();
+                finishYtLoader();
+                showCustomAlert("❌ This account does not have portal admin privileges.");
+                return;
             }
-        } catch(err) {}
 
-        if (!matchedRole && idVal === "superadmin" && passVal === "super123") {
-            matchedRole = "superadmin";
-            matchedName = "Super Administrator";
-        }
-        if (!matchedRole && idVal === "admin" && passVal === "12345") {
-            matchedRole = "admin";
-            matchedName = "Admin Desk";
-        }
+            const adminDoc = adminSnap.data() || {};
+            if (adminDoc.status === 'inactive') {
+                await auth.signOut();
+                finishYtLoader();
+                showCustomAlert("⚠️ Your admin account has been deactivated by Super Admin.");
+                return;
+            }
 
-        if (!matchedRole) {
+            const matchedRole = adminDoc.role || "admin";
+            const matchedName = adminDoc.name || (matchedRole === 'superadmin' ? "Super Admin" : "Administrator");
+
+            if (matchedRole === "superadmin") {
+                currentAdminRole = "superadmin";
+                currentAdminName = matchedName;
+                currentAdminUid = user.uid;
+                startSuperAdminCollectionsListener();
+                finishLoginAuth();
+                return;
+            }
+
+            // Standard Admin MUST complete 4-digit Super Admin verification within 120s
+            pendingAdminSession = { uid: user.uid, email: user.email || emailVal, name: matchedName, role: matchedRole };
+            await startStandardAdminVerification();
+        } catch(err) {
             finishYtLoader();
-            showCustomAlert("❌ Invalid Credentials");
-            return;
+            showCustomAlert("❌ Login Failed: " + (err.message || "Invalid email or password."));
         }
-
-        // Super Admin logs in directly
-        if (matchedRole === "superadmin") {
-            currentAdminRole = "superadmin";
-            currentAdminName = matchedName;
-            finishLoginAuth();
-            return;
-        }
-
-        // Standard Admin MUST complete 4-digit Super Admin verification within 120s
-        pendingAdminSession = { adminId: idVal, name: matchedName, role: matchedRole };
-        await startStandardAdminVerification();
     }
 
     async function startStandardAdminVerification() {
@@ -5715,12 +5587,13 @@
 
         const code = String(Math.floor(1000 + Math.random() * 9000));
         const nowMs = Date.now();
-        const expiresAtMs = nowMs + 120000; // 120 seconds
+        const expiresAtMs = nowMs + 120000;
 
         try {
             startYtLoader(50);
             const docRef = await db.collection('admin_login_requests').add({
-                adminId: pendingAdminSession.adminId,
+                uid: pendingAdminSession.uid,
+                adminEmail: pendingAdminSession.email,
                 adminName: pendingAdminSession.name,
                 code: code,
                 status: 'pending',
@@ -5731,17 +5604,15 @@
             pendingRequestDocId = docRef.id;
             finishYtLoader();
 
-            // Switch login modal to 4-digit waiting screen
             document.getElementById('loginFormWrap').style.display = 'none';
             document.getElementById('adminVerifyWaitBox').style.display = 'block';
             document.getElementById('verifyPendingAdminInfo').innerText =
-                `Account: ${pendingAdminSession.name} (${pendingAdminSession.adminId}) — Share this 4-digit code with Super Admin:`;
+                `Account: ${pendingAdminSession.name} (${pendingAdminSession.email}) — Share this 4-digit code with Super Admin:`;
             document.getElementById('verifyCodeDisplay').innerText = code;
             document.getElementById('verifyStatusMsg').style.color = '#0369a1';
             document.getElementById('verifyStatusMsg').innerText = '⏳ Waiting for Super Admin authentication...';
             document.getElementById('btnResendAdminCode').style.display = 'none';
 
-            // Live 120-second countdown
             const updateTimerUi = () => {
                 const remainMs = Math.max(0, expiresAtMs - Date.now());
                 const remainSec = Math.ceil(remainMs / 1000);
@@ -5772,7 +5643,6 @@
             updateTimerUi();
             pendingVerifyTimer = setInterval(updateTimerUi, 1000);
 
-            // Real-time listener waiting for Super Admin decision
             pendingVerifyUnsub = docRef.onSnapshot((snap) => {
                 if (!snap.exists) return;
                 const data = snap.data() || {};
@@ -5788,6 +5658,7 @@
 
                     currentAdminRole = approvedSession.role;
                     currentAdminName = approvedSession.name;
+                    currentAdminUid = approvedSession.uid;
                     recordAdminActivity(currentAdminName, 'Verified 4-digit code via Super Admin');
                     finishLoginAuth();
                 } else if (data.status === 'rejected') {
@@ -5834,9 +5705,13 @@
             pendingRequestDocId = null;
             db.collection('admin_login_requests').doc(docToCancel).get().then(s => {
                 if (s.exists && s.data().status === 'pending') {
-                    db.collection('admin_login_requests').doc(docToCancel).update({ status: 'cancelled' }).catch(() => {});
+                    return db.collection('admin_login_requests').doc(docToCancel).update({ status: 'cancelled' });
                 }
-            }).catch(() => {});
+            }).catch(() => {}).finally(() => {
+                if (!currentAdminRole && auth.currentUser) auth.signOut().catch(() => {});
+            });
+        } else if (!currentAdminRole && auth.currentUser && pendingAdminSession) {
+            auth.signOut().catch(() => {});
         }
         cleanupVerifyWaitState();
         pendingAdminSession = null;
@@ -5936,37 +5811,36 @@
 
         const idsKey = validReqs.map(r => r.id).join('|');
 
-        // Only rebuild HTML when a new request arrives or one disappears (never destroy active input!)
         if (idsKey !== lastRenderedAuthIdsKey) {
             lastRenderedAuthIdsKey = idsKey;
             wrap.style.display = 'block';
             wrap.innerHTML = validReqs.map(req => {
                 const secLeft = Math.max(0, Math.ceil((req.expiresAtMs - nowMs) / 1000));
+                const safeId = escapeHtml(req.id);
                 return `
-                <div class="super-verify-card" id="superAuthCard_${req.id}">
+                <div class="super-verify-card" id="superAuthCard_${safeId}">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <strong style="color: #92400e; font-size: 0.9rem;">🔐 Standard Admin Login Verification</strong>
-                        <span id="superAuthSec_${req.id}" style="background: ${secLeft <= 25 ? '#fee2e2' : '#fef3c7'}; color: ${secLeft <= 25 ? '#dc2626' : '#b45309'}; padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 800;">
+                        <span id="superAuthSec_${safeId}" style="background: ${secLeft <= 25 ? '#fee2e2' : '#fef3c7'}; color: ${secLeft <= 25 ? '#dc2626' : '#b45309'}; padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 800;">
                             ⏱️ ${secLeft}s left
                         </span>
                     </div>
                     <div style="font-size: 0.82rem; color: #334155; margin-top: 4px; font-weight: 600;">
-                        👤 <strong>${req.adminName}</strong> (ID: <code>${req.adminId}</code>) is requesting login access.
+                        👤 <strong>${escapeHtml(req.adminName)}</strong> (${escapeHtml(req.adminEmail || req.adminId || '')}) is requesting login access.
                     </div>
                     <div class="super-verify-row">
                         <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-                               id="superAuthCodeInput_${req.id}"
+                               id="superAuthCodeInput_${safeId}"
                                class="super-verify-input"
                                placeholder="0000"
                                oninput="this.value = this.value.replace(/\\D/g, '').slice(0, 4);"
-                               onkeydown="if(event.key==='Enter'){ event.preventDefault(); approveAdminLoginRequest('${req.id}'); }">
-                        <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #16a34a; padding: 9px 14px; font-size: 0.84rem;" onclick="approveAdminLoginRequest('${req.id}')">✅ Verify &amp; Allow</button>
-                        <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #dc2626; padding: 9px 14px; font-size: 0.84rem;" onclick="rejectAdminLoginRequest('${req.id}')">✕ Reject</button>
+                               onkeydown="if(event.key==='Enter'){ event.preventDefault(); approveAdminLoginRequest('${safeId}'); }">
+                        <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #16a34a; padding: 9px 14px; font-size: 0.84rem;" onclick="approveAdminLoginRequest('${safeId}')">✅ Verify &amp; Allow</button>
+                        <button type="button" class="btn-submit" style="width: auto; margin: 0; background: #dc2626; padding: 9px 14px; font-size: 0.84rem;" onclick="rejectAdminLoginRequest('${safeId}')">✕ Reject</button>
                     </div>
                 </div>`;
             }).join('');
         } else {
-            // Same requests on screen: ONLY update the countdown timer badge without touching the input box
             validReqs.forEach(req => {
                 const badge = document.getElementById(`superAuthSec_${req.id}`);
                 if (!badge) return;
@@ -6001,12 +5875,18 @@
 
         startYtLoader(40);
         try {
+            // Grant server-enforced 8-hour write session on admins/{uid}
+            if (req.uid) {
+                await db.collection('admins').doc(req.uid).update({
+                    verifiedUntilMs: Date.now() + (8 * 60 * 60 * 1000)
+                });
+            }
             await db.collection('admin_login_requests').doc(reqId).update({
                 status: 'approved',
                 verifiedBy: currentAdminName,
                 verifiedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            recordAdminActivity(currentAdminName, `Authenticated login for ${req.adminName} (${req.adminId})`);
+            recordAdminActivity(currentAdminName, `Authenticated login for ${req.adminName}`);
             finishYtLoader();
             showCustomAlert(`✅ Verified! ${req.adminName} is now logged in.`);
         } catch(err) {
@@ -6178,46 +6058,33 @@
         }
     }
 
-    async function renderSuperAdminUsers() {
+    function renderSuperAdminUsers() {
         const container = document.getElementById('superAdminListContainer');
         if (!container) return;
 
-        let defaultSuperAdmin = { id: "default_superadmin", name: "Super Administrator", adminId: "superadmin", password: "super123", status: "active", role: "superadmin" };
-        let defaultAdminData = { id: "default_admin", name: "Admin Desk", adminId: "admin", password: "12345", status: "active", role: "admin" };
-
-        try {
-            const sDoc = await db.collection('admins').doc('default_superadmin').get();
-            if (sDoc.exists) defaultSuperAdmin = { id: "default_superadmin", ...sDoc.data() };
-        } catch(e) {}
-
-        try {
-            const dDoc = await db.collection('admins').doc('default_admin').get();
-            if (dDoc.exists) defaultAdminData = { id: "default_admin", ...dDoc.data() };
-        } catch(e) {}
-
-        const allAdmins = [
-            defaultSuperAdmin,
-            defaultAdminData,
-            ...activeAdminUsers.filter(a => a.id !== 'default_admin' && a.id !== 'default_superadmin')
-        ];
+        if (activeAdminUsers.length === 0) {
+            container.innerHTML = `<p style="font-size:0.82rem; color:#64748b;">No admin records found.</p>`;
+            return;
+        }
 
         let html = "";
-        allAdmins.forEach(admin => {
+        activeAdminUsers.forEach(admin => {
             const isActive = (admin.status !== 'inactive');
             const isSuper = (admin.role === 'superadmin');
+            const safeUid = escapeHtml(admin.id);
             html += `
-            <div class="super-user-card" id="admin-user-${admin.id}">
+            <div class="super-user-card" id="admin-user-${safeUid}">
                 <div class="super-user-info">
                     <strong style="display:flex; align-items:center; gap:6px;">
                         <span class="status-bulb ${isActive ? 'active' : 'inactive'}"></span>
-                        ${admin.name} ${isSuper ? '<span style="font-size:0.7rem; color:#7e22ce; font-weight:800;">(👑 Super Admin)</span>' : '<span style="font-size:0.7rem; color:var(--accent-blue);">(Standard Admin)</span>'}
+                        ${escapeHtml(admin.name || 'Admin')} ${isSuper ? '<span style="font-size:0.7rem; color:#7e22ce; font-weight:800;">(👑 Super Admin)</span>' : '<span style="font-size:0.7rem; color:var(--accent-blue);">(Standard Admin)</span>'}
                     </strong>
-                    <span>ID: <code>${admin.adminId}</code> • Pass: <code>${admin.password}</code> • Status: <b>${isActive ? 'Active' : 'Inactive'}</b></span>
+                    <span>Email: <code>${escapeHtml(admin.email || '-')}</code> • Status: <b>${isActive ? 'Active' : 'Inactive'}</b></span>
                 </div>
                 <div class="admin-actions-group">
-                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Edit Admin" onclick="editAdminUserForm('${admin.id}', '${admin.name}', '${admin.adminId}', '${admin.password}', '${admin.status || 'active'}', '${admin.role || 'admin'}')">✏️</button>
-                    <button type="button" class="admin-icon-btn btn-icon-toggle" title="${isActive ? 'Disable Admin' : 'Enable Admin'}" onclick="toggleAdminStatus('${admin.id}', '${isActive ? 'inactive' : 'active'}')">${isActive ? '🚫' : '🟢'}</button>
-                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Permanently" onclick="deleteAdminUser('${admin.id}', '${admin.name}')">🗑️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Edit Admin" onclick="editAdminUserForm('${safeUid}')">✏️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-toggle" title="${isActive ? 'Disable Admin' : 'Enable Admin'}" onclick="toggleAdminStatus('${safeUid}', '${isActive ? 'inactive' : 'active'}')">${isActive ? '🚫' : '🟢'}</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Revoke Access" onclick="deleteAdminUser('${safeUid}')">🗑️</button>
                 </div>
             </div>`;
         });
@@ -6226,14 +6093,18 @@
 
     async function saveAdminUser() {
         const name = document.getElementById('newAdminName').value.trim();
-        const idVal = document.getElementById('newAdminId').value.trim();
-        const passVal = document.getElementById('newAdminPass').value.trim();
+        const email = document.getElementById('newAdminEmail').value.trim();
+        const passVal = document.getElementById('newAdminPass').value;
         const roleVal = document.getElementById('newAdminRole').value;
         const statusVal = document.getElementById('newAdminStatus').value;
         const editDocId = document.getElementById('editAdminDocId').value;
 
-        if (!name || !idVal || !passVal) {
-            showCustomAlert("Please fill in Admin Name, ID, and Password.");
+        if (!name || !email) {
+            showCustomAlert("Please fill in Admin Name and Email.");
+            return;
+        }
+        if (!editDocId && (!passVal || passVal.length < 6)) {
+            showCustomAlert("Please enter an initial password of at least 6 characters.");
             return;
         }
 
@@ -6241,16 +6112,33 @@
         try {
             if (editDocId) {
                 await db.collection('admins').doc(editDocId).set({
-                    name: name, adminId: idVal, password: passVal, role: roleVal, status: statusVal,
+                    name: name,
+                    email: email,
+                    role: roleVal,
+                    status: statusVal,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
+                recordAdminActivity(currentAdminName, `Updated admin role/status for ${name}`);
                 showCustomAlert("✅ Admin user updated!");
             } else {
-                await db.collection('admins').add({
-                    name: name, adminId: idVal, password: passVal, role: roleVal, status: statusVal,
+                // Use secondary Firebase App so creating a user does NOT sign out the Super Admin
+                const secAppName = 'AdminCreatorApp';
+                const secApp = firebase.apps.find(a => a.name === secAppName) || firebase.initializeApp(firebaseConfig, secAppName);
+                const secAuth = secApp.auth();
+                const newCred = await secAuth.createUserWithEmailAndPassword(email, passVal);
+                const newUid = newCred.user.uid;
+                await secAuth.signOut();
+
+                await db.collection('admins').doc(newUid).set({
+                    name: name,
+                    email: email,
+                    role: roleVal,
+                    status: statusVal,
+                    verifiedUntilMs: 0,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
-                showCustomAlert("✅ New admin user added!");
+                recordAdminActivity(currentAdminName, `Created Firebase Auth admin: ${name} (${email})`);
+                showCustomAlert("✅ New admin user created in Firebase Auth & Firestore!");
             }
             resetAdminUserForm();
             renderSuperAdminUsers();
@@ -6261,50 +6149,81 @@
         }
     }
 
-    function editAdminUserForm(docId, name, adminId, password, status, role) {
+    function editAdminUserForm(docId) {
+        const admin = activeAdminUsers.find(a => a.id === docId);
+        if (!admin) return;
         document.getElementById('editAdminDocId').value = docId;
-        document.getElementById('newAdminName').value = name || "";
-        document.getElementById('newAdminId').value = adminId || "";
-        document.getElementById('newAdminPass').value = password || "";
-        document.getElementById('newAdminRole').value = role || "admin";
-        document.getElementById('newAdminStatus').value = status || "active";
-        document.getElementById('adminFormTitle').innerText = `✏️ Edit Admin (${adminId})`;
+        document.getElementById('newAdminName').value = admin.name || "";
+        document.getElementById('newAdminEmail').value = admin.email || "";
+        document.getElementById('newAdminEmail').readOnly = true;
+        document.getElementById('fg-newAdminPass').style.display = 'none';
+        document.getElementById('newAdminRole').value = admin.role || "admin";
+        document.getElementById('newAdminStatus').value = admin.status || "active";
+        document.getElementById('adminFormTitle').innerText = `✏️ Edit Admin (${admin.name || admin.email})`;
         document.getElementById('cancelEditAdminBtn').style.display = 'block';
+        document.getElementById('sendResetEmailBtn').style.display = 'block';
         document.getElementById('superUsersSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function sendAdminResetEmail() {
+        const email = document.getElementById('newAdminEmail').value.trim();
+        if (!email) return;
+        startYtLoader(40);
+        try {
+            await auth.sendPasswordResetEmail(email);
+            finishYtLoader();
+            showCustomAlert(`✅ Password reset email sent to ${email}.`);
+        } catch(err) {
+            finishYtLoader();
+            showCustomAlert("Error: " + err.message);
+        }
     }
 
     function resetAdminUserForm() {
         document.getElementById('editAdminDocId').value = "";
         document.getElementById('newAdminName').value = "";
-        document.getElementById('newAdminId').value = "";
+        document.getElementById('newAdminEmail').value = "";
+        document.getElementById('newAdminEmail').readOnly = false;
+        document.getElementById('fg-newAdminPass').style.display = 'block';
         document.getElementById('newAdminPass').value = "";
         document.getElementById('newAdminRole').value = "admin";
         document.getElementById('newAdminStatus').value = "active";
-        document.getElementById('adminFormTitle').innerText = "➕ Add Admin User";
+        document.getElementById('adminFormTitle').innerText = "➕ Add Admin User (Firebase Auth)";
         document.getElementById('cancelEditAdminBtn').style.display = 'none';
+        document.getElementById('sendResetEmailBtn').style.display = 'none';
     }
 
     async function toggleAdminStatus(docId, newStatus) {
+        if (docId === currentAdminUid && newStatus === 'inactive') {
+            showCustomAlert("⚠️ You cannot deactivate your own active Super Admin session.");
+            return;
+        }
         try {
-            await db.collection('admins').doc(docId).set({ status: newStatus }, { merge: true });
+            await db.collection('admins').doc(docId).set({ status: newStatus, verifiedUntilMs: 0 }, { merge: true });
             renderSuperAdminUsers();
         } catch(e) {
             showCustomAlert("Error updating status: " + e.message);
         }
     }
 
-    async function deleteAdminUser(docId, adminName) {
-        showCustomConfirm(`Are you sure you want to permanently delete admin "${adminName}"?`, async () => {
+    async function deleteAdminUser(docId) {
+        if (docId === currentAdminUid) {
+            showCustomAlert("⚠️ You cannot revoke your own active Super Admin account.");
+            return;
+        }
+        const admin = activeAdminUsers.find(a => a.id === docId);
+        const adminName = admin ? (admin.name || admin.email || docId) : docId;
+        showCustomConfirm(`Revoke all admin privileges for "${adminName}"?`, async () => {
             startYtLoader(40);
             try {
                 await db.collection('admins').doc(docId).delete();
-                recordAdminActivity(currentAdminName, `Permanently deleted admin ${adminName}`);
+                recordAdminActivity(currentAdminName, `Revoked admin privileges for ${adminName}`);
                 renderSuperAdminUsers();
                 finishYtLoader();
-                showCustomAlert(`Admin "${adminName}" deleted permanently.`);
+                showCustomAlert(`Admin access for "${adminName}" revoked.`);
             } catch(e) {
                 finishYtLoader();
-                showCustomAlert("Error deleting admin: " + e.message);
+                showCustomAlert("Error revoking admin: " + e.message);
             }
         });
     }
@@ -6318,32 +6237,10 @@
             let activities = [];
             activitySnap.forEach(doc => activities.push(doc.data()));
 
-            let defaultSuperAdmin = { name: "Super Administrator", id: "superadmin", pass: "super123", role: "Super Admin", status: "active", lastAction: "Logged in to Dashboard", lastTime: Date.now() };
-            let defaultAdminData = { name: "Admin Desk", id: "admin", pass: "12345", role: "Standard Admin", status: "active", lastAction: "Active on Portal", lastTime: Date.now() - 360000 };
-            
-            try {
-                const sDoc = await db.collection('admins').doc('default_superadmin').get();
-                if (sDoc.exists) defaultSuperAdmin = { name: sDoc.data().name, id: sDoc.data().adminId, pass: sDoc.data().password, role: "Super Admin", status: sDoc.data().status || "active", lastAction: "Active on Portal", lastTime: Date.now() };
-            } catch(e){}
-
-            try {
-                const dDoc = await db.collection('admins').doc('default_admin').get();
-                if (dDoc.exists) defaultAdminData = { name: dDoc.data().name, id: dDoc.data().adminId, pass: dDoc.data().password, role: "Standard Admin", status: dDoc.data().status || "active", lastAction: "Active on Portal", lastTime: Date.now() - 360000 };
-            } catch(e){}
-
-            let adminsToDisplay = [
-                defaultSuperAdmin,
-                defaultAdminData,
-                ...activeAdminUsers.filter(a => a.id !== 'default_admin' && a.id !== 'default_superadmin').map(a => ({
-                    name: a.name, id: a.adminId, pass: a.password, role: a.role === 'superadmin' ? 'Super Admin' : 'Admin', status: a.status || 'active',
-                    lastAction: "Registered Account", lastTime: Date.now() - 7200000
-                }))
-            ];
-
             let html = "";
-            adminsToDisplay.forEach((admin, idx) => {
+            activeAdminUsers.forEach((admin, idx) => {
                 const adminActs = activities.filter(act => act.adminName === admin.name);
-                const lastAct = adminActs[0] || { action: admin.lastAction, timestamp: admin.lastTime };
+                const lastAct = adminActs[0] || { action: "Registered Account", timestamp: Date.now() };
                 const isActive = (admin.status !== 'inactive');
                 const timeAgoText = timeAgo(lastAct.timestamp);
                 const adminTotalPosts = globalPosts.filter(p => p.Author === admin.name).length;
@@ -6353,26 +6250,22 @@
                     <div class="activity-card-header" onclick="toggleActivityCollapse('act-card-${idx}')">
                         <div class="activity-admin-meta">
                             <span class="status-bulb ${isActive ? 'active' : 'inactive'}" title="${isActive ? 'Active' : 'Inactive'}"></span>
-                            <strong>${admin.name}</strong>
-                            <span>• ${timeAgoText}</span>
+                            <strong>${escapeHtml(admin.name || 'Admin')}</strong>
+                            <span>• ${escapeHtml(timeAgoText)}</span>
                         </div>
                         <span style="font-size:0.8rem; color:var(--text-gray);">⌄</span>
                     </div>
                     <div class="activity-card-body" id="act-card-${idx}">
                         <div class="activity-stat-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
                             <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 10px; border-radius:6px;">
-                                <span style="display:block; font-size:0.7rem; color:var(--text-gray); font-weight:700;">LOGIN ID</span>
-                                <strong style="font-size:0.95rem; color:var(--text-dark);"><code>${admin.id}</code></strong>
-                            </div>
-                            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 10px; border-radius:6px;">
-                                <span style="display:block; font-size:0.7rem; color:var(--text-gray); font-weight:700;">PASSWORD</span>
-                                <strong style="font-size:0.95rem; color:var(--text-dark);"><code>${admin.pass}</code></strong>
+                                <span style="display:block; font-size:0.7rem; color:var(--text-gray); font-weight:700;">EMAIL</span>
+                                <strong style="font-size:0.85rem; color:var(--text-dark); word-break:break-all;"><code>${escapeHtml(admin.email || '-')}</code></strong>
                             </div>
                             <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 10px; border-radius:6px;">
                                 <span style="display:block; font-size:0.7rem; color:var(--text-gray); font-weight:700;">ROLE / STATUS</span>
-                                <strong style="font-size:0.95rem; color:var(--text-dark);">${admin.role} (${isActive ? '🟢 Active' : '🔴 Inactive'})</strong>
+                                <strong style="font-size:0.85rem; color:var(--text-dark);">${admin.role === 'superadmin' ? 'Super Admin' : 'Standard Admin'} (${isActive ? '🟢 Active' : '🔴 Inactive'})</strong>
                             </div>
-                            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 10px; border-radius:6px;">
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 10px; border-radius:6px; grid-column: span 2;">
                                 <span style="display:block; font-size:0.7rem; color:var(--text-gray); font-weight:700;">POSTS CREATED</span>
                                 <strong style="font-size:0.95rem; color:var(--text-dark);">${adminTotalPosts} Updates</strong>
                             </div>
@@ -6380,19 +6273,19 @@
                         <strong style="font-size:0.75rem; color:var(--text-gray); text-transform:uppercase; display:block; margin-bottom:4px;">Recent Activity Timeline:</strong>
                         <div style="background:#f9fafb; border-radius:6px; padding:8px; border:1px solid #e5e7eb; font-size:0.78rem;">
                             ${adminActs.length > 0 ? adminActs.map(a => `
-                                <div style="padding:3px 0; border-bottom:1px dashed #e5e7eb; display:flex; justify-content:space-between;">
-                                    <span>📝 ${a.action}</span>
-                                    <span style="color:var(--text-gray); font-size:0.72rem;">${timeAgo(a.timestamp)}</span>
+                                <div style="padding:3px 0; border-bottom:1px dashed #e5e7eb; display:flex; justify-content:space-between; gap:8px;">
+                                    <span>📝 ${escapeHtml(a.action)}</span>
+                                    <span style="color:var(--text-gray); font-size:0.72rem; white-space:nowrap;">${escapeHtml(timeAgo(a.timestamp))}</span>
                                 </div>
-                            `).join('') : `<div>⚡ Last active: ${lastAct.action} (${timeAgoText})</div>`}
+                            `).join('') : `<div>⚡ Last active: ${escapeHtml(lastAct.action)} (${escapeHtml(timeAgoText)})</div>`}
                         </div>
                     </div>
                 </div>`;
             });
 
-            container.innerHTML = html;
+            container.innerHTML = html || `<p style="font-size:0.82rem; color:#64748b;">No admin activity recorded yet.</p>`;
         } catch(e) {
-            container.innerHTML = `<p style="color:var(--accent-red); font-size:0.82rem;">Could not load activity log: ${e.message}</p>`;
+            container.innerHTML = `<p style="color:var(--accent-red); font-size:0.82rem;">Could not load activity log: ${escapeHtml(e.message)}</p>`;
         }
     }
 
@@ -6484,7 +6377,10 @@
         posts.forEach(p => {
             let text = p.Title || p.Content || "No Content";
             if(text.length > 40) text = text.substring(0, 40) + "...";
-            select.innerHTML += `<option value="${p.id}">${p.Timestamp || ''} - ${text}</option>`;
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.Timestamp || ''} - ${text}`;
+            select.appendChild(opt);
         });
     }
 
@@ -6526,9 +6422,9 @@
                     hasImages = true;
                     addImageSlot(m);
                 } else if (m.startsWith('http') || m.includes('youtube') || m.includes('youtu.be') || m.includes('facebook.com') || m.includes('fb.watch') || m.includes('fb.com') || m.includes('instagram.com') || m.includes('instagr.am')) {
-             hasUrls = true;
-             addMediaLinkSlot(m);
-           }
+                    hasUrls = true;
+                    addMediaLinkSlot(m);
+                }
             });
 
             if (!hasUrls) {
@@ -6569,15 +6465,17 @@
                 if (cArray.length > 0) {
                     adminCommBox.style.display = 'block';
                     cArray.forEach(c => {
+                        const safeCid = escapeHtml(c.id);
+                        const safeDid = escapeHtml(docId);
                         adminCommList.innerHTML += `
-                            <div class="admin-comment-item" id="admin-c-${c.id}">
+                            <div class="admin-comment-item" id="admin-c-${safeCid}">
                                 <div style="flex:1;">
-                                    <strong style="font-size:0.82rem;">${c.name} (${c.date}):</strong>
-                                    <input type="text" id="admin-c-val-${c.id}" value="${c.text}" class="form-control" style="padding:4px; margin-top:2px;">
+                                    <strong style="font-size:0.82rem;">${escapeHtml(c.name)} (${escapeHtml(timeAgo(c.date))}):</strong>
+                                    <input type="text" id="admin-c-val-${safeCid}" value="${escapeHtml(c.text)}" class="form-control" style="padding:4px; margin-top:2px;">
                                 </div>
                                 <div class="admin-comment-actions">
-                                    <button type="button" style="background:#10b981; color:white;" onclick="editAdminCmt('${docId}', 'posts', '${c.id}')">Save</button>
-                                    <button type="button" style="background:var(--accent-red); color:white;" onclick="delAdminCmt('${docId}', 'posts', '${c.id}')">Del</button>
+                                    <button type="button" style="background:#10b981; color:white;" onclick="editAdminCmt('${safeDid}', 'posts', '${safeCid}')">Save</button>
+                                    <button type="button" style="background:var(--accent-red); color:white;" onclick="delAdminCmt('${safeDid}', 'posts', '${safeCid}')">Del</button>
                                 </div>
                             </div>
                         `;
@@ -6691,21 +6589,17 @@
 
         const todayStr = getTodayDateStr().substring(0, 5); 
         let defaultStudentText = null;
-
         const cleanQuery = filterQuery.trim().toLowerCase().replace(/[-/.]/g, ':');
 
         const matchedStudents = globalBirthdays.filter(b => {
             if (!cleanQuery) return true;
-
             const sName = (b['Student Name'] || '').toLowerCase();
             const rawDate = String(b.Date || '').replace(/[-/.]/g, ':').toLowerCase();
             const sClass = (b.Class || '').toLowerCase();
             const sDiv = (b.Division || '').toLowerCase();
             const combinedText = `${sName} - ${rawDate} (${sClass}${sDiv})`.toLowerCase();
 
-            return sName.includes(cleanQuery) || 
-                   rawDate.includes(cleanQuery) || 
-                   combinedText.includes(cleanQuery);
+            return sName.includes(cleanQuery) || rawDate.includes(cleanQuery) || combinedText.includes(cleanQuery);
         });
 
         matchedStudents.forEach(b => {
@@ -6770,15 +6664,17 @@
                     if (cArray.length > 0) {
                         adminCommBox.style.display = 'block';
                         cArray.forEach(c => {
+                            const safeCid = escapeHtml(c.id);
+                            const safeSid = escapeHtml(student.id);
                             adminCommList.innerHTML += `
-                                <div class="admin-comment-item" id="admin-c-${c.id}">
+                                <div class="admin-comment-item" id="admin-c-${safeCid}">
                                     <div style="flex:1;">
-                                        <strong style="font-size:0.82rem;">${c.name} (${timeAgo(c.date)}):</strong>
-                                        <input type="text" id="admin-c-val-${c.id}" value="${c.text}" class="form-control" style="padding:4px; margin-top:2px;">
+                                        <strong style="font-size:0.82rem;">${escapeHtml(c.name)} (${escapeHtml(timeAgo(c.date))}):</strong>
+                                        <input type="text" id="admin-c-val-${safeCid}" value="${escapeHtml(c.text)}" class="form-control" style="padding:4px; margin-top:2px;">
                                     </div>
                                     <div class="admin-comment-actions">
-                                        <button type="button" style="background:#10b981; color:white;" onclick="editAdminCmt('${student.id}', 'birthdays', '${c.id}')">Save</button>
-                                        <button type="button" style="background:var(--accent-red); color:white;" onclick="delAdminCmt('${student.id}', 'birthdays', '${c.id}')">Del</button>
+                                        <button type="button" style="background:#10b981; color:white;" onclick="editAdminCmt('${safeSid}', 'birthdays', '${safeCid}')">Save</button>
+                                        <button type="button" style="background:var(--accent-red); color:white;" onclick="delAdminCmt('${safeSid}', 'birthdays', '${safeCid}')">Del</button>
                                     </div>
                                 </div>
                             `;
@@ -6836,8 +6732,8 @@
     async function executeSubmitData(actionType, mode, section, docId) {
         startYtLoader(30);
 
-        const enteredLinks = Array.from(document.querySelectorAll('.media-link-input')).map(i => i.value.trim()).filter(Boolean);
-        const uploadedImages = Object.values(slotCompressedData).filter(Boolean);
+        const enteredLinks = Array.from(document.querySelectorAll('.media-link-input')).map(i => i.value.trim()).filter(u => u && isSafeMediaUrl(u));
+        const uploadedImages = Object.values(slotCompressedData).filter(u => u && isSafeMediaUrl(u));
         const combinedMedia = [...enteredLinks, ...uploadedImages];
         const primaryMedia = combinedMedia[0] || "";
         
@@ -6997,13 +6893,14 @@
                     }
 
                     let safeDate = `${String(day).padStart(2, '0')}:${String(month).padStart(2, '0')}:${year}`;
+                    let safeImg = imgIdx !== -1 ? normalizeImageUrl(row[imgIdx] || "") : "";
 
                     parsedStudents.push({
                         "Date": safeDate,
                         "Student Name": studentName.toUpperCase(),
                         "Class": classIdx !== -1 ? (row[classIdx] || "") : "",
                         "Division": divIdx !== -1 ? (row[divIdx] || "") : "",
-                        "ImageLink": imgIdx !== -1 ? (row[imgIdx] || "") : "",
+                        "ImageLink": safeImg,
                         "Reactions": JSON.stringify({ like: 0, love: 0, clap: 0 }),
                         "Comments": JSON.stringify([]),
                         "Shares": 0,
@@ -7121,6 +7018,7 @@
 
                     let safeDate = `${String(day).padStart(2, '0')}:${String(month).padStart(2, '0')}:${year}`;
                     let formattedTimestamp = `${safeDate} 08:00:00`;
+                    let safeMedia = mediaIdx !== -1 ? normalizeImageUrl(row[mediaIdx] || "") : "";
 
                     parsedRecords.push({
                         "Section": "Today",
@@ -7129,8 +7027,8 @@
                         "Content": content,
                         "Author": (authorIdx !== -1 && row[authorIdx]) ? row[authorIdx] : currentAdminName,
                         "SubSection": "",
-                        "MediaLink": mediaIdx !== -1 ? (row[mediaIdx] || "") : "",
-                        "MediaLinks": (mediaIdx !== -1 && row[mediaIdx]) ? [row[mediaIdx]] : [],
+                        "MediaLink": safeMedia,
+                        "MediaLinks": safeMedia ? [safeMedia] : [],
                         "Reactions": JSON.stringify({ like: 0, love: 0, clap: 0 }),
                         "Comments": JSON.stringify([]),
                         "Shares": 0,
@@ -7197,11 +7095,9 @@
         posts.forEach(p => {
             if (p.getAttribute('data-date') === currentTodayViewStr) {
                 p.classList.remove('is-hidden');
-                p.classList.add('show-post');
                 p.style.display = 'flex';
                 visibleCount++;
             } else {
-                p.classList.remove('show-post');
                 p.classList.add('is-hidden');
                 p.style.display = 'none';
             }
@@ -7258,11 +7154,11 @@
 
         menu.innerHTML = [...sel.options].map(opt => {
             const isSel = (opt.value === currentVal);
-            const safeVal = opt.value.replace(/'/g, "\\'");
+            const safeVal = escapeHtml(opt.value);
             return `
             <button type="button" class="custom-sec-item ${isSel ? 'selected' : ''}"
                     onclick="selectCustomSecOption('${selectId}', '${wrapId}', '${btnId}', '${menuId}', '${safeVal}', event)">
-                <span>${opt.textContent}</span>
+                <span>${escapeHtml(opt.textContent)}</span>
                 ${isSel ? '<i class="fa-solid fa-check" style="font-size:0.75rem;"></i>' : ''}
             </button>`;
         }).join('');
@@ -7298,28 +7194,27 @@
     }
 
     function renderGalleryImageTileHtml(item, imgUrl, idx) {
+        if (!isSafeMediaUrl(imgUrl)) return '';
         const rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
         const displayDate = rawDate.replace(/:/g, '/');
         const cleanTitle = (item.Title || "").trim();
         const cleanContent = (item.Content || "").trim();
         const authorName = item.Author || "TDTTI THURAVOOR";
-        const safeCaption = (cleanTitle || `${item.Section || 'Photo Gallery'}${displayDate ? ' • ' + displayDate : ''}`)
-            .replace(/"/g, '&quot;');
-        const safeSearchText = `${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`
-            .replace(/"/g, '&quot;')
-            .toLowerCase();
+        const safeCaption = escapeHtml(cleanTitle || `${item.Section || 'Photo Gallery'}${displayDate ? ' • ' + displayDate : ''}`);
+        const safeSearchText = escapeHtml(`${cleanTitle} ${cleanContent} ${authorName} ${item.Section || ''} ${item.SubSection || ''}`.toLowerCase());
+        const safeDocId = escapeHtml(item.id);
 
         return `
         <div class="fb-post gallery-img-tile"
-             data-section="${item.Section || ''}"
-             data-subsection="${item.SubSection || 'Other'}"
-             data-date="${rawDate}"
+             data-section="${escapeHtml(item.Section || '')}"
+             data-subsection="${escapeHtml(item.SubSection || 'Other')}"
+             data-date="${escapeHtml(rawDate)}"
              data-searchtext="${safeSearchText}"
              data-caption="${safeCaption}"
-             id="post-GalleryItem-${item.id}-${idx}"
-             data-docid="${item.id}"
+             id="post-GalleryItem-${safeDocId}-${idx}"
+             data-docid="${safeDocId}"
              onclick="openGalleryLightbox(this)">
-            <img src="${imgUrl}" alt="${safeCaption}" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="handleGalleryImgError(this)">
+            <img src="${escapeHtml(imgUrl)}" alt="${safeCaption}" referrerpolicy="no-referrer" decoding="async" loading="lazy" onerror="handleGalleryImgError(this)">
         </div>`;
     }
 
@@ -7540,30 +7435,25 @@
         const ua = navigator.userAgent || "";
         let hasCrossOriginIcon = false;
 
-        // 1. Already running in standalone app mode
         if (window.matchMedia('(display-mode: standalone)').matches ||
             window.navigator.standalone === true ||
             document.referrer.includes('android-app://')) {
             return "The app is already installed and you are currently using it.";
         }
 
-        // 2. HTTPS / Secure context check
         if (!window.location.protocol.startsWith('http') || !window.isSecureContext) {
             return "PWA installation requires a secure HTTPS (https://) connection. Local file:// or insecure http:// pages cannot be installed.";
         }
 
-        // 3. In-app browser detection (WhatsApp, Facebook, Instagram, WebView, etc.)
         if (/FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger|\bwv\b/i.test(ua)) {
             return "You opened this portal inside an in-app browser (such as WhatsApp, Facebook, or Instagram), which blocks app installation.\n\nFix: Tap the menu (⋮) and choose 'Open in Chrome' or 'Open in Browser'.";
         }
 
-        // 4. iOS / iPadOS devices (Apple blocks one-tap install prompt)
         const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
         if (isIOS) {
             return "Apple iOS/iPadOS does not allow one-tap install buttons.\n\nTo install on iPhone/iPad:\n1. Open this site in Safari\n2. Tap the Share button\n3. Tap 'Add to Home Screen'.";
         }
 
-        // 5. Browser-specific limitations
         if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
             try {
                 if (await navigator.brave.isBrave()) {
@@ -7581,12 +7471,10 @@
             return "Desktop Firefox does not support installing Web Apps natively. Please open this site in Google Chrome or Microsoft Edge.";
         }
 
-        // 6. Check <link rel="manifest">
         if (!document.querySelector('link[rel="manifest"]')) {
             return "Missing <link rel=\"manifest\" href=\"./manifest.json\"> tag in index.html <head>.";
         }
 
-        // 7. Validate manifest.json, icon dimensions, same-origin & true PNG format
         try {
             const mRes = await fetch('./manifest.json', { cache: 'no-store' });
             if (!mRes.ok) {
@@ -7619,7 +7507,6 @@
             return "manifest.json could not be fetched or contains invalid JSON (" + e.message + ").";
         }
 
-        // 8. Validate Service Worker registration & active controller
         if (!('serviceWorker' in navigator)) {
             return "Your current browser does not support Service Workers required for app installation.";
         }
@@ -7637,7 +7524,6 @@
             return "Service Worker is registered but not controlling this page yet. Please reload the page once and tap Install again.";
         }
 
-        // 9. Check if already installed (Chrome / Edge Android & Desktop)
         if (typeof navigator.getInstalledRelatedApps === 'function') {
             try {
                 const installedApps = await navigator.getInstalledRelatedApps();
@@ -7647,9 +7533,8 @@
             } catch (e) {}
         }
 
-        // 10. Browser withheld the instant prompt
         const crossOriginNote = hasCrossOriginIcon
-            ? "\n• Third-party icon URL detected in manifest.json: Android Chrome's WebAPK builder often rejects external CDN icons (e.g. Blogger). Upload real icon-192.png & icon-512.png directly to tdschoolnews.in."
+            ? "\n• Third-party icon URL detected in manifest.json: Android Chrome's WebAPK builder often rejects external CDN icons."
             : "";
 
         return "Your site passed all PWA checks, but this browser withheld the instant prompt.\n\nExact causes:\n• Incognito / Private mode is active (PWA install is disabled in Private tabs).\n• The browser's native install prompt was cancelled earlier (Chrome enforces a cooldown—clear site data for tdschoolnews.in to reset).\n• The app is already installed under another profile/browser." + crossOriginNote + "\n\nManual Install: Tap browser Menu (⋮) → 'Install app' or 'Add to Home screen'.";
@@ -7662,7 +7547,6 @@
         try {
             let promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
 
-            // Give the browser a brief moment if SW just settled on initial load
             if (!promptEvent) {
                 await new Promise(r => setTimeout(r, 250));
                 promptEvent = deferredPwaPrompt || window.__deferredPwaPrompt;
@@ -7690,7 +7574,6 @@
                 return;
             }
 
-            // No native prompt available -> find exact failure reason
             const reason = await diagnosePwaFailureReason();
             showCustomAlert("❌ Installation Failed\n\nReason: " + reason, "Install Failed");
         } catch (err) {
@@ -7706,6 +7589,7 @@
     let globalRadioTracks = [];
     let currentRadioIndex = 0;
     let isRadioPlaying = false;
+    let radioFirestoreErrorMsg = "";
 
     let ytRadioPlayer = null;
     let ytPlayerReady = false;
@@ -7950,20 +7834,6 @@
         }
     });
 
-    function extractYtVideoId(url) {
-    if (!url) return null;
-    let clean = url.trim();
-    const matchSrc = clean.match(/src=["']([^"']+)["']/i);
-    if (matchSrc) clean = matchSrc[1];
-
-    if (clean.includes('youtu.be/')) return clean.split('youtu.be/')[1].split(/[?&#]/)[0];
-    if (clean.includes('youtube.com/shorts/')) return clean.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
-    if (clean.includes('youtube.com/live/')) return clean.split('youtube.com/live/')[1].split(/[?&#]/)[0];
-    if (clean.includes('/embed/')) return clean.split('/embed/')[1].split(/[?&#]/)[0];
-    if (clean.includes('v=')) return clean.split('v=')[1].split(/[&#]/)[0];
-    return null;    
-    }
-
     function setRadioUiPlaying(playing) {
         isRadioPlaying = playing;
         if (playing) cleanupAutoPlayUnlock();
@@ -8087,8 +7957,13 @@
                 ensureYouTubeApiAndInit(vidId);
             }
         } else {
+            const safeAudioSrc = String(track.mediaUrl || '').trim();
+            if (!/^data:audio\/|^https?:\/\//i.test(safeAudioSrc)) {
+                if (!isSilentAuto) showCustomAlert("⚠️ Invalid audio source.");
+                return;
+            }
             if (!wasAlreadyThisTrack || !audioEl.src) {
-                audioEl.src = track.mediaUrl;
+                audioEl.src = safeAudioSrc;
             }
             audioEl.muted = false;
             audioEl.volume = 1.0;
@@ -8169,9 +8044,9 @@
             return `
             <div class="radio-track-card ${isCurrent ? 'active-track' : ''}" onclick="playRadioTrackAtIndex(${t.origIndex})">
                 <div class="radio-track-meta">
-                    <h4>${t.theme || 'Untitled Broadcast'}</h4>
-                    <p>📅 ${t.date || ''} • 🎤 ${t.author || 'Admin'}</p>
-                    <p>🏫 Class: ${t.studentClass || '-'} ${t.division ? '• Div: ' + t.division : ''} • ${srcBadge}</p>
+                    <h4>${escapeHtml(t.theme || 'Untitled Broadcast')}</h4>
+                    <p>📅 ${escapeHtml(t.date || '')} • 🎤 ${escapeHtml(t.author || 'Admin')}</p>
+                    <p>🏫 Class: ${escapeHtml(t.studentClass || '-')} ${t.division ? '• Div: ' + escapeHtml(t.division) : ''} • ${srcBadge}</p>
                 </div>
                 <button type="button" class="radio-ctrl-btn ${isCurrent && isRadioPlaying ? 'btn-radio-play is-playing' : 'btn-radio-play'}" style="flex-shrink:0;">
                     <i class="fa-solid ${isCurrent && isRadioPlaying ? 'fa-pause' : 'fa-play'}"></i>
@@ -8181,7 +8056,6 @@
     }
 
     // === ADMIN RADIO UPLOAD, RECORDING & PREVIEW ===
-    let radioFirestoreErrorMsg = "";
     const RADIO_PREVIEW_SPEEDS = [1, 1.25, 1.5, 2, 0.75];
     let radioPreviewSpeedIdx = 0;
     let radioDraftFilename = "school-radio-recording.webm";
@@ -8365,7 +8239,7 @@
         const reader = new FileReader();
         reader.onload = (e) => {
             radioDraftAudioData = e.target.result;
-            status.innerHTML = `✅ Ready: <b>${file.name}</b> (${(file.size / 1024).toFixed(1)} KB)`;
+            status.innerHTML = `✅ Ready: <b>${escapeHtml(file.name)}</b> (${(file.size / 1024).toFixed(1)} KB)`;
         };
         reader.readAsDataURL(file);
     }
@@ -8392,7 +8266,7 @@
             showRadioPreviewWrap(false);
             if (ytPreviewBox) {
                 ytPreviewBox.style.display = 'block';
-                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${vidId}?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media" style="border:none; display:block;"></iframe>`;
+                ytPreviewBox.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${escapeHtml(vidId)}?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media" style="border:none; display:block;"></iframe>`;
             }
         } else {
             if (ytPreviewBox) {
@@ -8417,7 +8291,7 @@
                 previewAudio.volume = 1.0;
                 const p = previewAudio.play();
                 if (p !== undefined) {
-                    p.catch(err => {
+                    p.catch(() => {
                         showCustomAlert("⚠️ Preview playback blocked by browser. Tap the Play button inside the audio bar below.");
                     });
                 }
@@ -8551,7 +8425,7 @@
         if (!container) return;
 
         if (radioFirestoreErrorMsg) {
-            container.innerHTML = `<p style="font-size:0.82rem; color:#dc2626; background:#fee2e2; padding:10px; border-radius:8px; border:1px solid #fca5a5;">⚠️ Could not load School Radio tracks from Firestore: ${radioFirestoreErrorMsg}</p>`;
+            container.innerHTML = `<p style="font-size:0.82rem; color:#dc2626; background:#fee2e2; padding:10px; border-radius:8px; border:1px solid #fca5a5;">⚠️ Could not load School Radio tracks from Firestore: ${escapeHtml(radioFirestoreErrorMsg)}</p>`;
             return;
         }
 
@@ -8559,21 +8433,25 @@
             container.innerHTML = `<p style="font-size:0.82rem; color:#64748b;">No radio tracks uploaded yet.</p>`;
             return;
         }
-        container.innerHTML = globalRadioTracks.map((t, idx) => `
+        container.innerHTML = globalRadioTracks.map((t, idx) => {
+            const safeId = escapeHtml(t.id);
+            return `
             <div class="super-user-card">
                 <div style="font-size:0.8rem; min-width:0; flex:1;">
-                    <strong>${t.theme}</strong>
-                    <div style="color:#64748b;">📅 ${t.date} • 🎤 ${t.author} • Class ${t.studentClass || '-'}${t.division || ''}</div>
+                    <strong>${escapeHtml(t.theme)}</strong>
+                    <div style="color:#64748b;">📅 ${escapeHtml(t.date)} • 🎤 ${escapeHtml(t.author)} • Class ${escapeHtml(t.studentClass || '-')}${escapeHtml(t.division || '')}</div>
                 </div>
                 <div class="admin-actions-group">
                     <button type="button" class="admin-icon-btn btn-icon-edit" title="Play Track" onclick="playRadioTrackAtIndex(${idx}, false)">▶️</button>
-                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Track" onclick="deleteRadioTrack('${t.id}', '${(t.theme || '').replace(/'/g, "\\'")}')">🗑️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Track" onclick="deleteRadioTrack('${safeId}')">🗑️</button>
                 </div>
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
     }
 
-    function deleteRadioTrack(docId, themeName) {
+    function deleteRadioTrack(docId) {
+        const track = globalRadioTracks.find(t => t.id === docId);
+        const themeName = track?.theme || 'this track';
         showCustomConfirm(`Delete School Radio track "${themeName}"?`, async () => {
             startYtLoader(40);
             try {
@@ -8709,7 +8587,7 @@
             }
         ],
         leadership: [
-                        {
+            {
                 name: "VYSHNAV DHYAN",
                 photo: DEFAULT_PERSON_AVATAR,
                 designations: ["School Leader", "Student Representative"],
@@ -8736,11 +8614,9 @@
                 note: "Overall supervision, institutional vision & final publishing approval.",
                 whatsapp: "919446541166"
             }
-          
         ]
     };
 
-    // Register all Editorial Board members into AUTHOR_PROFILES for feed & preview avatars
     (function syncEditorialAuthorsToProfiles() {
         const roleAvatar = (bgHex, letter) =>
             `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='${encodeURIComponent(bgHex)}'/><text x='50' y='62' text-anchor='middle' font-family='Arial,sans-serif' font-size='44' font-weight='bold' fill='%23ffffff'>${encodeURIComponent(letter)}</text></svg>`;
@@ -8765,7 +8641,7 @@
         });
 
         EDITORIAL_BOARD_DATA.leadership.forEach(leader => {
-            if (leader.name.toUpperCase() === 'ASHA V') return; // Already listed as Principal Asha V
+            if (leader.name.toUpperCase() === 'ASHA V') return;
             addAuthorProfile(leader, '#d97706');
         });
     })();
@@ -8773,7 +8649,6 @@
     function setPostAuthorSelect(authorVal, allowLegacy = false) {
         const sel = document.getElementById('postAuthor');
         if (!sel) return;
-        // Remove any temporary legacy option added during a previous edit
         sel.querySelectorAll('option[data-legacy-author="1"]').forEach(o => o.remove());
 
         const target = (authorVal || '').trim();
@@ -8803,29 +8678,28 @@
 
     function renderRoleBadgesHtml(designations, roleClass) {
         const list = Array.isArray(designations) ? designations : [designations];
-        return list.filter(Boolean).map(d => `<span class="ed-role-badge ${roleClass}">${d}</span>`).join('');
+        return list.filter(Boolean).map(d => `<span class="ed-role-badge ${roleClass}">${escapeHtml(d)}</span>`).join('');
     }
 
     function renderCompactMemberRow(member, roleType) {
         const ringClass = roleType === 'teacher' ? 'teacher-ring' : (roleType === 'deled' ? 'deled-ring' : 'student-ring');
         const rowClass = roleType === 'teacher' ? 'is-teacher' : (roleType === 'deled' ? 'is-deled' : 'is-student');
         const badgeClass = roleType === 'teacher' ? 'role-teacher' : (roleType === 'deled' ? 'role-deled' : 'role-student');
-
         const waUrl = (roleType === 'teacher') ? buildEdWaUrl(member) : "";
 
         return `
         <div class="ed-member-row ${rowClass}">
             <div class="ed-member-left">
                 <div class="ed-avatar-ring ${ringClass}">
-                    <img src="${member.photo || DEFAULT_PERSON_AVATAR}" alt="${member.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                    <img src="${escapeHtml(member.photo || DEFAULT_PERSON_AVATAR)}" alt="${escapeHtml(member.name)}" onerror="this.src=DEFAULT_PERSON_AVATAR">
                 </div>
                 <div class="ed-member-info">
-                    <h5 class="ed-name">${member.name}</h5>
+                    <h5 class="ed-name">${escapeHtml(member.name)}</h5>
                     <div class="ed-roles-wrap">${renderRoleBadgesHtml(member.designations, badgeClass)}</div>
                 </div>
             </div>
             ${waUrl ? `
-                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
+                <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
                     <i class="fa-brands fa-whatsapp"></i> WhatsApp
                 </a>
             ` : ''}
@@ -8836,8 +8710,8 @@
         return `
         <div class="ed-desk-card">
             <div class="ed-desk-header">
-                <span class="ed-desk-title">📰 ${desk.deskName}</span>
-                <span class="ed-desk-duties">${desk.duties}</span>
+                <span class="ed-desk-title">📰 ${escapeHtml(desk.deskName)}</span>
+                <span class="ed-desk-duties">${escapeHtml(desk.duties)}</span>
             </div>
 
             <div class="ed-students-spotlight">
@@ -8873,16 +8747,16 @@
                     <div class="ed-leader-card">
                         <div class="ed-leader-top">
                             <div class="ed-avatar-ring leader-ring">
-                                <img src="${leader.photo || DEFAULT_PERSON_AVATAR}" alt="${leader.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                                <img src="${escapeHtml(leader.photo || DEFAULT_PERSON_AVATAR)}" alt="${escapeHtml(leader.name)}" onerror="this.src=DEFAULT_PERSON_AVATAR">
                             </div>
                             <div style="min-width:0; flex:1;">
-                                <h4 class="ed-name">${leader.name}</h4>
+                                <h4 class="ed-name">${escapeHtml(leader.name)}</h4>
                                 <div class="ed-roles-wrap">${renderRoleBadgesHtml(leader.designations, 'role-leader')}</div>
-                                ${leader.note ? `<p class="ed-note">${leader.note}</p>` : ''}
+                                ${leader.note ? `<p class="ed-note">${escapeHtml(leader.note)}</p>` : ''}
                             </div>
                         </div>
                         ${waUrl ? `
-                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill" style="width:100%;">
+                            <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill" style="width:100%;">
                                 <i class="fa-brands fa-whatsapp"></i> Message on WhatsApp
                             </a>
                         ` : ''}
@@ -8899,8 +8773,8 @@
             return `
             <div class="ed-division-box">
                 <div class="ed-division-banner">
-                    <strong>📂 ${div.divisionTitle}</strong>
-                    <span class="ed-division-duty">${div.divisionDuty}</span>
+                    <strong>📂 ${escapeHtml(div.divisionTitle)}</strong>
+                    <span class="ed-division-duty">${escapeHtml(div.divisionDuty)}</span>
                 </div>
                 <div class="ed-desks-grid">
                     ${div.desks.map(desk => renderDeskCardHtml(desk, null)).join('')}
@@ -8908,16 +8782,16 @@
                 <div class="ed-division-teacher-bar">
                     <div class="ed-division-teacher-left">
                         <div class="ed-avatar-ring teacher-ring">
-                            <img src="${t.photo || DEFAULT_PERSON_AVATAR}" alt="${t.name}" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                            <img src="${escapeHtml(t.photo || DEFAULT_PERSON_AVATAR)}" alt="${escapeHtml(t.name)}" onerror="this.src=DEFAULT_PERSON_AVATAR">
                         </div>
                         <div>
                             <span class="ed-tier-label teacher-lbl">👩‍🏫 Supervising Staff Editor</span>
-                            <h4 class="ed-name">${t.name}</h4>
+                            <h4 class="ed-name">${escapeHtml(t.name)}</h4>
                             <div class="ed-roles-wrap">${renderRoleBadgesHtml(t.designations, 'role-teacher')}</div>
                         </div>
                     </div>
                     ${tWaUrl ? `
-                        <a href="${tWaUrl}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
+                        <a href="${escapeHtml(tWaUrl)}" target="_blank" rel="noopener noreferrer" class="ed-wa-pill">
                             <i class="fa-brands fa-whatsapp"></i> WhatsApp Teacher
                         </a>
                     ` : ''}
@@ -8938,8 +8812,8 @@
         const allDesks = EDITORIAL_BOARD_DATA.divisions.flatMap(d => d.desks.map(desk => desk.deskName));
         const pills = ["All", ...allDesks, "Leadership"];
         filterBar.innerHTML = pills.map(p => `
-            <button type="button" class="ed-filter-pill ${activeEditorialFilter === p ? 'active' : ''}" onclick="renderEditorialBoard('${p.replace(/'/g, "\\'")}')">
-                ${p === 'All' ? 'All Desks' : p}
+            <button type="button" class="ed-filter-pill ${activeEditorialFilter === p ? 'active' : ''}" onclick="renderEditorialBoard('${escapeHtml(p)}')">
+                ${p === 'All' ? 'All Desks' : escapeHtml(p)}
             </button>
         `).join('');
 
