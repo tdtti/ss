@@ -570,12 +570,27 @@
         }
         .multi-media-grid.count-1 .multi-media-item.is-vertical:not(.is-image) {
             aspect-ratio: 9 / 16;
-            max-width: min(420px, 44vh);
+            max-width: min(420px, 56vh);
             margin: 0 auto;
             border-radius: 10px;
         }
         .multi-media-grid:not(.count-1) .multi-media-item {
             aspect-ratio: 1 / 1;
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item.is-video,
+        .multi-media-grid:not(.count-1) .multi-media-item.is-fb-video,
+        .multi-media-grid:not(.count-1) .multi-media-item.is-insta {
+            grid-column: 1 / -1;
+            aspect-ratio: 16 / 9;
+        }
+        .multi-media-grid:not(.count-1) .multi-media-item.is-video.is-vertical,
+        .multi-media-grid:not(.count-1) .multi-media-item.is-fb-video.is-vertical,
+        .multi-media-grid:not(.count-1) .multi-media-item.is-insta.is-vertical {
+            grid-column: 1 / -1;
+            aspect-ratio: 9 / 16;
+            max-width: min(420px, 56vh);
+            margin: 0 auto;
+            border-radius: 10px;
         }
         .multi-media-item img,
         .multi-media-item video {
@@ -1306,7 +1321,7 @@
         }
         .ed-wa-pill:hover { transform: scale(1.03); }
 
-        /* === CLEAN VIDEO PLAYERS (PLAY/PAUSE ONLY) === */
+        /* === CLEAN VIDEO PLAYERS (PLAY/PAUSE ONLY + AUTO LOOP) === */
         .yt-clean-player {
             position: relative;
             width: 100%;
@@ -1320,27 +1335,12 @@
             top: 50% !important;
             left: 50% !important;
             width: 100% !important;
-            height: calc(100% + 240px) !important;
+            height: calc(100% + 260px) !important;
             max-width: none !important;
             transform: translate(-50%, -50%) !important;
             border: none !important;
             z-index: 1;
             pointer-events: none !important;
-        }
-        .multi-media-grid:not(.count-1) .multi-media-item.is-video:not(.is-vertical) .yt-clean-player .yt-clean-iframe-holder,
-        .multi-media-grid:not(.count-1) .multi-media-item.is-video:not(.is-vertical) .yt-clean-player iframe {
-            width: 177.8% !important;
-            height: calc(100% + 240px) !important;
-        }
-        .multi-media-grid:not(.count-1) .multi-media-item.is-video.is-vertical .yt-clean-player .yt-clean-iframe-holder,
-        .multi-media-grid:not(.count-1) .multi-media-item.is-video.is-vertical .yt-clean-player iframe {
-            width: 100% !important;
-            height: calc(177.8% + 240px) !important;
-        }
-        .multi-media-grid.count-3 .multi-media-item.is-video:not(.is-vertical):first-child .yt-clean-player .yt-clean-iframe-holder,
-        .multi-media-grid.count-3 .multi-media-item.is-video:not(.is-vertical):first-child .yt-clean-player iframe {
-            width: 100% !important;
-            height: calc(100% + 240px) !important;
         }
         .yt-clean-poster {
             position: absolute;
@@ -1406,33 +1406,17 @@
         }
         .yt-clean-player.is-playing .yt-only-playpause-btn:hover { background: rgba(8, 102, 255, 0.95); }
 
-        /* === FACEBOOK & INSTAGRAM EMBEDS === */
+        /* === FACEBOOK & INSTAGRAM EMBEDS (CLEAN 16:9 & 9:16 CROPPED) === */
         .multi-media-item.is-fb-video iframe {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: calc(100% + 228px);
-            height: calc(100% + 128px);
+            width: 100%;
+            height: calc(100% + 140px);
             transform: translate(-50%, -50%);
             border: none;
             display: block;
             background: #000000;
-        }
-        .multi-media-grid.count-1 .multi-media-item.is-fb-video.is-vertical iframe {
-            width: calc(100% + 72px);
-            height: calc(100% + 128px);
-        }
-        .multi-media-grid:not(.count-1) .multi-media-item.is-fb-video:not(.is-vertical) iframe {
-            width: calc(177.8% + 228px);
-            height: calc(100% + 128px);
-        }
-        .multi-media-grid:not(.count-1) .multi-media-item.is-fb-video.is-vertical iframe {
-            width: calc(100% + 72px);
-            height: calc(177.8% + 128px);
-        }
-        .multi-media-grid.count-3 .multi-media-item.is-fb-video:not(.is-vertical):first-child iframe {
-            width: calc(100% + 228px);
-            height: calc(100% + 128px);
         }
         .multi-media-grid.count-1 .multi-media-item.is-fb-post {
             aspect-ratio: 4 / 3;
@@ -1451,27 +1435,27 @@
             background: #ffffff;
         }
         .multi-media-grid.count-1 .multi-media-item.is-insta:not(.is-vertical) {
-            aspect-ratio: 1 / 1;
+            aspect-ratio: 16 / 9;
             width: 100%;
             max-width: 100%;
             margin: 0;
-            background: #ffffff;
+            background: #000000;
         }
         .multi-media-item.is-insta iframe {
             position: absolute;
-            top: -58px;
+            top: -62px;
             left: 50%;
             transform: translateX(-50%);
             width: 100%;
-            max-width: 500px;
-            height: calc(100% + 235px);
+            max-width: 540px;
+            height: calc(100% + 245px);
             border: none;
             display: block;
         }
         .multi-media-item.is-insta.is-vertical iframe {
-            top: -60px;
-            width: calc(100% + 56px);
-            height: calc(100% + 275px);
+            top: -64px;
+            width: calc(100% + 48px);
+            height: calc(100% + 280px);
         }
         .embed-edge-guard-top,
         .embed-edge-guard-bottom {
@@ -1481,8 +1465,8 @@
             z-index: 4;
             background: transparent;
         }
-        .embed-edge-guard-top { top: 0; height: 28px; }
-        .embed-edge-guard-bottom { bottom: 0; height: 48px; }
+        .embed-edge-guard-top { top: 0; height: 55px; }
+        .embed-edge-guard-bottom { bottom: 0; height: 60px; }
         .embed-static-shield {
             position: absolute;
             inset: 0;
@@ -3525,8 +3509,10 @@
         const isVertical = isForcedPortrait || (ratio !== null && ratio < 0.95);
         const cleanHref = clean.replace(/#(vertical|portrait|landscape)$/i, '');
 
+        const strictFbRatio = isVertical ? (9 / 16) : (16 / 9);
+
         if (/^https:\/\/(?:www\.)?facebook\.com\/plugins\/video\.php/i.test(clean)) {
-            return { type: 'video', isVertical, ratio: ratio || (isVertical ? 9/16 : 16/9), embedUrl: clean };
+            return { type: 'video', isVertical, ratio: strictFbRatio, embedUrl: clean };
         }
         if (/^https:\/\/(?:www\.)?facebook\.com\/plugins\/post\.php/i.test(clean)) {
             return { type: 'post', isVertical: false, ratio: 4/3, embedUrl: clean };
@@ -3537,7 +3523,7 @@
                 return {
                     type: 'video',
                     isVertical,
-                    ratio: ratio || (isVertical ? 9/16 : 16/9),
+                    ratio: strictFbRatio,
                     embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanHref)}&show_text=false`
                 };
             }
@@ -3575,26 +3561,24 @@
 
     function applyYouTubeRatioToItem(itemWrap, ratio) {
         if (!itemWrap || !ratio || isNaN(ratio)) return;
-        const grid = itemWrap.closest('.multi-media-grid');
-        const isSingle = grid && grid.classList.contains('count-1');
 
         const lockedVertical = itemWrap.dataset.forcedVertical === '1';
-        const effectiveRatio = (lockedVertical && ratio >= 0.95) ? (9 / 16) : ratio;
-        const isPortrait = lockedVertical || effectiveRatio < 0.95;
+        const isPortrait = lockedVertical || ratio < 0.95;
 
-        if (isPortrait) itemWrap.classList.add('is-vertical');
-        else itemWrap.classList.remove('is-vertical');
-
-        if (!isSingle) return;
-
-        itemWrap.style.aspectRatio = String(effectiveRatio);
+        if (isPortrait) {
+            itemWrap.classList.add('is-vertical');
+            itemWrap.style.aspectRatio = '9 / 16';
+        } else {
+            itemWrap.classList.remove('is-vertical');
+            itemWrap.style.aspectRatio = '16 / 9';
+        }
 
         const holder = itemWrap.querySelector('.yt-clean-iframe-holder');
         const iframe = itemWrap.querySelector('iframe');
         const applyCleanDims = (el) => {
             if (!el) return;
             el.style.setProperty('width', '100%', 'important');
-            el.style.setProperty('height', 'calc(100% + 240px)', 'important');
+            el.style.setProperty('height', 'calc(100% + 260px)', 'important');
         };
         applyCleanDims(holder);
         applyCleanDims(iframe);
@@ -3660,12 +3644,16 @@
     function detectVideoOrientation(video) {
         if (!video || !video.videoWidth || !video.videoHeight) return;
         const itemWrap = video.closest('.multi-media-item.is-video');
-        const grid = video.closest('.multi-media-grid');
-        if (!itemWrap || !grid || !grid.classList.contains('count-1')) return;
+        if (!itemWrap) return;
 
-        const ratio = video.videoWidth / video.videoHeight;
-        if (ratio < 0.95) itemWrap.classList.add('is-vertical');
-        itemWrap.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+        const isPortrait = video.videoHeight > video.videoWidth;
+        if (isPortrait) {
+            itemWrap.classList.add('is-vertical');
+            itemWrap.style.aspectRatio = '9 / 16';
+        } else {
+            itemWrap.classList.remove('is-vertical');
+            itemWrap.style.aspectRatio = '16 / 9';
+        }
     }
 
     function toggleHtml5FeedVideo(uid) {
@@ -3690,12 +3678,18 @@
         }
     }
 
-    function onHtml5FeedVideoEnded(uid) {
+   function onHtml5FeedVideoEnded(uid) {
         const wrap = document.getElementById(uid);
         if (!wrap) return;
-        const icon = wrap.querySelector('.yt-only-playpause-btn i');
-        wrap.classList.remove('is-playing', 'is-paused');
-        if (icon) icon.className = 'fa-solid fa-play';
+        const video = wrap.querySelector('video');
+        if (video) {
+            video.currentTime = 0;
+            video.play().catch(() => {
+                const icon = wrap.querySelector('.yt-only-playpause-btn i');
+                wrap.classList.remove('is-playing', 'is-paused');
+                if (icon) icon.className = 'fa-solid fa-play';
+            });
+        }
     }
 
     function renderMedia(mediaInput) {
@@ -3768,7 +3762,7 @@
                         return `
                         <div class="${mp4Class}">
                             <div class="yt-clean-player" id="${vidUid}">
-                                <video playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')" onerror="handlePostVideoError(this)">
+                                <video loop playsinline webkit-playsinline="true" preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback nofullscreen" oncontextmenu="return false;" onloadedmetadata="detectVideoOrientation(this)" onended="onHtml5FeedVideoEnded('${vidUid}')" onerror="handlePostVideoError(this)">
                                     <source src="${escapeHtml(clean)}" onerror="handlePostVideoError(this)">
                                 </video>
                                 <div class="yt-clean-shield" onclick="toggleHtml5FeedVideo('${vidUid}')">
@@ -3897,8 +3891,12 @@
             disablekb: 1,
             fs: 0,
             iv_load_policy: 3,
+            modestbranding: 1,
+            cc_load_policy: 0,
             playsinline: 1,
             rel: 0,
+            loop: 1,
+            playlist: vidId,
             enablejsapi: 1
         };
         if (window.location.protocol.startsWith('http')) {
@@ -3931,7 +3929,7 @@
                         const startedAt = Date.now();
                         entry.revealTimer = setInterval(() => {
                             const t = event.target.getCurrentTime ? event.target.getCurrentTime() : 0;
-                            if (t > 0.35 || (Date.now() - startedAt) > 1200) {
+                            if (t > 0.25 || (Date.now() - startedAt) > 1500) {
                                 clearInterval(entry.revealTimer);
                                 el.classList.remove('is-paused');
                                 el.classList.add('is-playing');
@@ -3945,8 +3943,13 @@
                         if (btnIcon) btnIcon.className = 'fa-solid fa-play';
                     } else if (event.data === YT.PlayerState.ENDED) {
                         clearInterval(entry.revealTimer);
-                        el.classList.remove('is-playing', 'is-paused');
-                        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+                        el.classList.remove('is-paused');
+                        el.classList.add('is-playing');
+                        if (btnIcon) btnIcon.className = 'fa-solid fa-pause';
+                        try {
+                            event.target.seekTo(0, true);
+                            event.target.playVideo();
+                        } catch(e) {}
                     }
                 },
                 onError: () => {
