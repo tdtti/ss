@@ -2610,6 +2610,61 @@
 
                     <!-- School Radio Upload & Management Section -->
                     <div id="schoolRadioSection" style="display: none; width: 100%; margin-bottom: 15px;">
+
+                        <!-- Station Theme Song (Jingle) Manager -->
+                        <div style="background: #eef2ff; border: 1px solid #c7d2fe; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+                            <strong style="color: #3730a3; font-size: 0.95rem; display: block; margin-bottom: 8px;">🎵 Station Theme Song (Intro / Outro Jingle)</strong>
+                            <p style="font-size: 0.76rem; color: #4338ca; margin-bottom: 10px; line-height: 1.4;">
+                                Plays automatically before &amp; after every broadcast (and loops continuously if no broadcasts are uploaded).
+                            </p>
+
+                            <!-- Saved Theme Song Status Card -->
+                            <div id="radioThemeStatusCard" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.82rem; color: #334155;">
+                                Checking theme song...
+                            </div>
+
+                            <!-- Add / Modify Theme Song Form -->
+                            <div id="radioThemeFormWrap" style="display: none; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+                                <div class="form-group">
+                                    <label>🏷️ Theme Song Title</label>
+                                    <input type="text" id="radioThemeTitle" class="form-control" value="TDTTI School Radio Theme" placeholder="e.g. TDTTI School Radio Theme" maxlength="80">
+                                </div>
+
+                                <label style="display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.84rem;">🎧 Select Theme Song Source</label>
+                                <div class="radio-source-tabs">
+                                    <button type="button" class="radio-source-tab active" id="tabThemeFile" onclick="switchThemeSourceTab('file')">📁 Upload MP3 / Audio</button>
+                                    <button type="button" class="radio-source-tab" id="tabThemeYt" onclick="switchThemeSourceTab('youtube')">▶️ YouTube</button>
+                                    <button type="button" class="radio-source-tab" id="tabThemeRec" onclick="switchThemeSourceTab('record')">🎙️ Record</button>
+                                </div>
+
+                                <div id="themeSrcFile" class="form-group" style="background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                                    <input type="file" id="themeAudioFileInput" class="form-control" accept="audio/*" onchange="handleThemeFileSelect(this)">
+                                    <div id="themeFileStatus" style="font-size: 0.75rem; color: #475569; margin-top: 6px;">Supported: MP3, M4A, OGG, WAV (Max ~700 KB for Firestore Spark storage).</div>
+                                </div>
+
+                                <div id="themeSrcYoutube" class="form-group" style="display: none;">
+                                    <input type="url" id="themeYtUrl" class="form-control" placeholder="Paste YouTube link for Theme Song (Audio Only)">
+                                </div>
+
+                                <div id="themeSrcRecord" class="form-group" style="display: none; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <div id="themeRecTimer" style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">00:00</div>
+                                    <div style="display: flex; gap: 8px; justify-content: center;">
+                                        <button type="button" id="btnStartThemeRec" class="btn-submit" style="width: auto; margin: 0; background: #ef4444; padding: 7px 14px;" onclick="startThemeRecording()">● Start</button>
+                                        <button type="button" id="btnStopThemeRec" class="btn-submit" style="width: auto; margin: 0; background: #0f172a; padding: 7px 14px; display: none;" onclick="stopThemeRecording()">■ Stop</button>
+                                    </div>
+                                    <div id="themeRecStatus" style="font-size: 0.75rem; color: #475569; margin-top: 6px;">Tap Start to record your jingle.</div>
+                                </div>
+
+                                <audio id="themeAdminPreviewPlayer" controls playsinline style="width: 100%; display: none; margin-bottom: 8px;"></audio>
+
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button type="button" class="btn-submit" style="background: #f59e0b; margin: 0; flex: 1;" onclick="previewThemeDraft()">▶ Preview</button>
+                                    <button type="button" class="btn-submit" style="background: #4f46e5; margin: 0; flex: 1;" onclick="saveRadioThemeSong()">💾 Save Theme Song</button>
+                                    <button type="button" id="btnCancelThemeModify" class="btn-submit" style="background: #64748b; margin: 0; flex: 1; display: none;" onclick="cancelModifyRadioTheme()">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 16px; border-radius: 10px; margin-bottom: 16px;">
                             <strong style="color: #0369a1; font-size: 0.95rem; display: block; margin-bottom: 12px;">🎙️ Upload New School Radio Broadcast</strong>
 
@@ -3885,6 +3940,15 @@
             console.error("Firestore Settings Error:", error);
         });
 
+        db.collection('settings').doc('radio_theme').onSnapshot((doc) => {
+            globalRadioTheme = (doc.exists && doc.data() && doc.data().mediaUrl) ? doc.data() : null;
+            renderAdminThemeStatus();
+            renderRadioPlaylist();
+            tryAutoPlayRadioOnLoad();
+        }, (error) => {
+            console.error("Firestore Radio Theme Error:", error);
+        });
+
         db.collection('school_radio').onSnapshot((snapshot) => {
             radioFirestoreErrorMsg = "";
             globalRadioTracks = [];
@@ -4701,7 +4765,7 @@
                 T.D.T.T.I. Thuravoor (Thirumala Devaswom Teachers' Training Institute) is a respected educational institution located in Thuravoor, Alappuzha district, Kerala. Managed by the Thirumala Devaswom, the institute has a strong legacy of preparing aspiring primary school educators through its D.El.Ed. program. Alongside its teacher training wing, the campus also features a vibrant upper primary school section that focuses on strong foundational academics, cultural engagement, and student-centered learning. The institution actively embraces modern digital education through initiatives like Little KITEs and Educational Technology Clubs, helping both trainees and young students build practical IT skills. Deeply rooted in community values and academic excellence, T.D.T.T.I. Thuravoor remains a cornerstone of learning and teacher development in the Cherthala–Thuravoor region.
             </p>
             <div class="school-about-updated">
-                <span>🕒 Last updated on 01/06/2026 00.00 AM</span>
+                <span>🕒 Last updated on 09/12/2026 09.15 PM</span>
             </div>
         </div>
 
@@ -6682,6 +6746,7 @@
             if (radioSec) radioSec.style.display = 'block';
             const rDate = document.getElementById('radioDate');
             if (rDate && !rDate.value) rDate.value = getTodayDateStr();
+            renderAdminThemeStatus();
             renderAdminRadioList();
         }
         else if (currentAdminMode === 'prodigies') {
@@ -8565,12 +8630,12 @@
         }
     }
 
-    // =========================================================================
-    // 📻 SCHOOL RADIO (AUDIO-ONLY, STICKY TOP-RIGHT, AUTOPLAY & RECORDER)
-    // =========================================================================
     let globalRadioTracks = [];
+    let globalRadioTheme = null;
     let currentRadioIndex = 0;
     let isRadioPlaying = false;
+    let isPlayingThemePhase = false;
+    let activeRadioEngine = null; // 'youtube' | 'html5'
     let radioFirestoreErrorMsg = "";
 
     let ytRadioPlayer = null;
@@ -8673,20 +8738,21 @@
                     }
                 },
                 onStateChange: (event) => {
+                    if (activeRadioEngine !== 'youtube') return;
                     if (event.data === YT.PlayerState.ENDED) {
-                        playNextRadioTrack();
+                        onRadioMediaEnded();
                     } else if (event.data === YT.PlayerState.PLAYING) {
                         event.target.unMute();
                         event.target.setVolume(100);
                         setRadioUiPlaying(true);
-                        if (globalRadioTracks[currentRadioIndex]) {
-                            setupRadioMediaSession(globalRadioTracks[currentRadioIndex]);
-                        }
+                        const activeObj = isPlayingThemePhase ? globalRadioTheme : globalRadioTracks[currentRadioIndex];
+                        if (activeObj) setupRadioMediaSession(activeObj, isPlayingThemePhase);
                     } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.CUED || event.data === YT.PlayerState.UNSTARTED) {
                         setRadioUiPlaying(false);
                     }
                 },
                 onError: (e) => {
+                    if (activeRadioEngine !== 'youtube') return;
                     console.warn("YouTube Radio Player Error:", e.data);
                     setRadioUiPlaying(false);
                     if (!pendingYtAutoPlay) {
@@ -8704,10 +8770,16 @@
 
     function tryAutoPlayRadioOnLoad() {
         if (!isPageFullyLoaded || hasAttemptedAutoPlay || hasUserPausedRadio) return;
-        if (!globalRadioTracks || globalRadioTracks.length === 0) return;
+        const hasTheme = Boolean(globalRadioTheme && globalRadioTheme.mediaUrl);
+        const hasTracks = Boolean(globalRadioTracks && globalRadioTracks.length > 0);
+        if (!hasTheme && !hasTracks) return;
 
         hasAttemptedAutoPlay = true;
-        playRadioTrackAtIndex(0, true);
+        if (hasTracks) {
+            playRadioTrackAtIndex(0, true);
+        } else {
+            playThemeSongPhase(true);
+        }
     }
 
     function cleanupAutoPlayUnlock() {
@@ -8722,11 +8794,14 @@
         if (unlockFallbackAttached || isRadioPlaying || hasUserPausedRadio) return;
         unlockFallbackAttached = true;
 
-        const track = globalRadioTracks[currentRadioIndex];
+        const track = isPlayingThemePhase ? null : globalRadioTracks[currentRadioIndex];
+        const labelText = isPlayingThemePhase
+            ? (globalRadioTheme?.title || 'TDTTI School Radio Theme')
+            : (track?.theme || '');
         const themeBox = document.getElementById('radioNowPlayingTheme');
-        if (themeBox && track && track.theme) {
+        if (themeBox && labelText) {
             const themeSpan = themeBox.querySelector('span');
-            if (themeSpan) themeSpan.textContent = `🔊 Tap anywhere to play: ${track.theme}`;
+            if (themeSpan) themeSpan.textContent = `🔊 Tap anywhere to play: ${labelText}`;
             themeBox.classList.add('visible');
         }
 
@@ -8735,8 +8810,12 @@
                 if (e.target.closest('#schoolRadioWidget')) cleanupAutoPlayUnlock();
                 return;
             }
-            if (!isRadioPlaying && !hasUserPausedRadio && globalRadioTracks.length > 0) {
-                playRadioTrackAtIndex(currentRadioIndex, true);
+            if (!isRadioPlaying && !hasUserPausedRadio) {
+                if (globalRadioTracks.length > 0) {
+                    playRadioTrackAtIndex(currentRadioIndex, true);
+                } else if (globalRadioTheme && globalRadioTheme.mediaUrl) {
+                    playThemeSongPhase(true);
+                }
             }
         };
 
@@ -8797,17 +8876,20 @@
         if (audioEl) {
             audioEl.muted = false;
             audioEl.volume = 1.0;
-            audioEl.addEventListener('ended', playNextRadioTrack);
+            audioEl.addEventListener('ended', () => {
+                if (activeRadioEngine === 'html5') onRadioMediaEnded();
+            });
             audioEl.addEventListener('pause', () => {
-                const t = globalRadioTracks[currentRadioIndex];
-                if (t && t.sourceType !== 'youtube') setRadioUiPlaying(false);
+                if (activeRadioEngine === 'html5') setRadioUiPlaying(false);
             });
             audioEl.addEventListener('play', () => {
+                if (activeRadioEngine !== 'html5') return;
                 audioEl.muted = false;
                 audioEl.volume = 1.0;
                 setRadioUiPlaying(true);
             });
             audioEl.addEventListener('error', () => {
+                if (activeRadioEngine !== 'html5') return;
                 setRadioUiPlaying(false);
                 if (!hasAttemptedAutoPlay) {
                     showCustomAlert("⚠️ Audio format could not be played on this device/browser.");
@@ -8829,106 +8911,78 @@
 
         const track = globalRadioTracks[currentRadioIndex];
         const banner = document.getElementById('radioNowPlayingBanner');
-        if (banner && track) {
-            banner.innerText = playing
-                ? `🔊 Now Playing: ${track.theme} (${track.author})`
-                : `⏸ Paused: ${track.theme}`;
-        }
-
         const themeBox = document.getElementById('radioNowPlayingTheme');
-        if (themeBox) {
-            const themeSpan = themeBox.querySelector('span');
-            if (playing && track && track.theme) {
-                if (themeSpan) themeSpan.textContent = track.theme;
-                themeBox.classList.add('visible');
-            } else if (!unlockFallbackAttached || hasUserPausedRadio) {
-                themeBox.classList.remove('visible');
+        const themeSpan = themeBox ? themeBox.querySelector('span') : null;
+
+        if (isPlayingThemePhase && globalRadioTheme) {
+            const jingleTitle = globalRadioTheme.title || 'TDTTI School Radio Theme';
+            if (banner) {
+                banner.innerText = playing
+                    ? `🎵 Theme Jingle: ${jingleTitle}`
+                    : `⏸ Paused Theme: ${jingleTitle}`;
             }
+            if (themeBox) {
+                if (playing) {
+                    if (themeSpan) themeSpan.textContent = `🎵 ${jingleTitle}`;
+                    themeBox.classList.add('visible');
+                } else if (!unlockFallbackAttached || hasUserPausedRadio) {
+                    themeBox.classList.remove('visible');
+                }
+            }
+        } else if (track) {
+            if (banner) {
+                banner.innerText = playing
+                    ? `🔊 Now Playing: ${track.theme} (${track.author})`
+                    : `⏸ Paused: ${track.theme}`;
+            }
+            if (themeBox) {
+                if (playing && track.theme) {
+                    if (themeSpan) themeSpan.textContent = track.theme;
+                    themeBox.classList.add('visible');
+                } else if (!unlockFallbackAttached || hasUserPausedRadio) {
+                    themeBox.classList.remove('visible');
+                }
+            }
+        } else if (banner) {
+            banner.innerText = "Ready to play School Radio";
         }
 
         renderRadioPlaylist();
     }
 
-    function toggleSchoolRadio() {
-        if (globalRadioTracks.length === 0) {
-            showCustomAlert("📻 No audio broadcasts uploaded to School Radio yet.");
-            return;
-        }
-
+    function playMediaObjectForRadio(mediaObj, itemKey, isTheme, isSilentAuto = false) {
+        if (!mediaObj || !mediaObj.mediaUrl) return;
+        isPlayingThemePhase = isTheme;
         const audioEl = document.getElementById('html5RadioAudio');
-        const track = globalRadioTracks[currentRadioIndex] || globalRadioTracks[0];
+        const wasAlreadyThis = (currentLoadedRadioId === itemKey);
+        currentLoadedRadioId = itemKey;
 
-        if (isRadioPlaying) {
-            hasUserPausedRadio = true;
-            cleanupAutoPlayUnlock();
-            if (track.sourceType === 'youtube') {
-                if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.pauseVideo === 'function') {
-                    ytRadioPlayer.pauseVideo();
-                }
-            } else {
-                audioEl.pause();
-            }
-            setRadioUiPlaying(false);
-        } else {
-            hasUserPausedRadio = false;
-            if (track.sourceType === 'youtube') {
-                const vidId = extractYtVideoId(track.mediaUrl);
-                if (loadedYtVideoId === vidId && ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.playVideo === 'function') {
-                    ytRadioPlayer.unMute();
-                    ytRadioPlayer.setVolume(100);
-                    ytRadioPlayer.playVideo();
-                } else {
-                    playRadioTrackAtIndex(currentRadioIndex, false);
-                }
-            } else if (currentLoadedRadioId === track.id && audioEl.src) {
-                audioEl.play().then(() => {
-                    setRadioUiPlaying(true);
-                    setupRadioMediaSession(track);
-                }).catch(() => playRadioTrackAtIndex(currentRadioIndex, false));
-            } else {
-                playRadioTrackAtIndex(currentRadioIndex, false);
-            }
-        }
-    }
+        if (mediaObj.sourceType === 'youtube') {
+            activeRadioEngine = 'youtube';
+            if (audioEl) audioEl.pause();
 
-    function playRadioTrackAtIndex(idx, isSilentAuto = false) {
-        if (!globalRadioTracks[idx]) return;
-        if (!isSilentAuto) hasUserPausedRadio = false;
-
-        currentRadioIndex = idx;
-        const track = globalRadioTracks[idx];
-        const wasAlreadyThisTrack = (currentLoadedRadioId === track.id);
-        currentLoadedRadioId = track.id;
-        const audioEl = document.getElementById('html5RadioAudio');
-
-        audioEl.pause();
-        if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.stopVideo === 'function' && track.sourceType !== 'youtube') {
-            try { ytRadioPlayer.stopVideo(); } catch(e) {}
-        }
-
-        if (track.sourceType === 'youtube') {
             if (window.location.protocol === 'file:') {
                 if (!isSilentAuto) {
-                    showCustomAlert("⚠️ YouTube audio requires hosting on https:// or http:// (it does not play from local file:// storage).");
+                    showCustomAlert("⚠️ YouTube audio requires hosting on https:// or http:// (it cannot play from local file:// storage).");
                 }
                 return;
             }
-            const vidId = extractYtVideoId(track.mediaUrl);
+            const vidId = extractYtVideoId(mediaObj.mediaUrl);
             if (!vidId) {
-                if (!isSilentAuto) showCustomAlert("⚠️ Invalid YouTube link for this track.");
+                if (!isSilentAuto) showCustomAlert("⚠️ Invalid YouTube link.");
                 return;
             }
             if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.playVideo === 'function') {
                 ytRadioPlayer.unMute();
                 ytRadioPlayer.setVolume(100);
                 if (loadedYtVideoId === vidId) {
+                    ytRadioPlayer.seekTo(0, true);
                     ytRadioPlayer.playVideo();
                 } else {
                     loadedYtVideoId = vidId;
                     ytRadioPlayer.loadVideoById(vidId);
                     ytRadioPlayer.playVideo();
                 }
-
                 if (isSilentAuto) {
                     setTimeout(() => {
                         if (!isRadioPlaying && !hasUserPausedRadio) attachAutoPlayUnlockFallback();
@@ -8939,13 +8993,19 @@
                 ensureYouTubeApiAndInit(vidId);
             }
         } else {
-            const safeAudioSrc = String(track.mediaUrl || '').trim();
+            activeRadioEngine = 'html5';
+            if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.stopVideo === 'function') {
+                try { ytRadioPlayer.stopVideo(); } catch(e) {}
+            }
+            const safeAudioSrc = String(mediaObj.mediaUrl || '').trim();
             if (!/^data:audio\/|^https?:\/\//i.test(safeAudioSrc)) {
                 if (!isSilentAuto) showCustomAlert("⚠️ Invalid audio source.");
                 return;
             }
-            if (!wasAlreadyThisTrack || !audioEl.src) {
+            if (!wasAlreadyThis || !audioEl.src) {
                 audioEl.src = safeAudioSrc;
+            } else {
+                audioEl.currentTime = 0;
             }
             audioEl.muted = false;
             audioEl.volume = 1.0;
@@ -8954,7 +9014,7 @@
             if (playPromise !== undefined) {
                 playPromise.then(() => {
                     setRadioUiPlaying(true);
-                    setupRadioMediaSession(track);
+                    setupRadioMediaSession(mediaObj, isTheme);
                 }).catch(err => {
                     setRadioUiPlaying(false);
                     if (isSilentAuto) {
@@ -8967,18 +9027,141 @@
         }
     }
 
+    function playThemeSongPhase(isSilentAuto = false) {
+        if (!globalRadioTheme || !globalRadioTheme.mediaUrl) {
+            if (globalRadioTracks[currentRadioIndex]) {
+                playBroadcastDirect(currentRadioIndex, isSilentAuto);
+            }
+            return;
+        }
+        if (!isSilentAuto) hasUserPausedRadio = false;
+        playMediaObjectForRadio(globalRadioTheme, '__THEME__' + (globalRadioTheme.updatedAtMs || ''), true, isSilentAuto);
+    }
+
+    function playBroadcastDirect(idx, isSilentAuto = false) {
+        if (!globalRadioTracks[idx]) return;
+        if (!isSilentAuto) hasUserPausedRadio = false;
+        currentRadioIndex = idx;
+        const track = globalRadioTracks[idx];
+        playMediaObjectForRadio(track, track.id, false, isSilentAuto);
+    }
+
+    function onRadioMediaEnded() {
+        // 1. No broadcasts exist yet -> loop Theme Song repeatedly
+        if (!globalRadioTracks || globalRadioTracks.length === 0) {
+            if (globalRadioTheme && globalRadioTheme.mediaUrl) {
+                playThemeSongPhase(false);
+            } else {
+                setRadioUiPlaying(false);
+            }
+            return;
+        }
+
+        // 2. Theme Song just finished (Intro) -> play the queued Broadcast
+        if (isPlayingThemePhase) {
+            playBroadcastDirect(currentRadioIndex, false);
+            return;
+        }
+
+        // 3. Broadcast just finished -> advance to next track & play Theme Song (Outro/Intro)
+        currentRadioIndex = (currentRadioIndex + 1) % globalRadioTracks.length;
+        if (globalRadioTheme && globalRadioTheme.mediaUrl) {
+            playThemeSongPhase(false);
+        } else {
+            playBroadcastDirect(currentRadioIndex, false);
+        }
+    }
+
+    function toggleSchoolRadio() {
+        const hasTheme = Boolean(globalRadioTheme && globalRadioTheme.mediaUrl);
+        const hasTracks = globalRadioTracks.length > 0;
+        if (!hasTheme && !hasTracks) {
+            showCustomAlert("📻 No audio broadcasts or theme song uploaded to School Radio yet.");
+            return;
+        }
+
+        const audioEl = document.getElementById('html5RadioAudio');
+
+        if (isRadioPlaying) {
+            hasUserPausedRadio = true;
+            cleanupAutoPlayUnlock();
+            if (activeRadioEngine === 'youtube') {
+                if (ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.pauseVideo === 'function') {
+                    ytRadioPlayer.pauseVideo();
+                }
+            } else {
+                audioEl.pause();
+            }
+            setRadioUiPlaying(false);
+        } else {
+            hasUserPausedRadio = false;
+            const activeObj = isPlayingThemePhase ? globalRadioTheme : globalRadioTracks[currentRadioIndex];
+            if (activeObj && currentLoadedRadioId) {
+                if (activeObj.sourceType === 'youtube') {
+                    const vidId = extractYtVideoId(activeObj.mediaUrl);
+                    if (loadedYtVideoId === vidId && ytRadioPlayer && ytPlayerReady && typeof ytRadioPlayer.playVideo === 'function') {
+                        activeRadioEngine = 'youtube';
+                        ytRadioPlayer.unMute();
+                        ytRadioPlayer.setVolume(100);
+                        ytRadioPlayer.playVideo();
+                        return;
+                    }
+                } else if (audioEl.src) {
+                    activeRadioEngine = 'html5';
+                    audioEl.play().then(() => {
+                        setRadioUiPlaying(true);
+                        setupRadioMediaSession(activeObj, isPlayingThemePhase);
+                    }).catch(() => {
+                        if (hasTracks) playRadioTrackAtIndex(currentRadioIndex, false);
+                        else playThemeSongPhase(false);
+                    });
+                    return;
+                }
+            }
+
+            if (hasTracks) playRadioTrackAtIndex(currentRadioIndex, false);
+            else playThemeSongPhase(false);
+        }
+    }
+
+    function playRadioTrackAtIndex(idx, isSilentAuto = false) {
+        if (!globalRadioTracks[idx]) {
+            if (globalRadioTheme && globalRadioTheme.mediaUrl) {
+                playThemeSongPhase(isSilentAuto);
+            }
+            return;
+        }
+        if (!isSilentAuto) hasUserPausedRadio = false;
+        currentRadioIndex = idx;
+
+        // Play Theme Song before the broadcast if a Theme Song is configured
+        if (globalRadioTheme && globalRadioTheme.mediaUrl) {
+            playThemeSongPhase(isSilentAuto);
+        } else {
+            playBroadcastDirect(idx, isSilentAuto);
+        }
+    }
+
     function playNextRadioTrack() {
-        if (globalRadioTracks.length === 0) return;
+        if (globalRadioTracks.length === 0) {
+            if (globalRadioTheme && globalRadioTheme.mediaUrl) playThemeSongPhase(false);
+            return;
+        }
+        // If skipping during Theme Song intro, jump straight into the broadcast
+        if (isPlayingThemePhase) {
+            playBroadcastDirect(currentRadioIndex, false);
+            return;
+        }
         const nextIdx = (currentRadioIndex + 1) % globalRadioTracks.length;
         playRadioTrackAtIndex(nextIdx, false);
     }
 
-    function setupRadioMediaSession(track) {
-        if ('mediaSession' in navigator && track) {
+    function setupRadioMediaSession(mediaObj, isTheme = false) {
+        if ('mediaSession' in navigator && mediaObj) {
             try {
                 navigator.mediaSession.metadata = new MediaMetadata({
-                    title: track.theme || 'School Radio',
-                    artist: `${track.author || 'TDTTI'} • Class ${track.studentClass || ''}${track.division || ''}`,
+                    title: isTheme ? (mediaObj.title || 'TDTTI School Radio Theme') : (mediaObj.theme || 'School Radio'),
+                    artist: isTheme ? 'TDTTI School Radio Jingle' : `${mediaObj.author || 'TDTTI'} • Class ${mediaObj.studentClass || ''}${mediaObj.division || ''}`,
                     album: 'TDTTI School Radio',
                     artwork: [{ src: PWA_LOGO_URL, sizes: '512x512', type: 'image/png' }]
                 });
@@ -8986,6 +9169,7 @@
                 navigator.mediaSession.setActionHandler('pause', () => toggleSchoolRadio());
                 navigator.mediaSession.setActionHandler('nexttrack', () => playNextRadioTrack());
                 navigator.mediaSession.setActionHandler('previoustrack', () => {
+                    if (globalRadioTracks.length === 0) return;
                     const prev = (currentRadioIndex - 1 + globalRadioTracks.length) % globalRadioTracks.length;
                     playRadioTrackAtIndex(prev, false);
                 });
@@ -9015,12 +9199,18 @@
                 return hay.includes(q);
             });
 
+        const themeInfoBanner = (globalRadioTheme && globalRadioTheme.mediaUrl)
+            ? `<div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:8px 10px; font-size:0.76rem; color:#3730a3; font-weight:700; margin-bottom:4px;">
+                   🎵 Theme Jingle active: <b>${escapeHtml(globalRadioTheme.title || 'TDTTI School Radio Theme')}</b> ${globalRadioTracks.length === 0 ? '(Looping until broadcasts are uploaded)' : '(Plays before & after each broadcast)'}
+               </div>`
+            : '';
+
         if (filtered.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:18px; font-size:0.86rem;">No matching broadcasts found.</p>`;
+            container.innerHTML = themeInfoBanner + `<p style="text-align:center; color:#64748b; padding:18px; font-size:0.86rem;">No broadcasts uploaded yet.</p>`;
             return;
         }
 
-        container.innerHTML = filtered.map(t => {
+        container.innerHTML = themeInfoBanner + filtered.map(t => {
             const isCurrent = (t.origIndex === currentRadioIndex);
             const srcBadge = t.sourceType === 'youtube' ? '▶️ YT Audio' : (t.sourceType === 'record' ? '🎙️ Recorded' : '🎵 Audio File');
             return `
@@ -9446,6 +9636,266 @@
                 showCustomAlert("Error: " + e.message);
             }
         });
+    }
+
+    // =========================================================================
+    // 🎵 SCHOOL RADIO THEME SONG (UPLOAD, MODIFY & DELETE)
+    // =========================================================================
+    let themeSourceMode = 'file';
+    let themeDraftAudioData = "";
+    let themeMediaRecorder = null;
+    let themeRecordedChunks = [];
+    let themeRecInterval = null;
+    let themeRecSeconds = 0;
+
+    function switchThemeSourceTab(mode) {
+        themeSourceMode = mode;
+        document.getElementById('tabThemeFile')?.classList.toggle('active', mode === 'file');
+        document.getElementById('tabThemeYt')?.classList.toggle('active', mode === 'youtube');
+        document.getElementById('tabThemeRec')?.classList.toggle('active', mode === 'record');
+
+        const fBox = document.getElementById('themeSrcFile');
+        const yBox = document.getElementById('themeSrcYoutube');
+        const rBox = document.getElementById('themeSrcRecord');
+        if (fBox) fBox.style.display = (mode === 'file') ? 'block' : 'none';
+        if (yBox) yBox.style.display = (mode === 'youtube') ? 'block' : 'none';
+        if (rBox) rBox.style.display = (mode === 'record') ? 'block' : 'none';
+    }
+
+    function handleThemeFileSelect(input) {
+        const status = document.getElementById('themeFileStatus');
+        themeDraftAudioData = "";
+        if (!input.files || input.files.length === 0) return;
+
+        const file = input.files[0];
+        if (file.size > 720 * 1024) {
+            showCustomAlert("⚠️ Theme Song file exceeds 700 KB limit for Firestore Spark storage. Convert the jingle to MP3 (~200 KB) or paste a YouTube link instead.");
+            input.value = "";
+            if (status) status.innerText = "❌ File too large (> 700 KB).";
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            themeDraftAudioData = e.target.result;
+            const prev = document.getElementById('themeAdminPreviewPlayer');
+            if (prev) {
+                prev.src = themeDraftAudioData;
+                prev.style.display = 'block';
+            }
+            if (status) status.innerHTML = `✅ Ready: <b>${escapeHtml(file.name)}</b> (${(file.size / 1024).toFixed(1)} KB)`;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function startThemeRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showCustomAlert("❌ Microphone recording is not supported in this browser.");
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            themeMediaRecorder = new MediaRecorder(stream);
+            themeRecordedChunks = [];
+            themeDraftAudioData = "";
+
+            themeMediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) themeRecordedChunks.push(e.data);
+            };
+            themeMediaRecorder.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                const mime = (themeRecordedChunks[0] && themeRecordedChunks[0].type) || 'audio/mp4';
+                const blob = new Blob(themeRecordedChunks, { type: mime });
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    themeDraftAudioData = reader.result;
+                    const kb = Math.round(blob.size / 1024);
+                    const prev = document.getElementById('themeAdminPreviewPlayer');
+                    if (prev) {
+                        prev.src = themeDraftAudioData;
+                        prev.style.display = 'block';
+                    }
+                    const st = document.getElementById('themeRecStatus');
+                    if (st) st.innerText = blob.size > 720 * 1024
+                        ? `⚠️ Recorded (${kb} KB) exceeds 700 KB limit!`
+                        : `✅ Recorded (${kb} KB) ready to save!`;
+                };
+                reader.readAsDataURL(blob);
+            };
+
+            themeMediaRecorder.start();
+            themeRecSeconds = 0;
+            document.getElementById('themeRecTimer').innerText = "00:00";
+            document.getElementById('btnStartThemeRec').style.display = 'none';
+            document.getElementById('btnStopThemeRec').style.display = 'inline-block';
+            document.getElementById('themeRecStatus').innerText = "🔴 Recording jingle...";
+
+            clearInterval(themeRecInterval);
+            themeRecInterval = setInterval(() => {
+                themeRecSeconds++;
+                const m = String(Math.floor(themeRecSeconds / 60)).padStart(2, '0');
+                const s = String(themeRecSeconds % 60).padStart(2, '0');
+                document.getElementById('themeRecTimer').innerText = `${m}:${s}`;
+            }, 1000);
+        } catch (err) {
+            showCustomAlert("⚠️ Microphone error: " + err.message);
+        }
+    }
+
+    function stopThemeRecording() {
+        clearInterval(themeRecInterval);
+        if (themeMediaRecorder && themeMediaRecorder.state !== 'inactive') {
+            themeMediaRecorder.stop();
+        }
+        document.getElementById('btnStartThemeRec').style.display = 'inline-block';
+        document.getElementById('btnStopThemeRec').style.display = 'none';
+    }
+
+    function previewThemeDraft() {
+        const prev = document.getElementById('themeAdminPreviewPlayer');
+        if (themeSourceMode === 'youtube') {
+            const yt = document.getElementById('themeYtUrl').value.trim();
+            if (!extractYtVideoId(yt)) {
+                showCustomAlert("Please paste a valid YouTube link first.");
+                return;
+            }
+            playMediaObjectForRadio({ title: 'Preview Theme', sourceType: 'youtube', mediaUrl: yt }, '__PREVIEW_THEME__', true, false);
+            return;
+        }
+        if (!themeDraftAudioData) {
+            showCustomAlert("Please select an audio file or record your Theme Song first.");
+            return;
+        }
+        if (prev) {
+            prev.src = themeDraftAudioData;
+            prev.style.display = 'block';
+            prev.play().catch(() => {});
+        }
+    }
+
+    async function saveRadioThemeSong() {
+        const titleVal = document.getElementById('radioThemeTitle').value.trim() || "TDTTI School Radio Theme";
+        let finalMediaUrl = "";
+
+        if (themeSourceMode === 'youtube') {
+            const ytRaw = document.getElementById('themeYtUrl').value.trim();
+            if (!extractYtVideoId(ytRaw)) {
+                showCustomAlert("Please enter a valid YouTube link for the Theme Song.");
+                return;
+            }
+            finalMediaUrl = ytRaw;
+        } else {
+            if (!themeDraftAudioData) {
+                showCustomAlert(themeSourceMode === 'record' ? "Please record a Theme Song first." : "Please select an MP3/audio file first.");
+                return;
+            }
+            if (themeDraftAudioData.length > 980000) {
+                showCustomAlert("⚠️ Audio exceeds Firestore 1 MB document limit. Please compress to a smaller MP3 (< 700 KB) or use a YouTube link.");
+                return;
+            }
+            finalMediaUrl = themeDraftAudioData;
+        }
+
+        startYtLoader(35);
+        try {
+            await db.collection('settings').doc('radio_theme').set({
+                title: titleVal,
+                sourceType: themeSourceMode,
+                mediaUrl: finalMediaUrl,
+                updatedBy: currentAdminName,
+                updatedAtMs: Date.now(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            recordAdminActivity(currentAdminName, `Saved School Radio Theme Song: "${titleVal}"`);
+            cancelModifyRadioTheme();
+            finishYtLoader();
+            showCustomAlert("✅ Station Theme Song saved! It will play before & after every broadcast.");
+        } catch (err) {
+            finishYtLoader();
+            showCustomAlert("❌ Error saving Theme Song: " + err.message);
+        }
+    }
+
+    function openModifyRadioTheme() {
+        const formWrap = document.getElementById('radioThemeFormWrap');
+        const cancelBtn = document.getElementById('btnCancelThemeModify');
+        if (formWrap) formWrap.style.display = 'block';
+        if (cancelBtn) cancelBtn.style.display = 'block';
+
+        if (globalRadioTheme) {
+            document.getElementById('radioThemeTitle').value = globalRadioTheme.title || "TDTTI School Radio Theme";
+            const src = globalRadioTheme.sourceType || 'file';
+            switchThemeSourceTab(src);
+            if (src === 'youtube') {
+                document.getElementById('themeYtUrl').value = globalRadioTheme.mediaUrl || "";
+            }
+        }
+    }
+
+    function cancelModifyRadioTheme() {
+        themeDraftAudioData = "";
+        const fInp = document.getElementById('themeAudioFileInput');
+        if (fInp) fInp.value = "";
+        const yInp = document.getElementById('themeYtUrl');
+        if (yInp) yInp.value = "";
+        const prev = document.getElementById('themeAdminPreviewPlayer');
+        if (prev) {
+            prev.pause();
+            prev.removeAttribute('src');
+            prev.style.display = 'none';
+        }
+        const cancelBtn = document.getElementById('btnCancelThemeModify');
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        renderAdminThemeStatus();
+    }
+
+    function deleteRadioThemeSong() {
+        showCustomConfirm("Delete the School Radio Theme Song?", async () => {
+            startYtLoader(40);
+            try {
+                await db.collection('settings').doc('radio_theme').delete();
+                recordAdminActivity(currentAdminName, "Deleted School Radio Theme Song");
+                if (isPlayingThemePhase && isRadioPlaying) {
+                    toggleSchoolRadio();
+                }
+                finishYtLoader();
+                showCustomAlert("✅ Station Theme Song deleted.");
+            } catch (err) {
+                finishYtLoader();
+                showCustomAlert("Error deleting Theme Song: " + err.message);
+            }
+        });
+    }
+
+    function renderAdminThemeStatus() {
+        const card = document.getElementById('radioThemeStatusCard');
+        const formWrap = document.getElementById('radioThemeFormWrap');
+        if (!card) return;
+
+        if (!globalRadioTheme || !globalRadioTheme.mediaUrl) {
+            card.innerHTML = `ℹ️ <strong>No Theme Song uploaded yet.</strong> Upload your 16s MP3 jingle or YouTube link below.`;
+            if (formWrap) formWrap.style.display = 'block';
+            return;
+        }
+
+        const srcLabel = globalRadioTheme.sourceType === 'youtube' ? '▶️ YouTube Audio' : (globalRadioTheme.sourceType === 'record' ? '🎙️ Recorded' : '🎵 Audio File');
+        card.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div style="min-width: 0; flex: 1;">
+                <strong style="color: #0f172a; display: block;">🎵 ${escapeHtml(globalRadioTheme.title || 'TDTTI School Radio Theme')}</strong>
+                <span style="font-size: 0.74rem; color: #64748b;">Source: ${srcLabel}</span>
+            </div>
+            <div class="admin-actions-group">
+                <button type="button" class="admin-icon-btn btn-icon-edit" title="Play Theme Song" onclick="playThemeSongPhase(false)">▶️</button>
+                <button type="button" class="admin-icon-btn btn-icon-toggle" title="Modify Theme Song" onclick="openModifyRadioTheme()">✏️</button>
+                <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Theme Song" onclick="deleteRadioThemeSong()">🗑️</button>
+            </div>
+        </div>`;
+
+        const cancelBtn = document.getElementById('btnCancelThemeModify');
+        if (formWrap && (!cancelBtn || cancelBtn.style.display === 'none')) {
+            formWrap.style.display = 'none';
+        }
     }
 
     // =========================================================================
