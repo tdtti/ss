@@ -421,8 +421,11 @@
             #Gallery { order: 5; }
         }
 
-        /* Desktop (>= 960px): Two-column 60:40 layout */
+        /* Desktop (>= 960px): Two-column 40:60 layout (40% Sticky Left, 60% Right) */
         @media (min-width: 960px) {
+            body {
+                overflow-x: clip;
+            }
             .cover-overlay-top,
             .profile-pic-container,
             .search-container {
@@ -432,7 +435,7 @@
                 max-width: 1240px;
                 padding: 16px 16px 40px 16px;
                 display: grid;
-                grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+                grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
                 gap: 18px;
                 align-items: start;
             }
@@ -440,22 +443,43 @@
                 grid-template-columns: minmax(0, 1fr);
                 max-width: 850px;
             }
-            .main-feed-area {
-                grid-column: 1;
-                grid-row: 1;
-                gap: 12px;
-            }
             .sidebar-widgets-area {
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
                 min-width: 0;
+                grid-column: 1;
+                grid-row: 1;
+                position: sticky;
+                top: 16px;
+                align-self: start;
+                max-height: calc(100vh - 32px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: #cbd5e1 transparent;
+            }
+            .sidebar-widgets-area::-webkit-scrollbar {
+                width: 6px;
+            }
+            .sidebar-widgets-area::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 6px;
+            }
+            .sidebar-widgets-area::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .main-feed-area {
                 grid-column: 2;
                 grid-row: 1;
+                gap: 12px;
             }
             .layout-container.single-col-desktop .main-feed-area,
             .layout-container.single-col-desktop .sidebar-widgets-area {
                 grid-column: 1;
+                position: static;
+                max-height: none;
+                overflow-y: visible;
             }
             #Gallery {
                 margin-top: 0 !important;
@@ -1709,80 +1733,16 @@
             width: 100%;
         }
 
-        /* === DESKTOP 40% COLUMN ONLY: ENTIRE EDITORIAL BOARD BEFORE GALLERY === */
-        #sidebarEditorialBoard {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: 100%;
-        }
-        .sidebar-ed-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0866FF 100%);
-            color: #ffffff;
-            padding: 12px 14px;
-            border-radius: var(--radius-large);
-            box-shadow: var(--shadow-subtle);
-        }
-        .sidebar-ed-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        .sidebar-ed-header h3 {
-            font-size: 0.96rem;
-            font-weight: 800;
-            margin: 0;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .sidebar-ed-header p {
-            margin: 4px 0 0 0;
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #bfdbfe;
-        }
-        .sidebar-ed-header .featured-badge-pill {
-            background: rgba(255, 255, 255, 0.18);
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.3);
-        }
-        .sidebar-ed-body {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            width: 100%;
-        }
-        #sidebarEditorialBoard .ed-desks-grid,
-        #sidebarEditorialBoard .ed-leadership-grid {
-            grid-template-columns: 1fr;
-            padding: 10px;
-            gap: 10px;
-        }
-        #sidebarEditorialBoard .ed-division-banner,
-        #sidebarEditorialBoard .ed-division-teacher-bar,
-        #sidebarEditorialBoard .ed-leadership-header {
-            padding: 10px 12px;
-        }
-        #sidebarEditorialBoard .ed-member-info .ed-name {
-            white-space: normal;
-            overflow: visible;
-            text-overflow: unset;
-        }
-
-        /* Show Sidebar Editorial Board & Featured Posts ONLY in Desktop 60:40 view */
+        /* Show Featured Posts ONLY in Desktop 60:40 view */
         @media (max-width: 959px) {
-            #featuredPostsSidebarSection,
-            #sidebarEditorialBoard {
+            #featuredPostsSidebarSection {
                 display: none !important;
             }
         }
-        .layout-container.single-col-desktop #featuredPostsSidebarSection,
-        .layout-container.single-col-desktop #sidebarEditorialBoard {
+        .layout-container.single-col-desktop #featuredPostsSidebarSection {
             display: none !important;
         }
+
     </style>
 </head>
 
@@ -4178,24 +4138,9 @@
             <div class="cards-grid" id="featuredPostsGrid"></div>
         </div>`;
 
-        let editorialSidebarHtml = `
-        <div class="section-wrapper" id="sidebarEditorialBoard">
-            <div class="sidebar-ed-header">
-                <div class="sidebar-ed-title-row">
-                    <h3>✍️ Editorial Board</h3>
-                    <span class="featured-badge-pill">Full Team</span>
-                </div>
-                <p>Student Journalism • Editorial Mentorship • Campus Leadership</p>
-            </div>
-            <div class="sidebar-ed-body" id="sidebarEditorialBoardBody">
-                ${buildEntireEditorialBoardHtml()}
-            </div>
-        </div>`;
-
         let sidebarHtml = `
         <aside class="sidebar-widgets-area" id="sidebarWidgetsArea">
             ${topHtml}
-            ${editorialSidebarHtml}
             ${galleryHtml}
             ${featuredSidebarHtml}
         </aside>`;
@@ -4369,7 +4314,7 @@
                 if (!isBalancingFeatured) scheduleFeaturedBalance(150);
             });
             featuredResizeObserver.observe(mainFeed);
-            ['Gallery', 'Birthdays', 'Today', 'sidebarEditorialBoard'].forEach(id => {
+            ['Gallery', 'Birthdays', 'Today'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) featuredResizeObserver.observe(el);
             });
@@ -7282,10 +7227,6 @@
         let todaySec = document.getElementById('Today');
         let showToday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Today"));
         if (todaySec) todaySec.style.display = showToday ? 'block' : 'none';
-
-        let edSidebar = document.getElementById('sidebarEditorialBoard');
-        let showEdSidebar = !(isSearchingText || selectedSection !== "All");
-        if (edSidebar) edSidebar.style.display = showEdSidebar ? '' : 'none';
 
         let mainFeed = document.getElementById('mainUnifiedFeed');
         let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText);
