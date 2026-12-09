@@ -416,10 +416,11 @@
         @media (max-width: 959px) {
             #schoolAboutWidget { order: 0; }
             #quickLinksWidget { order: 1; }
-            #Birthdays { order: 2; }
-            #Today { order: 3; }
-            #mainUnifiedFeed { order: 4; }
-            #Gallery { order: 5; }
+            #Prodigies { order: 2; }
+            #Birthdays { order: 3; }
+            #Today { order: 4; }
+            #mainUnifiedFeed { order: 5; }
+            #Gallery { order: 6; }
         }
 
         /* Desktop (>= 960px): Two-column 40:60 layout (40% Sticky Left, 60% Right) */
@@ -719,18 +720,20 @@
         .school-about-photo-wrap {
             width: 100%;
             margin-bottom: 10px;
-            text-align: center;
-            border-radius: 10px;
-            overflow: hidden;
-            background: #f8fafc;
-            border: 1px solid #eef1f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .school-about-photo-wrap img {
-            width: 100%;
-            height: auto;
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            border-radius: 8px;
             display: block;
-            margin: 0 auto;
-            object-fit: cover;
+            padding: 4px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
         .school-personal-details {
             display: flex;
@@ -753,6 +756,7 @@
             color: #374151;
             line-height: 1.55;
             margin: 0 0 10px 0;
+            text-align: justify;
         }
         .school-about-text::first-letter {
             font-weight: 800;
@@ -782,6 +786,85 @@
             text-decoration: none;
         }
         .ql-btn:hover { background: #111827; color: white; border-color: #111827; }
+        /* Prodigies Section */
+        .prodigies-wrapper {
+            width: 100%;
+            background: #ffffff;
+            border-radius: var(--radius-large);
+            padding: 14px;
+            border: var(--border-subtle);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .prodigies-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 6px;
+        }
+        .prodigies-header h3 {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .prodigy-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .prodigy-photo-box {
+            width: 100%;
+            background: #e5e7eb;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+        }
+        .prodigy-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+            pointer-events: none;
+        }
+        .prodigy-body {
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .prodigy-year-badge {
+            align-self: flex-start;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .prodigy-name {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .prodigy-desc {
+            margin: 0;
+            font-size: 0.83rem;
+            line-height: 1.56;
+            color: #374151;
+            white-space: pre-wrap;
+        }
 
         /* Media Add Buttons */
         .btn-media-add {
@@ -2130,6 +2213,19 @@
                         <div style="padding: 8px 12px; background: #f8fafc; border-radius: 8px; font-size: 0.75rem; color: #64748b; line-height: 1.4; border: 1px solid #e2e8f0;">
                             💡 <strong>Live Preview Pane:</strong> Reflects real-time changes as you type, select authors, attach links, or upload photos.
                         </div>
+
+                        <!-- Prodigies Live Preview -->
+                        <div id="previewProdigyCard" class="prodigy-card preview-post-card" style="display: none;">
+                            <div class="prodigy-photo-box">
+                                <img id="prevProdigyImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e5e7eb'/><circle cx='50' cy='38' r='18' fill='%239ca3af'/><path d='M50 62c-18 0-32 10-32 24v4h64v-4c0-14-14-24-32-24z' fill='%239ca3af'/></svg>" alt="Prodigy Preview">
+                            </div>
+                            <div class="prodigy-body">
+                                <span class="prodigy-year-badge" id="prevProdigyYear">🎓 Academic Year</span>
+                                <h4 class="prodigy-name" id="prevProdigyName" style="display: none;"></h4>
+                                <p class="prodigy-desc" id="prevProdigyDesc" style="color: #64748b; font-style: italic;">Write at least 5 sentences to preview the Prodigy card...</p>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
@@ -2156,6 +2252,10 @@
                         <div class="admin-app-icon" onclick="openAdminSection('school_radio')">
                             <div class="app-icon-box bg-cyan">📻</div>
                             <span>School Radio</span>
+                        </div>
+                        <div class="admin-app-icon" onclick="openAdminSection('prodigies')">
+                            <div class="app-icon-box bg-amber" style="background: linear-gradient(135deg, #f59e0b, #ea580c);">🌟</div>
+                            <span>Prodigies</span>
                         </div>
                         <div class="admin-app-icon" onclick="openAdminSection('settings')">
                             <div class="app-icon-box bg-amber">🖼️</div>
@@ -2354,6 +2454,55 @@
                         <input type="file" id="bulkTodayCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px;">
                         <div id="bulkTodayProgressStatus" style="font-size:0.82rem; font-weight:700; color:#1e40af; margin-bottom:8px; display:none;"></div>
                         <button type="button" class="btn-submit" style="background:#2563eb; margin-top:0;" onclick="processBulkTodayUpload()">📥 Validate & Import History</button>
+                    </div>
+
+                    <!-- Prodigies Management Section (Admin & Super Admin) -->
+                    <div id="prodigiesAdminSection" style="display: none; width: 100%; margin-bottom: 15px;">
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 16px; border-radius: 10px; margin-bottom: 16px;">
+                            <strong style="color: #92400e; font-size: 0.95rem; display: block; margin-bottom: 12px;" id="prodigyFormTitle">🌟 Add Prodigy Entry</strong>
+                            <input type="hidden" id="editProdigyDocId">
+
+                            <div class="form-group">
+                                <label>🎓 Academic Year <span style="color: var(--accent-red);">*</span></label>
+                                <input type="text" id="prodigyAcademicYear" class="form-control" placeholder="e.g. 2025-2026" maxlength="20" oninput="updateLivePreview()">
+                            </div>
+
+                            <div class="form-group">
+                                <label>🏅 Prodigy Name / Title (Optional)</label>
+                                <input type="text" id="prodigyName" class="form-control" placeholder="e.g. Student Name / Achievement Title" maxlength="100" oninput="updateLivePreview()">
+                            </div>
+
+                            <div class="form-group" style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px dashed #f59e0b;">
+                                <label style="color: #b45309;">📸 Upload Photo or Take Photo <span style="color: var(--accent-red);">*</span></label>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <input type="file" id="prodigyFileUpload" class="form-control" style="background:#fff; flex: 1;" accept="image/*" onchange="handleProdigyImageChange(this, false)">
+                                    <label for="prodigyCameraUpload" class="form-control" style="background:#d97706; color:white; width: 50px; text-align:center; cursor:pointer; font-size: 1.1rem; display:flex; align-items:center; justify-content:center; border:none; margin:0; border-radius:8px;" title="Take Photo">📷</label>
+                                    <input type="file" id="prodigyCameraUpload" accept="image/*" capture="environment" style="display:none;" onchange="handleProdigyImageChange(this, true)">
+                                </div>
+                                <div id="prodigyCompressionBadge" class="compression-status-badge"></div>
+                                <div id="prodigyPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #d1d5db;">
+                                    <img id="prodigyThumbImg" src="" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;">
+                                    <span id="prodigyThumbInfo" style="font-size: 0.78rem; color: #374151; flex: 1;"></span>
+                                    <button type="button" onclick="clearProdigyDraftPhoto()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-weight: bold;">✕</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>📝 Description (At least 5 sentences) <span style="color: var(--accent-red);">*</span></span>
+                                    <span id="prodigySentenceCounter" style="font-size: 0.75rem; color: #dc2626; font-weight: 800;">0 / 5 sentences</span>
+                                </label>
+                                <textarea id="prodigyDescription" class="form-control" rows="5" placeholder="Write at least 5 clear sentences describing the prodigy's talent, achievements, and inspiration..." oninput="updateProdigySentenceUi(); updateLivePreview();"></textarea>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="btn-submit" style="background: #d97706; margin: 0; flex: 1;" id="btnSaveProdigy" onclick="saveProdigyEntry()">📤 Publish Prodigy</button>
+                                <button type="button" class="btn-submit" style="background: #6b7280; margin: 0; flex: 1; display: none;" id="btnCancelProdigyEdit" onclick="resetProdigyForm()">Cancel Edit</button>
+                            </div>
+                        </div>
+
+                        <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Published Prodigies:</strong>
+                        <div id="adminProdigyList" style="display: flex; flex-direction: column; gap: 8px;">Loading prodigies...</div>
                     </div>
 
                     <!-- Main Post & Settings Form -->
@@ -3051,7 +3200,7 @@
         }
     }
 
-    const PREVIEW_ALLOWED_MODES = ['create', 'edit', 'settings', 'bulk_birthdays', 'bulk_today'];
+    const PREVIEW_ALLOWED_MODES = ['create', 'edit', 'settings', 'prodigies', 'bulk_birthdays', 'bulk_today'];
 
     function syncAdminPreviewVisibility() {
         const splitEl = document.querySelector('.admin-split-container');
@@ -3073,8 +3222,44 @@
         const postCard = document.getElementById('previewPostCard');
         const bdayCard = document.getElementById('previewBirthdayCard');
         const setCard = document.getElementById('previewSettingsCard');
+        const prodCard = document.getElementById('previewProdigyCard');
 
         if (!postCard || !bdayCard || !setCard) return;
+        if (prodCard) prodCard.style.display = 'none';
+
+        if (currentAdminMode === 'prodigies') {
+            if (badgeEl) badgeEl.innerText = "PRODIGIES";
+            postCard.style.display = 'none';
+            bdayCard.style.display = 'none';
+            setCard.style.display = 'none';
+            if (prodCard) prodCard.style.display = 'flex';
+
+            const yr = document.getElementById('prodigyAcademicYear')?.value.trim() || "Academic Year";
+            const nm = document.getElementById('prodigyName')?.value.trim() || "";
+            const desc = document.getElementById('prodigyDescription')?.value.trim() || "";
+
+            document.getElementById('prevProdigyYear').innerText = `🎓 ${yr}`;
+            const nmEl = document.getElementById('prevProdigyName');
+            if (nm) {
+                nmEl.innerText = nm;
+                nmEl.style.display = 'block';
+            } else {
+                nmEl.innerText = '';
+                nmEl.style.display = 'none';
+            }
+            const descEl = document.getElementById('prevProdigyDesc');
+            if (desc) {
+                descEl.innerText = desc;
+                descEl.style.fontStyle = 'normal';
+                descEl.style.color = '#374151';
+            } else {
+                descEl.innerText = "Write at least 5 sentences to preview the Prodigy card...";
+                descEl.style.fontStyle = 'italic';
+                descEl.style.color = '#94a3b8';
+            }
+            document.getElementById('prevProdigyImg').src = prodigyDraftPhoto || DEFAULT_PERSON_AVATAR;
+            return;
+        }
 
         if (currentAdminMode === 'bulk_birthdays') {
             if (badgeEl) badgeEl.innerText = "BULK BIRTHDAYS";
@@ -3314,6 +3499,7 @@
 
     let globalPosts = [];
     let globalBirthdays = [];
+    let globalProdigies = [];
     let globalSettings = {};
     let currentBdayViewStr = ""; 
     let currentTodayViewStr = "";
@@ -3425,6 +3611,22 @@
             radioFirestoreErrorMsg = error.message || "Could not load radio tracks.";
             renderRadioPlaylist();
             renderAdminRadioList();
+        });
+
+        db.collection('prodigies').onSnapshot((snapshot) => {
+            globalProdigies = [];
+            snapshot.forEach((doc) => {
+                globalProdigies.push({ id: doc.id, ...doc.data() });
+            });
+            globalProdigies.sort((a, b) => {
+                let ca = (a.createdAt && a.createdAt.seconds) ? a.createdAt.seconds * 1000 : (a.uploadedAtMs || 0);
+                let cb = (b.createdAt && b.createdAt.seconds) ? b.createdAt.seconds * 1000 : (b.uploadedAtMs || 0);
+                return cb - ca;
+            });
+            renderAll(globalPosts, globalSettings);
+            renderAdminProdigyList();
+        }, (error) => {
+            console.error("Firestore Prodigies Error:", error);
         });
     }
 
@@ -4122,6 +4324,7 @@
         SECTIONS.filter(s => s !== "Scrolling").forEach(sec => {
             filterHtml += `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`;
         });
+        filterHtml += '<option value="Prodigies">Prodigies</option>';
         if (secFilterEl) {
             secFilterEl.innerHTML = filterHtml;
             if ([...secFilterEl.options].some(o => o.value === prevSelectedSec)) {
@@ -4133,7 +4336,7 @@
         }
 
         // 0. TOP: PERSONAL DETAILS & ABOUT SCHOOL (ABOVE QUICK LINKS)
-        const schoolAboutPhotoUrl = normalizeImageUrl(settingsData["CoverPhoto"]) || "./logo%20512.png";
+        const schoolAboutPhotoUrl = "./logo%20192.png";
         let topHtml = `
         <div class="school-about-wrapper" id="schoolAboutWidget">
             <h3>🏫 School Profile &amp; Details</h3>
@@ -4167,6 +4370,33 @@
                 <button type="button" class="ql-btn" onclick="openSameWindow('https://sampoorna.kite.kerala.gov.in/plus/')">📋 SAMPOORNA PLUS</button>
                 <button type="button" class="ql-btn" onclick="openSameWindow('https://sahitham.kite.kerala.gov.in/')">🤝 SAHITHAM</button>
                 <button type="button" class="ql-btn" onclick="openSameWindow('https://schoolwiki.in/')">🏫 SCHOOL WIKI</button>
+            </div>
+        </div>
+
+        <!-- 1.5: PRODIGIES (RIGHT AFTER QUICK LINKS) -->
+        <div class="section-wrapper" id="Prodigies">
+            <div class="prodigies-wrapper">
+                <div class="prodigies-header">
+                    <h3>🌟 PRODIGIES</h3>
+                </div>
+                ${globalProdigies.length > 0 ? globalProdigies.map(p => {
+                    const pImg = normalizeImageUrl(p.photo) || DEFAULT_PERSON_AVATAR;
+                    return `
+                    <div class="prodigy-card">
+                        <div class="prodigy-photo-box">
+                            <img src="${escapeHtml(pImg)}" alt="${escapeHtml(p.studentName || 'School Prodigy')}" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                        </div>
+                        <div class="prodigy-body">
+                            <span class="prodigy-year-badge">🎓 Academic Year: ${escapeHtml(p.academicYear || '-')}</span>
+                            ${p.studentName ? `<h4 class="prodigy-name">${escapeHtml(p.studentName)}</h4>` : ''}
+                            <p class="prodigy-desc">${escapeHtml(p.description || '')}</p>
+                        </div>
+                    </div>`;
+                }).join('') : `
+                    <div style="text-align: center; padding: 14px 10px; color: var(--text-gray); font-size: 0.82rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                        🌟 Celebrating our outstanding student prodigies. Entries added by Admin will appear here.
+                    </div>
+                `}
             </div>
         </div>`;
 
@@ -4459,7 +4689,7 @@
                 if (!isBalancingFeatured) scheduleFeaturedBalance(150);
             });
             featuredResizeObserver.observe(mainFeed);
-            ['Gallery', 'Birthdays', 'Today'].forEach(id => {
+            ['Prodigies', 'Gallery', 'Birthdays', 'Today'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) featuredResizeObserver.observe(el);
             });
@@ -6019,6 +6249,7 @@
             'create': '📝 Create Post',
             'edit': '✏️ Edit / Delete Posts',
             'school_radio': '📻 School Radio Manager',
+            'prodigies': '🌟 Prodigies Manager',
             'settings': '🖼️ Profile & Cover Photos',
             'bulk_birthdays': '📦 Bulk Import Birthdays',
             'bulk_today': '📜 Bulk Import Today in History',
@@ -6037,6 +6268,8 @@
         stopRadioPreview();
         const radioSec = document.getElementById('schoolRadioSection');
         if (radioSec) radioSec.style.display = 'none';
+        const prodSec = document.getElementById('prodigiesAdminSection');
+        if (prodSec) prodSec.style.display = 'none';
         document.getElementById('uploadForm').style.display = 'none';
         document.getElementById('superUsersSection').style.display = 'none';
         document.getElementById('superActivitySection').style.display = 'none';
@@ -6058,6 +6291,7 @@
         const superActSec = document.getElementById('superActivitySection');
         const superSecSec = document.getElementById('superSecuritySection');
         const radioSec = document.getElementById('schoolRadioSection');
+        const prodSec = document.getElementById('prodigiesAdminSection');
         const uploadForm = document.getElementById('uploadForm');
         const postDateField = document.getElementById('fg-postdate');
 
@@ -6067,6 +6301,7 @@
         if (superActSec) superActSec.style.display = 'none';
         if (superSecSec) superSecSec.style.display = 'none';
         if (radioSec) radioSec.style.display = 'none';
+        if (prodSec) prodSec.style.display = 'none';
 
         if (currentAdminMode === 'super_users') {
             uploadForm.style.display = 'none';
@@ -6079,6 +6314,12 @@
             const rDate = document.getElementById('radioDate');
             if (rDate && !rDate.value) rDate.value = getTodayDateStr();
             renderAdminRadioList();
+        }
+        else if (currentAdminMode === 'prodigies') {
+            uploadForm.style.display = 'none';
+            if (prodSec) prodSec.style.display = 'block';
+            renderAdminProdigyList();
+            updateProdigySentenceUi();
         }
         else if (currentAdminMode === 'super_activity') {
             uploadForm.style.display = 'none';
@@ -7497,6 +7738,10 @@
         if (aboutSec) aboutSec.style.display = showQl ? 'block' : 'none';
         if (ql) ql.style.display = showQl ? 'block' : 'none';
 
+        let prodigiesSec = document.getElementById('Prodigies');
+        let showProdigies = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Prodigies"));
+        if (prodigiesSec) prodigiesSec.style.display = showProdigies ? 'flex' : 'none';
+
         let bdaySec = document.getElementById('Birthdays');
         let showBday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Birthdays"));
         if (bdaySec) bdaySec.style.display = showBday ? 'block' : 'none';
@@ -7506,7 +7751,7 @@
         if (todaySec) todaySec.style.display = showToday ? 'block' : 'none';
 
         let mainFeed = document.getElementById('mainUnifiedFeed');
-        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery") && !isSearchingText);
+        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery" || selectedSection === "Prodigies") && !isSearchingText);
         if (mainFeed) mainFeed.style.display = showMainFeed ? 'flex' : 'none';
 
         let gallerySec = document.getElementById('Gallery');
@@ -7514,7 +7759,7 @@
         if (gallerySec) gallerySec.style.display = showGallery ? 'block' : 'none';
 
         let sidebarArea = document.getElementById('sidebarWidgetsArea');
-        let hasVisibleSidebar = showQl || showBday || showToday || showGallery;
+        let hasVisibleSidebar = showQl || showProdigies || showBday || showToday || showGallery;
         if (sidebarArea) sidebarArea.style.display = hasVisibleSidebar ? '' : 'none';
 
         let layoutContainer = document.getElementById('main-content');
@@ -8682,6 +8927,248 @@
                 showCustomAlert("Error: " + e.message);
             }
         });
+    }
+
+    // =========================================================================
+    // 🌟 PRODIGIES MANAGER (ADMIN & SUPER ADMIN)
+    // =========================================================================
+    let prodigyDraftPhoto = "";
+
+    function countProdigySentences(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return 0;
+        const parts = clean
+            .split(/[.!?\n]+/)
+            .map(s => s.trim())
+            .filter(s => s.length >= 3);
+        return parts.length;
+    }
+
+    function updateProdigySentenceUi() {
+        const descEl = document.getElementById('prodigyDescription');
+        const counterEl = document.getElementById('prodigySentenceCounter');
+        if (!descEl || !counterEl) return;
+
+        const count = countProdigySentences(descEl.value);
+        if (count >= 5) {
+            counterEl.style.color = '#16a34a';
+            counterEl.innerText = `✅ ${count} / 5 sentences`;
+        } else {
+            counterEl.style.color = '#dc2626';
+            counterEl.innerText = `${count} / 5 sentences minimum`;
+        }
+    }
+
+    async function handleProdigyImageChange(inputEl, isCamera = false) {
+        const fileInp = document.getElementById('prodigyFileUpload');
+        const camInp = document.getElementById('prodigyCameraUpload');
+        const badge = document.getElementById('prodigyCompressionBadge');
+
+        if (isCamera && fileInp) fileInp.value = '';
+        else if (!isCamera && camInp) camInp.value = '';
+
+        if (!inputEl.files || inputEl.files.length === 0) return;
+        const file = inputEl.files[0];
+        if (file.size > 15 * 1024 * 1024) {
+            showCustomAlert("⚠️ Image is too large! Maximum raw file size is 15 MB.");
+            inputEl.value = '';
+            return;
+        }
+
+        if (badge) {
+            badge.style.display = 'block';
+            badge.style.background = '#fef3c7';
+            badge.style.color = '#92400e';
+            badge.style.borderColor = '#fcd34d';
+            badge.innerText = '⏳ Compressing photo...';
+        }
+
+        startYtLoader(40);
+        try {
+            const result = await compressImageFile(file, 800, 800, 0.78);
+            prodigyDraftPhoto = result.base64;
+
+            if (badge) {
+                badge.style.background = '#dcfce7';
+                badge.style.color = '#166534';
+                badge.style.borderColor = '#86efac';
+                badge.innerHTML = `✅ <strong>Ready:</strong> ${escapeHtml(result.originalSizeKB)} KB ➔ <strong>${escapeHtml(result.compressedSizeKB)} KB</strong>`;
+            }
+
+            const wrap = document.getElementById('prodigyPreviewWrap');
+            const img = document.getElementById('prodigyThumbImg');
+            const info = document.getElementById('prodigyThumbInfo');
+            if (wrap && img) {
+                img.src = prodigyDraftPhoto;
+                if (info) info.innerText = `${result.compressedSizeKB} KB • ${result.dimensions}`;
+                wrap.style.display = 'flex';
+            }
+            finishYtLoader();
+            updateLivePreview();
+        } catch (err) {
+            if (badge) {
+                badge.style.background = '#fee2e2';
+                badge.style.color = '#991b1b';
+                badge.innerText = '❌ Compression failed.';
+            }
+            finishYtLoader();
+        }
+    }
+
+    function clearProdigyDraftPhoto() {
+        prodigyDraftPhoto = "";
+        const f = document.getElementById('prodigyFileUpload');
+        if (f) f.value = '';
+        const c = document.getElementById('prodigyCameraUpload');
+        if (c) c.value = '';
+        const wrap = document.getElementById('prodigyPreviewWrap');
+        if (wrap) wrap.style.display = 'none';
+        const badge = document.getElementById('prodigyCompressionBadge');
+        if (badge) badge.style.display = 'none';
+        updateLivePreview();
+    }
+
+    async function saveProdigyEntry() {
+        const editId = document.getElementById('editProdigyDocId').value.trim();
+        const yearVal = document.getElementById('prodigyAcademicYear').value.trim();
+        const nameVal = document.getElementById('prodigyName').value.trim();
+        const descVal = document.getElementById('prodigyDescription').value.trim();
+
+        if (!yearVal) {
+            showCustomAlert("⚠️ Please enter the Academic Year (e.g. 2025-2026).");
+            return;
+        }
+        if (!prodigyDraftPhoto || !isSafeMediaUrl(prodigyDraftPhoto)) {
+            showCustomAlert("⚠️ Please upload or capture a photo for this Prodigy.");
+            return;
+        }
+        const sentenceCount = countProdigySentences(descVal);
+        if (sentenceCount < 5) {
+            showCustomAlert(`⚠️ Description must contain at least 5 sentences (currently ${sentenceCount} sentence${sentenceCount === 1 ? '' : 's'}).`);
+            return;
+        }
+
+        startYtLoader(35);
+        try {
+            if (editId) {
+                await db.collection('prodigies').doc(editId).update({
+                    academicYear: yearVal,
+                    studentName: nameVal,
+                    photo: prodigyDraftPhoto,
+                    description: descVal,
+                    updatedBy: currentAdminName,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                recordAdminActivity(currentAdminName, `Updated Prodigy (${yearVal})`);
+                showCustomAlert("✅ Prodigy entry updated successfully!");
+            } else {
+                await db.collection('prodigies').add({
+                    academicYear: yearVal,
+                    studentName: nameVal,
+                    photo: prodigyDraftPhoto,
+                    description: descVal,
+                    addedBy: currentAdminName,
+                    uploadedAtMs: Date.now(),
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                recordAdminActivity(currentAdminName, `Added Prodigy (${yearVal})`);
+                showCustomAlert("✅ Prodigy added successfully!");
+            }
+            resetProdigyForm();
+            finishYtLoader();
+        } catch (err) {
+            finishYtLoader();
+            showCustomAlert("❌ Error saving Prodigy: " + err.message);
+        }
+    }
+
+    function editProdigyEntry(docId) {
+        const item = globalProdigies.find(p => p.id === docId);
+        if (!item) return;
+
+        document.getElementById('editProdigyDocId').value = docId;
+        document.getElementById('prodigyAcademicYear').value = item.academicYear || "";
+        document.getElementById('prodigyName').value = item.studentName || "";
+        document.getElementById('prodigyDescription').value = item.description || "";
+        prodigyDraftPhoto = normalizeImageUrl(item.photo) || "";
+
+        const wrap = document.getElementById('prodigyPreviewWrap');
+        const img = document.getElementById('prodigyThumbImg');
+        const info = document.getElementById('prodigyThumbInfo');
+        if (prodigyDraftPhoto && wrap && img) {
+            img.src = prodigyDraftPhoto;
+            if (info) info.innerText = "Existing Saved Photo";
+            wrap.style.display = 'flex';
+        }
+
+        document.getElementById('prodigyFormTitle').innerText = "✏️ Edit Prodigy Entry";
+        document.getElementById('btnSaveProdigy').innerText = "💾 Update Prodigy";
+        document.getElementById('btnCancelProdigyEdit').style.display = 'block';
+        updateProdigySentenceUi();
+        updateLivePreview();
+        document.getElementById('prodigiesAdminSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetProdigyForm() {
+        document.getElementById('editProdigyDocId').value = "";
+        document.getElementById('prodigyAcademicYear').value = "";
+        document.getElementById('prodigyName').value = "";
+        document.getElementById('prodigyDescription').value = "";
+        clearProdigyDraftPhoto();
+        document.getElementById('prodigyFormTitle').innerText = "🌟 Add Prodigy Entry";
+        document.getElementById('btnSaveProdigy').innerText = "📤 Publish Prodigy";
+        document.getElementById('btnCancelProdigyEdit').style.display = 'none';
+        updateProdigySentenceUi();
+        updateLivePreview();
+    }
+
+    function deleteProdigyEntry(docId) {
+        const item = globalProdigies.find(p => p.id === docId);
+        const label = item?.studentName || item?.academicYear || 'this entry';
+        showCustomConfirm(`Delete Prodigy "${label}"?`, async () => {
+            startYtLoader(40);
+            try {
+                await db.collection('prodigies').doc(docId).delete();
+                recordAdminActivity(currentAdminName, `Deleted Prodigy (${label})`);
+                if (document.getElementById('editProdigyDocId').value === docId) {
+                    resetProdigyForm();
+                }
+                finishYtLoader();
+                showCustomAlert("✅ Prodigy deleted.");
+            } catch (err) {
+                finishYtLoader();
+                showCustomAlert("Error deleting Prodigy: " + err.message);
+            }
+        });
+    }
+
+    function renderAdminProdigyList() {
+        const container = document.getElementById('adminProdigyList');
+        if (!container) return;
+
+        if (globalProdigies.length === 0) {
+            container.innerHTML = `<p style="font-size:0.82rem; color:#64748b;">No Prodigies added yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = globalProdigies.map(p => {
+            const safeId = escapeHtml(p.id);
+            const pImg = normalizeImageUrl(p.photo) || DEFAULT_PERSON_AVATAR;
+            return `
+            <div class="super-user-card">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                    <img src="${escapeHtml(pImg)}" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                    <div style="font-size:0.8rem; min-width:0; flex:1;">
+                        <strong>${escapeHtml(p.studentName || 'Prodigy')} (${escapeHtml(p.academicYear || '-')})</strong>
+                        <div style="color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.description || '')}</div>
+                    </div>
+                </div>
+                <div class="admin-actions-group">
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Edit Prodigy" onclick="editProdigyEntry('${safeId}')">✏️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Prodigy" onclick="deleteProdigyEntry('${safeId}')">🗑️</button>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     // =========================================================================
