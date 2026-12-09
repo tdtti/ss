@@ -742,23 +742,33 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             background: #f8fafc;
             border: 1px solid #eef1f5;
             border-radius: 8px;
             padding: 8px 12px;
         }
         .school-estd-label {
-            font-size: 0.68rem;
+            font-size: 0.67rem;
             font-weight: 800;
             color: var(--accent-blue);
             letter-spacing: 0.4px;
             white-space: nowrap;
             line-height: 1;
         }
+        .school-year-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #475569;
+            background: #e2e8f0;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
         .school-about-photo-wrap img {
-            width: 84px;
-            height: 84px;
+            width: 42px;
+            height: 42px;
             object-fit: contain;
             border-radius: 8px;
             display: block;
@@ -778,13 +788,89 @@
             border: 1px solid #eef1f5;
             border-radius: 8px;
             padding: 9px 11px;
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             color: #1f2937;
-            line-height: 1.45;
+            line-height: 1.4;
             word-break: break-word;
         }
         .school-personal-details div strong {
             color: var(--text-dark);
+        }
+        .school-office-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .school-office-item {
+            background: #f8fafc;
+            border: 1px solid #eef1f5;
+            border-radius: 8px;
+            padding: 7px 9px;
+            min-width: 0;
+        }
+        .school-office-item span {
+            display: block;
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .school-office-item strong {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.3;
+            word-break: break-word;
+        }
+        .school-contact-box {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            background: #f8fafc;
+            border: 1px solid #eef1f5;
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin-bottom: 10px;
+        }
+        .school-contact-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .school-contact-label {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            color: #64748b;
+        }
+        .school-phone-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .school-phone-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+        .school-phone-pill:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
         }
         .school-about-text {
             font-size: 0.83rem;
@@ -4547,28 +4633,70 @@
         let topHtml = `
         <div class="school-about-wrapper" id="schoolAboutWidget">
             <h3>🏫 School Profile &amp; Details</h3>
+
+            <!-- Row 1: Logo + ESTD + Year & Core Institution Info (Same Height) -->
             <div class="school-about-top-row">
                 <div class="school-about-photo-wrap">
-                    <span class="school-estd-label">ESTD : 1942</span>                    
+                    <span class="school-estd-label">ESTD : 1942</span>
                     <img src="${escapeHtml(schoolAboutPhotoUrl)}" alt="TDTTI Thuravoor" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'logo')">
-                    <span class="school-estd-label">2026-27</span>
+                    <span class="school-year-tag">2026-27</span>
                 </div>
-                <div class="school-personal-details">                  
+                <div class="school-personal-details">
                     <div><strong>Institution:</strong> TDTTI Thuravoor</div>
                     <div><strong>School Code:</strong> 34347</div>
-                    <div><strong>Principal:</strong> ASHA V</div>
-                    <div><strong>PTA President:</strong> J JENEESH </div>
-                    <div><strong>MPTA President:</strong> MEERA SURESH </div>
-                    <div><strong>Senior Assistant:</strong> T AMRITHAKALA </div>
-                    <div><strong>Staff Secretary:</strong> SUMESH J SHARMA</div>
-                    <div><strong>School Leader:</strong> VYSHNAV DHYAN </div>
                     <div><strong>Location:</strong> <a href="https://maps.app.goo.gl/kMUSj2AtuHuoJa3B9" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700; text-decoration: none;">📍 TDTTI THURAVOOR</a></div>
                     <div><strong>Email:</strong> <a href="mailto:34347alappuzha@gmail.com" style="color: var(--accent-blue); font-weight: 600; text-decoration: none; overflow-wrap: anywhere;">34347alappuzha@gmail.com</a></div>
-                    <div><strong>Phone No:</strong> <a href="tel:+919446541166" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 94465 41166</a> | <a href="tel:+9194004 76747" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+9194004 76747</a> | <a href="tel:+9198478 62112" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+9198478 62112</a> | <a href="tel:+9194467 36625" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+9194467 36625</a>  </div>
-                    <div><strong>School Bus:</strong> <a href="tel:+91 97447 59646" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 97447 59646</a> | <a href="tel:+91 97478 49634" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">+91 97478 49634</a></div>
                 </div>
-                
             </div>
+
+            <!-- Row 2: Clean 2-Column Leadership & Staff Directory -->
+            <div class="school-office-grid">
+                <div class="school-office-item">
+                    <span>Principal</span>
+                    <strong>ASHA V</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>Senior Assistant</span>
+                    <strong>T AMRITHAKALA</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>Staff Secretary</span>
+                    <strong>SUMESH J SHARMA</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>School Leader</span>
+                    <strong>VYSHNAV DHYAN</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>PTA President</span>
+                    <strong>J JENEESH</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>MPTA President</span>
+                    <strong>MEERA SURESH</strong>
+                </div>
+            </div>
+
+            <!-- Row 3: Clickable Phone & School Bus Pills -->
+            <div class="school-contact-box">
+                <div class="school-contact-row">
+                    <span class="school-contact-label">📞 Phone No</span>
+                    <div class="school-phone-list">
+                        <a href="tel:+919446541166" class="school-phone-pill">+91 94465 41166</a>
+                        <a href="tel:+919400476747" class="school-phone-pill">+91 94004 76747</a>
+                        <a href="tel:+919847862112" class="school-phone-pill">+91 98478 62112</a>
+                        <a href="tel:+919446736625" class="school-phone-pill">+91 94467 36625</a>
+                    </div>
+                </div>
+                <div class="school-contact-row">
+                    <span class="school-contact-label">🚌 School Bus</span>
+                    <div class="school-phone-list">
+                        <a href="tel:+919744759646" class="school-phone-pill">+91 97447 59646</a>
+                        <a href="tel:+919747849634" class="school-phone-pill">+91 97478 49634</a>
+                    </div>
+                </div>
+            </div>
+
             <p class="school-about-text">
                 T.D.T.T.I. Thuravoor (Thirumala Devaswom Teachers' Training Institute) is a respected educational institution located in Thuravoor, Alappuzha district, Kerala. Managed by the Thirumala Devaswom, the institute has a strong legacy of preparing aspiring primary school educators through its D.El.Ed. program. Alongside its teacher training wing, the campus also features a vibrant upper primary school section that focuses on strong foundational academics, cultural engagement, and student-centered learning. The institution actively embraces modern digital education through initiatives like Little KITEs and Educational Technology Clubs, helping both trainees and young students build practical IT skills. Deeply rooted in community values and academic excellence, T.D.T.T.I. Thuravoor remains a cornerstone of learning and teacher development in the Cherthala–Thuravoor region.
             </p>
