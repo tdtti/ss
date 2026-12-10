@@ -801,19 +801,17 @@
             flex: 0 0 35%;
             width: 35%;
             height: 100%;
-            background: #f8fafc;
+            background: #f1f5f9;
             overflow: hidden;
             position: relative;
             border-right: 1px solid #eef1f5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 4px;
+            padding: 0;
         }
         .today-split-media img {
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
+            object-position: center;
             display: block;
             pointer-events: none;
         }
@@ -1277,6 +1275,35 @@
             color: #374151;
             white-space: pre-wrap;
             text-align: justify;
+        }
+        .prodigy-year-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .prodigy-year-group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+        .prodigy-year-group-head strong {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #92400e;
+        }
+        .prodigy-year-group-count {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #b45309;
+            background: #ffffff;
+            border: 1px solid #fde68a;
+            padding: 2px 8px;
+            border-radius: 999px;
         }
 
         /* Media Add Buttons */
@@ -4622,16 +4649,141 @@
         initFirebaseRealtimeSync();
     });
 
+    let hasInitialPostsLoaded = false;
+    let hasInitialBirthdaysLoaded = false;
+
+    function isEngagementOnlyDiff(oldItem, newItem) {
+        if (!oldItem || !newItem) return false;
+        const engagementFields = new Set(['Reactions', 'Comments', 'Shares', 'Wishes']);
+        const keys = new Set([...Object.keys(oldItem), ...Object.keys(newItem)]);
+        for (const k of keys) {
+            if (engagementFields.has(k)) continue;
+            if (JSON.stringify(oldItem[k]) !== JSON.stringify(newItem[k])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function renderAllPreservingScroll() {
+        const sidebarEl = document.getElementById('sidebarWidgetsArea');
+        const savedSidebarScroll = sidebarEl ? sidebarEl.scrollTop : 0;
+        renderAll(globalPosts, globalSettings);
+        const newSidebarEl = document.getElementById('sidebarWidgetsArea');
+        if (newSidebarEl && savedSidebarScroll > 0) {
+            newSidebarEl.scrollTop = savedSidebarScroll;
+        }
+    }
+
+    function syncEngagementInDom(docId, collectionName, data) {
+        if (!docId || !data) return;
+        const userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
+
+        let reacts = { like: 0, love: 0, clap: 0 };
+        if (data.Reactions) {
+            try { reacts = typeof data.Reactions === 'string' ? JSON.parse(data.Reactions) : data.Reactions; } catch (e) {}
+        }
+        const totalReacts = (Number(reacts.like) || 0) + (Number(reacts.love) || 0) + (Number(reacts.clap) || 0);
+        const comments = parseCommentsArraySafe(data.Comments);
+        const shares = parseInt(data.Shares, 10) || 0;
+        const wishes = parseInt(data.Wishes, 10) || 0;
+
+        document.querySelectorAll(`[data-docid="${CSS.escape(docId)}"]`).forEach(card => {
+            const mainBtn = card.querySelector('.main-react-btn');
+            if (!mainBtn) return;
+
+            const myReaction = userReactions[docId] || userReactions[card.id];
+            mainBtn.className = `social-btn main-react-btn${myReaction ? ' reacted-' + myReaction : ''}`;
+            mainBtn.innerHTML = `${getReactionIconHtml(myReaction)} <span class="total-count">${totalReacts}</span>`;
+
+            const cmtCountEl = card.querySelector('.social-btn[onclick*="toggleComments"] .comment-count, .social-btn[onclick*="toggleComments"] span');
+            if (cmtCountEl) cmtCountEl.innerText = comments.length;
+
+            const shareCountEl = card.querySelector('.social-btn[title="Share Image"] span');
+            if (shareCountEl) shareCountEl.innerText = shares;
+
+            if (collectionName === 'birthdays') {
+                const wishCountEl = card.querySelector('.social-btn[onclick*="sendBirthdayWish"] span');
+                if (wishCountEl) wishCountEl.innerText = wishes;
+            }
+
+            const commentList = card.querySelector('.comment-list');
+            if (commentList) {
+                commentList.innerHTML = '';
+                comments.forEach(c => {
+                    const cItem = document.createElement('div');
+                    cItem.className = 'comment-item';
+                    cItem.id = `comment-${card.id}-${c.id || ''}`;
+
+                    const img = document.createElement('img');
+                    img.src = isSafeMediaUrl(c.avatar) ? c.avatar : DEFAULT_PERSON_AVATAR;
+                    img.className = 'c-avatar';
+                    img.referrerPolicy = 'no-referrer';
+                    img.decoding = 'async';
+                    img.onerror = function() { handleSimpleImgError(this, 'avatar'); };
+
+                    const bubble = document.createElement('div');
+                    bubble.className = 'c-bubble';
+
+                    const strong = document.createElement('strong');
+                    strong.textContent = (c.name || 'Visitor') + ' ';
+                    const span = document.createElement('span');
+                    span.textContent = timeAgo(c.date);
+                    strong.appendChild(span);
+
+                    const p = document.createElement('p');
+                    p.textContent = c.text || '';
+
+                    bubble.appendChild(strong);
+                    bubble.appendChild(p);
+                    cItem.appendChild(img);
+                    cItem.appendChild(bubble);
+                    commentList.appendChild(cItem);
+                });
+            }
+        });
+    }
+
     // FIREBASE REAL-TIME SYNC (Public Collections Only Until Super Admin Signs In)
     function initFirebaseRealtimeSync() {
         startYtLoader(30);
 
         db.collection('posts').onSnapshot((snapshot) => {
-            globalPosts = [];
+            const prevById = new Map(globalPosts.map(p => [p.id, p]));
+            const nextPosts = [];
             snapshot.forEach((doc) => {
-                globalPosts.push({ id: doc.id, ...doc.data() });
+                nextPosts.push({ id: doc.id, ...doc.data() });
             });
-            renderAll(globalPosts, globalSettings);
+
+            const changes = hasInitialPostsLoaded ? snapshot.docChanges() : [];
+            const engagementOnlyDocs = [];
+            let needsFullRender = !hasInitialPostsLoaded;
+
+            if (!needsFullRender && changes.length > 0) {
+                for (const ch of changes) {
+                    if (ch.type !== 'modified') {
+                        needsFullRender = true;
+                        break;
+                    }
+                    const prevDoc = prevById.get(ch.doc.id);
+                    const newDoc = { id: ch.doc.id, ...ch.doc.data() };
+                    if (!isEngagementOnlyDiff(prevDoc, newDoc)) {
+                        needsFullRender = true;
+                        break;
+                    }
+                    engagementOnlyDocs.push(newDoc);
+                }
+            }
+
+            globalPosts = nextPosts;
+
+            if (needsFullRender) {
+                hasInitialPostsLoaded = true;
+                renderAllPreservingScroll();
+            } else {
+                engagementOnlyDocs.forEach(docObj => syncEngagementInDom(docObj.id, 'posts', docObj));
+            }
+
             if (document.getElementById('uploadModal').classList.contains('active')) {
                 renderAdminTodayList();
             }
@@ -4647,11 +4799,41 @@
         });
 
         db.collection('birthdays').onSnapshot((snapshot) => {
-            globalBirthdays = [];
+            const prevById = new Map(globalBirthdays.map(b => [b.id, b]));
+            const nextBirthdays = [];
             snapshot.forEach((doc) => {
-                globalBirthdays.push({ id: doc.id, ...doc.data() });
+                nextBirthdays.push({ id: doc.id, ...doc.data() });
             });
-            renderAll(globalPosts, globalSettings);
+
+            const changes = hasInitialBirthdaysLoaded ? snapshot.docChanges() : [];
+            const engagementOnlyDocs = [];
+            let needsFullRender = !hasInitialBirthdaysLoaded;
+
+            if (!needsFullRender && changes.length > 0) {
+                for (const ch of changes) {
+                    if (ch.type !== 'modified') {
+                        needsFullRender = true;
+                        break;
+                    }
+                    const prevDoc = prevById.get(ch.doc.id);
+                    const newDoc = { id: ch.doc.id, ...ch.doc.data() };
+                    if (!isEngagementOnlyDiff(prevDoc, newDoc)) {
+                        needsFullRender = true;
+                        break;
+                    }
+                    engagementOnlyDocs.push(newDoc);
+                }
+            }
+
+            globalBirthdays = nextBirthdays;
+
+            if (needsFullRender) {
+                hasInitialBirthdaysLoaded = true;
+                renderAllPreservingScroll();
+            } else {
+                engagementOnlyDocs.forEach(docObj => syncEngagementInDom(docObj.id, 'birthdays', docObj));
+            }
+
             if (document.getElementById('uploadModal').classList.contains('active')) {
                 populateStudentSearch();
                 renderAdminBirthdaysList();
@@ -5522,30 +5704,52 @@
             </div>
         </div>
 
-        <!-- 1.5: PRODIGIES (RIGHT AFTER QUICK LINKS) -->
+        <!-- 1.5: PRODIGIES (GROUPED BY ACADEMIC YEAR) -->
         <div class="section-wrapper" id="Prodigies">
             <div class="prodigies-wrapper">
                 <div class="prodigies-header">
                     <h3>🌟 PRODIGIES</h3>
                 </div>
-                ${globalProdigies.length > 0 ? globalProdigies.map(p => {
-                    const pImg = normalizeImageUrl(p.photo) || DEFAULT_PERSON_AVATAR;
-                    return `
-                    <div class="prodigy-card">
-                        <div class="prodigy-photo-box">
-                            <img src="${escapeHtml(pImg)}" alt="${escapeHtml(p.studentName || 'School Prodigy')}" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
-                        </div>
-                        <div class="prodigy-body">
-                            <span class="prodigy-year-badge">🎓 Academic Year: ${escapeHtml(p.academicYear || '-')}</span>
-                            ${p.studentName ? `<h4 class="prodigy-name">${escapeHtml(p.studentName)}</h4>` : ''}
-                            <p class="prodigy-desc">${escapeHtml(p.description || '')}</p>
-                        </div>
-                    </div>`;
-                }).join('') : `
-                    <div style="text-align: center; padding: 14px 10px; color: var(--text-gray); font-size: 0.82rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
-                        🌟 Celebrating our outstanding student prodigies. Entries added by Admin will appear here.
-                    </div>
-                `}
+                ${(() => {
+                    if (globalProdigies.length === 0) {
+                        return `
+                        <div style="text-align: center; padding: 14px 10px; color: var(--text-gray); font-size: 0.82rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                            🌟 Celebrating our outstanding student prodigies. Entries added by Admin will appear here.
+                        </div>`;
+                    }
+                    const yearGroups = new Map();
+                    globalProdigies.forEach(p => {
+                        const normYear = String(p.academicYear || 'Other').trim().replace(/\s*-\s*/g, '-') || 'Other';
+                        if (!yearGroups.has(normYear)) yearGroups.set(normYear, []);
+                        yearGroups.get(normYear).push(p);
+                    });
+                    const sortedYears = Array.from(yearGroups.keys()).sort((a, b) =>
+                        b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' })
+                    );
+                    return sortedYears.map(yr => {
+                        const items = yearGroups.get(yr);
+                        return `
+                        <div class="prodigy-year-group">
+                            <div class="prodigy-year-group-head">
+                                <strong>🎓 Academic Year: ${escapeHtml(yr)}</strong>
+                                <span class="prodigy-year-group-count">${items.length}</span>
+                            </div>
+                            ${items.map(p => {
+                                const pImg = normalizeImageUrl(p.photo) || DEFAULT_PERSON_AVATAR;
+                                return `
+                                <div class="prodigy-card">
+                                    <div class="prodigy-photo-box">
+                                        <img src="${escapeHtml(pImg)}" alt="${escapeHtml(p.studentName || 'School Prodigy')}" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                                    </div>
+                                    <div class="prodigy-body">
+                                        ${p.studentName ? `<h4 class="prodigy-name">${escapeHtml(p.studentName)}</h4>` : ''}
+                                        <p class="prodigy-desc">${escapeHtml(p.description || '')}</p>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>`;
+                    }).join('');
+                })()}
             </div>
         </div>`;
 
@@ -6003,7 +6207,7 @@
         let postIdStr = isGalleryView
             ? `post-GalleryItem-${safeDocId}`
             : `post-${safeSecClean}-${safeDocId}`;
-        let myReaction = userReactions[postIdStr]; 
+        let myReaction = userReactions[item.id] || userReactions[postIdStr];
         let cleanTitle = (item.Title || "").trim();
         let cleanContent = (item.Content || "").trim();
 
@@ -6258,31 +6462,34 @@
     async function executeReaction(post, docId, collectionName, type) {
         let postId = post.id;
         let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
-        let currentReaction = userReactions[postId];
+        let currentReaction = userReactions[docId] || userReactions[postId];
 
-        let mainBtn = post.querySelector('.main-react-btn');
         let countSpan = post.querySelector('.total-count');
         let currentCount = parseInt(countSpan ? countSpan.innerText : '0') || 0;
-
         let isRemoving = (currentReaction === type);
+        let newCount = isRemoving ? Math.max(0, currentCount - 1) : (currentCount + (currentReaction ? 0 : 1));
 
         if (isRemoving) {
+            delete userReactions[docId];
             delete userReactions[postId];
-            if (countSpan) countSpan.innerText = Math.max(0, currentCount - 1);
-            if (mainBtn) {
-                mainBtn.className = 'social-btn main-react-btn';
-                mainBtn.innerHTML = `${getReactionIconHtml(null)} <span class="total-count">${Math.max(0, currentCount - 1)}</span>`;
-            }
         } else {
-            let countDiff = currentReaction ? 0 : 1;
+            userReactions[docId] = type;
             userReactions[postId] = type;
-            if (countSpan) countSpan.innerText = currentCount + countDiff;
-            if (mainBtn) {
-                mainBtn.className = `social-btn main-react-btn reacted-${type}`;
-                mainBtn.innerHTML = `${getReactionIconHtml(type)} <span class="total-count">${currentCount + countDiff}</span>`;
-            }
         }
         localStorage.setItem('userReactions', JSON.stringify(userReactions));
+
+        // Update all matching cards in both 40% and 60% sections immediately
+        document.querySelectorAll(`[data-docid="${CSS.escape(docId)}"]`).forEach(card => {
+            const btn = card.querySelector('.main-react-btn');
+            if (!btn) return;
+            if (isRemoving) {
+                btn.className = 'social-btn main-react-btn';
+                btn.innerHTML = `${getReactionIconHtml(null)} <span class="total-count">${newCount}</span>`;
+            } else {
+                btn.className = `social-btn main-react-btn reacted-${type}`;
+                btn.innerHTML = `${getReactionIconHtml(type)} <span class="total-count">${newCount}</span>`;
+            }
+        });
 
         try {
             let audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
@@ -6951,7 +7158,7 @@
             let safeDocId = escapeHtml(student.id);
             let postIdStr = `post-Birthdays-${safeDocId}`;
             let userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
-            let myReaction = userReactions[postIdStr];
+            let myReaction = userReactions[student.id] || userReactions[postIdStr];
             
             let sName = student['Student Name'] || '';
             let sClass = student['Class'] || '';
