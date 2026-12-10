@@ -82,6 +82,12 @@
             -webkit-user-drag: none !important;
             user-drag: none !important;
         }
+        /* Hide all Comment buttons & sections when Super Admin disables comments */
+        body.comments-hidden .comments-section,
+        body.comments-hidden .social-btn[title="Comment"],
+        body.comments-hidden .social-btn[onclick*="toggleComments"] {
+            display: none !important;
+        }
         @media print {
             body.web-protected {
                 display: none !important;
@@ -2208,7 +2214,7 @@
                      ontouchend="cancelLoginPress()" 
                      title="Admin Login"
                      style="-webkit-touch-callout: none;">
-                    <img src="./logo%20192.png" alt="School Logo" decoding="async">
+                    <img src="./logo%20192.png" alt="" decoding="async">
                 </div>
             </div>
         </div>
@@ -2522,6 +2528,10 @@
                             <div class="app-icon-box bg-blue" style="background: linear-gradient(135deg, #0ea5e9, #1d4ed8);">📋</div>
                             <span>Author Posts</span>
                         </div>
+                        <div class="admin-app-icon super-only-app" style="display: none;" onclick="openAdminSection('super_comments')">
+                            <div class="app-icon-box bg-purple">💬</div>
+                            <span>Comments</span>
+                        </div>
                         <div class="admin-app-icon super-only-app" style="display: none;" onclick="openAdminSection('super_security')">
                             <div class="app-icon-box bg-slate">🛡️</div>
                             <span>Web Protection</span>
@@ -2584,6 +2594,28 @@
                             </button>
                         </div>
                         <div id="superAuthorStatsTableContainer" class="super-author-table-wrap">Loading author stats...</div>
+                    </div>
+
+                    <!-- Super Security -->
+                    <div id="superSecuritySection" style="display: none; width: 100%; margin-bottom: 15px;">
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 18px; border-radius: 10px; width: 100%;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+                                <div>
+                                    <strong style="font-size: 1rem; color: var(--text-dark); display: block;">🛡️ Website Content Protection</strong>
+                                    <span style="font-size: 0.78rem; color: var(--text-gray);">Controls text selection, image drag, right-click, and inspection hotkeys.</span>
+                                </div>
+                                <span id="securityStatusBadge" class="status-bulb active" title="Current Status" style="width: 14px; height: 14px;"></span>
+                            </div>
+
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 0.82rem; color: #334155; line-height: 1.5;">
+                                <strong>Current State:</strong> <span id="securityStatusText" style="font-weight: 800; color: var(--accent-green);">🟢 ENABLED (Protected)</span>
+                            </div>
+
+                            <div style="display: flex; gap: 10px;">
+                                <button type="button" class="btn-submit" style="background: #16a34a; margin: 0; flex: 1;" onclick="setWebProtection(true)">🔒 Enable Protection</button>
+                                <button type="button" class="btn-submit" style="background: #dc2626; margin: 0; flex: 1;" onclick="setWebProtection(false)">🔓 Disable Protection</button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Super Security -->
@@ -2904,7 +2936,7 @@
                                 <label>Author Profile</label>
                                 <select id="postAuthor" class="form-control" onchange="updateLivePreview()">
                                     <option value="TDTTI THURAVOOR">TDTTI THURAVOOR</option>
-                                    <option value="Principal Asha V">Principal Asha V</option>
+                                    <option value="Principal Asha V">Asha V</option>
 
                                     <optgroup label="👩‍🏫 Staff Editors">
                                         <option value="KRISHNA KUMARI">KRISHNA KUMARI (News &amp; Broadcast)</option>
@@ -3159,6 +3191,7 @@
     let activeAdminUsers = [];
     let currentAdminMode = "create";
     let isWebProtectionEnabled = true;
+    let isCommentsVisible = true;
 
     const DEFAULT_PERSON_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23e5e7eb'/><circle cx='50' cy='38' r='18' fill='%239ca3af'/><path d='M50 62c-18 0-32 10-32 24v4h64v-4c0-14-14-24-32-24z' fill='%239ca3af'/></svg>";
     const PWA_LOGO_URL = new URL('./logo%20192.png', window.location.href).href;
@@ -3190,6 +3223,23 @@
             text.innerHTML = enabled 
                 ? `<span style="color:var(--accent-green); font-weight:800;">🟢 ENABLED (Protected)</span>` 
                 : `<span style="color:var(--accent-red); font-weight:800;">🔴 DISABLED (Unprotected)</span>`;
+                  }
+        }
+    function applyCommentsVisibility(visible) {
+        isCommentsVisible = visible;
+        if (visible) {
+            document.body.classList.remove('comments-hidden');
+        } else {
+            document.body.classList.add('comments-hidden');
+        }
+
+        const badge = document.getElementById('commentsStatusBadge');
+        const text = document.getElementById('commentsStatusText');
+        if (badge) badge.className = `status-bulb ${visible ? 'active' : 'inactive'}`;
+        if (text) {
+            text.innerHTML = visible
+                ? `<span style="color:var(--accent-green); font-weight:800;">🟢 SHOWN (All Comments Visible)</span>`
+                : `<span style="color:var(--accent-red); font-weight:800;">🔴 HIDDEN (All Comments Hidden)</span>`;
         }
     }
 
@@ -3934,7 +3984,9 @@
         db.collection('settings').doc('global').onSnapshot((doc) => {
             globalSettings = doc.exists ? (doc.data() || {}) : {};
             const protectionState = globalSettings.webProtection !== undefined ? globalSettings.webProtection : true;
+            const commentsState = globalSettings.showComments !== undefined ? globalSettings.showComments : true;
             applyWebProtectionState(protectionState);
+            applyCommentsVisibility(commentsState);
             renderAll(globalPosts, globalSettings);
         }, (error) => {
             console.error("Firestore Settings Error:", error);
@@ -4702,7 +4754,7 @@
             <div class="school-about-top-row">
                 <div class="school-about-photo-wrap">
                     <span class="school-estd-label">ESTD : 1942</span>
-                    <img src="${escapeHtml(schoolAboutPhotoUrl)}" alt="TDTTI Thuravoor" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'logo')">
+                    <img src="${escapeHtml(schoolAboutPhotoUrl)}" alt="" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'logo')">
                     <span class="school-year-tag">2026-27</span>
                 </div>
                 <div class="school-personal-details">
@@ -4765,7 +4817,7 @@
                 T.D.T.T.I. Thuravoor (Thirumala Devaswom Teachers' Training Institute) is a respected educational institution located in Thuravoor, Alappuzha district, Kerala. Managed by the Thirumala Devaswom, the institute has a strong legacy of preparing aspiring primary school educators through its D.El.Ed. program. Alongside its teacher training wing, the campus also features a vibrant upper primary school section that focuses on strong foundational academics, cultural engagement, and student-centered learning. The institution actively embraces modern digital education through initiatives like Little KITEs and Educational Technology Clubs, helping both trainees and young students build practical IT skills. Deeply rooted in community values and academic excellence, T.D.T.T.I. Thuravoor remains a cornerstone of learning and teacher development in the Cherthala–Thuravoor region.
             </p>
             <div class="school-about-updated">
-                <span>🕒 Last updated on 09/12/2026 09.15 PM</span>
+                <span>🕒 Last updated on 01/06/2026 00.00 AM</span>
             </div>
         </div>
 
@@ -5483,6 +5535,7 @@
     }
 
     function toggleComments(btn) {
+        if (!isCommentsVisible) return;
         let post = btn.closest('.bday-item, .fb-post');
         let section = post.querySelector('.comments-section');
         if (section) {
@@ -5496,6 +5549,7 @@
     }
     
     async function postInstantComment(btn, docId, collectionName) {
+        if (!isCommentsVisible) return;
         let box = btn.closest('.add-comment-box');
         let nameField = box.querySelector('.c-input-name');
         let textField = box.querySelector('.c-input-text');
@@ -6666,6 +6720,7 @@
     }
 
     function openAdminSection(mode) {
+        if (mode.startsWith('super_') && currentAdminRole !== 'superadmin') return;
         currentAdminMode = mode;
         document.getElementById('adminAppGrid').style.display = 'none';
 
@@ -6684,7 +6739,8 @@
             'super_users': '👥 Admin User Management',
             'super_activity': '📊 Logins & Activity Chart',
             'super_author_stats': '📋 Author Posts Table',
-            'super_security': '🛡️ Web Content Protection'
+            'super_security': '🛡️ Web Content Protection',
+            'super_comments': '💬 Comments Visibility'
         };
         navTitle.innerText = sectionTitles[mode] || 'Admin Section';
 
@@ -6705,6 +6761,8 @@
         const authStatsSec = document.getElementById('superAuthorStatsSection');
         if (authStatsSec) authStatsSec.style.display = 'none';
         document.getElementById('superSecuritySection').style.display = 'none';
+        const supCommSec = document.getElementById('superCommentsSection');
+        if (supCommSec) supCommSec.style.display = 'none';
         document.getElementById('bulkBirthdayGroup').style.display = 'none';
         document.getElementById('bulkTodayGroup').style.display = 'none';
         document.getElementById('adminSectionHeader').style.display = 'none';
@@ -6722,6 +6780,7 @@
         const superActSec = document.getElementById('superActivitySection');
         const superAuthorStatsSec = document.getElementById('superAuthorStatsSection');
         const superSecSec = document.getElementById('superSecuritySection');
+        const superCommSec = document.getElementById('superCommentsSection');
         const radioSec = document.getElementById('schoolRadioSection');
         const prodSec = document.getElementById('prodigiesAdminSection');
         const uploadForm = document.getElementById('uploadForm');
@@ -6733,6 +6792,7 @@
         if (superActSec) superActSec.style.display = 'none';
         if (superAuthorStatsSec) superAuthorStatsSec.style.display = 'none';
         if (superSecSec) superSecSec.style.display = 'none';
+        if (superCommSec) superCommSec.style.display = 'none';
         if (radioSec) radioSec.style.display = 'none';
         if (prodSec) prodSec.style.display = 'none';
 
@@ -6767,8 +6827,14 @@
             renderSuperAuthorStats();
         }
         else if (currentAdminMode === 'super_security') {
+            if (currentAdminRole !== 'superadmin') return;
             uploadForm.style.display = 'none';
             if (superSecSec) superSecSec.style.display = 'block';
+        }
+        else if (currentAdminMode === 'super_comments') {
+            if (currentAdminRole !== 'superadmin') return;
+            uploadForm.style.display = 'none';
+            if (superCommSec) superCommSec.style.display = 'block';
         }
         else if (currentAdminMode === 'bulk_today') {
             uploadForm.style.display = 'none';
@@ -7223,6 +7289,27 @@
         } catch(e) {
             finishYtLoader();
             showCustomAlert("Error updating protection: " + e.message);
+        }
+    }
+
+    async function setCommentsVisibility(visible) {
+        if (currentAdminRole !== 'superadmin') {
+            showCustomAlert("❌ Only Super Admin can change comments visibility.");
+            return;
+        }
+        startYtLoader(40);
+        try {
+            await db.collection('settings').doc('global').set({
+                showComments: visible
+            }, { merge: true });
+
+            applyCommentsVisibility(visible);
+            recordAdminActivity(currentAdminName, `${visible ? 'Shown' : 'Hidden'} all comment sections`);
+            finishYtLoader();
+            showCustomAlert(`✅ All comment sections are now ${visible ? 'SHOWN' : 'HIDDEN'}!`);
+        } catch(e) {
+            finishYtLoader();
+            showCustomAlert("Error updating comments visibility: " + e.message);
         }
     }
     
@@ -8801,7 +8888,7 @@
         const themeBox = document.getElementById('radioNowPlayingTheme');
         if (themeBox && labelText) {
             const themeSpan = themeBox.querySelector('span');
-            if (themeSpan) themeSpan.textContent = `🔊 Tap anywhere to play: ${labelText}`;
+            if (themeSpan) themeSpan.textContent = `🔊 : ${labelText}`;
             themeBox.classList.add('visible');
         }
 
