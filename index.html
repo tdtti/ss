@@ -735,16 +735,165 @@
         .bday-nav button:active {
             transform: scale(0.92);
         }
-        /* Today in History unified inside one single card like Birthdays */
+        /* Today in History unified inside one single fixed-size card (35% Image / 65% Text) */
         #grid-Today {
             padding: 12px;
             gap: 10px;
         }
-        #grid-Today .fb-post {
+        #grid-Today .social-bar,
+        #grid-Today .comments-section {
+            display: none !important;
+        }
+        .today-fixed-viewport {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+        .today-split-card {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            height: 220px;
             border-radius: 10px;
             border: 1px solid #e2e8f0;
+            background: #ffffff;
+            overflow: hidden;
             box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-            margin-bottom: 0;
+            margin: 0;
+        }
+        .today-split-card.is-hidden {
+            display: none !important;
+        }
+        .today-split-media {
+            flex: 0 0 35%;
+            width: 35%;
+            height: 100%;
+            background: #f1f5f9;
+            overflow: hidden;
+            position: relative;
+            border-right: 1px solid #eef1f5;
+        }
+        .today-split-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+        .today-split-media .multi-media-grid,
+        .today-split-media .multi-media-item {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto !important;
+            max-width: 100% !important;
+            border-radius: 0 !important;
+        }
+        .today-split-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: var(--accent-blue);
+            text-align: center;
+            padding: 8px;
+        }
+        .today-split-fallback span.today-fb-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+        .today-split-fallback span.today-fb-date {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+        .today-split-text {
+            flex: 1 1 65%;
+            width: 65%;
+            min-width: 0;
+            height: 100%;
+            padding: 10px 12px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .today-split-text::-webkit-scrollbar { width: 5px; }
+        .today-split-text::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        .today-split-text h4 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.3;
+            word-break: break-word;
+        }
+        .today-split-text p {
+            margin: 0;
+            font-size: 0.81rem;
+            line-height: 1.5;
+            color: #374151;
+            white-space: pre-wrap;
+            word-break: break-word;
+            text-align: justify;
+        }
+        .today-card-pager {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border: 1px solid #eef1f5;
+            border-radius: 10px;
+        }
+        .today-card-pager-counter {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 999px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .today-card-pager button {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+        }
+        .today-card-pager button svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            pointer-events: none;
+        }
+        .today-card-pager button:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: var(--accent-blue);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(8, 102, 255, 0.14);
+        }
+        .today-card-pager button:active {
+            transform: scale(0.92);
         }
         .birthday-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 12px; }
         .bday-item { position: relative; border-radius: 10px; height: auto; box-shadow: var(--shadow-subtle); background: #fff; display: flex; flex-direction: column; overflow: hidden; border: var(--border-subtle); }
@@ -5371,7 +5520,7 @@
             </div>
         </div>`;
 
-        // 3. THIRD: TODAY IN HISTORY (SINGLE UNIFIED CARD LIKE BIRTHDAYS)
+        // 3. THIRD: TODAY IN HISTORY (FIXED SIZE 35% IMAGE / 65% TEXT + MULTI-CARD PAGER)
         const todayPosts = postsData.filter(p => p.Section === "Today");
         todayPosts.sort((a, b) => parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp));
 
@@ -5389,7 +5538,18 @@
                 </div>
                 <h4 style="text-align:center; color:var(--accent-blue); margin: 8px 0 2px 0; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; font-size:0.88rem;">Today in History</h4>
                 <div class="cards-grid" id="grid-Today">
-                    ${todayPosts.map(item => renderPostCardHtml(item)).join('')}
+                    <div class="today-fixed-viewport" id="todayFixedViewport">
+                        ${todayPosts.map(item => renderTodayCardHtml(item)).join('')}
+                    </div>
+                    <div class="today-card-pager" id="today-card-pager">
+                        <button type="button" onclick="changeTodayCard(-1)" aria-label="Previous History Card" title="Previous">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <span class="today-card-pager-counter" id="today-card-counter">1 / 1</span>
+                        <button type="button" onclick="changeTodayCard(1)" aria-label="Next History Card" title="Next">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>`;
@@ -5694,6 +5854,66 @@
         if (type === 'love') return FB_LOVE_FILLED_SVG;
         if (type === 'clap') return `<span style="font-size:1.05rem; line-height:1;">👏</span>`;
         return FB_LIKE_OUTLINE_SVG;
+    }
+
+    function handleTodaySplitImgError(imgEl, dateLabel) {
+        if (!imgEl) return;
+        const src = imgEl.getAttribute('src') || '';
+        if (/^http:\/\//i.test(src) && !imgEl.dataset.upgradedHttps) {
+            imgEl.dataset.upgradedHttps = '1';
+            imgEl.src = src.replace(/^http:\/\//i, 'https://');
+            return;
+        }
+        const mediaWrap = imgEl.closest('.today-split-media');
+        if (mediaWrap) {
+            mediaWrap.innerHTML = `
+                <div class="today-split-fallback">
+                    <span class="today-fb-icon">📜</span>
+                    <span class="today-fb-date">${escapeHtml(dateLabel || 'HISTORY')}</span>
+                </div>`;
+        }
+    }
+
+    function renderTodayCardHtml(item) {
+        const rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
+        const displayDate = rawDate.replace(/:/g, '/');
+        const cleanTitle = (item.Title || "").trim();
+        const cleanContent = (item.Content || "").trim();
+        const safeDocId = escapeHtml(item.id);
+        const safeSearchText = escapeHtml(`${cleanTitle} ${cleanContent} ${item.Section || ''}`.toLowerCase());
+        const mediaList = getMediaItems(item);
+        const firstMedia = mediaList[0] || "";
+
+        let mediaSlotHtml = '';
+        if (firstMedia && isSafeMediaUrl(firstMedia)) {
+            if (isGalleryVideoUrl(firstMedia)) {
+                mediaSlotHtml = renderMedia([firstMedia]);
+            } else {
+                mediaSlotHtml = `<img src="${escapeHtml(firstMedia)}" alt="${escapeHtml(cleanTitle || 'Today in History')}" referrerpolicy="no-referrer" decoding="async" onerror="handleTodaySplitImgError(this, '${escapeHtml(displayDate)}')">`;
+            }
+        } else {
+            mediaSlotHtml = `
+                <div class="today-split-fallback">
+                    <span class="today-fb-icon">📜</span>
+                    <span class="today-fb-date">${escapeHtml(displayDate || 'HISTORY')}</span>
+                </div>`;
+        }
+
+        return `
+        <div class="today-split-card is-hidden"
+             data-section="Today"
+             data-date="${escapeHtml(rawDate)}"
+             data-searchtext="${safeSearchText}"
+             id="post-Today-${safeDocId}"
+             data-docid="${safeDocId}">
+            <div class="today-split-media">
+                ${mediaSlotHtml}
+            </div>
+            <div class="today-split-text">
+                ${cleanTitle ? `<h4>${escapeHtml(cleanTitle)}</h4>` : ''}
+                ${cleanContent ? `<p>${escapeHtml(cleanContent)}</p>` : ''}
+            </div>
+        </div>`;
     }
 
     function renderPostCardHtml(item, isGalleryView = false) {
@@ -9423,6 +9643,8 @@
         }).join('');
     }
 
+    let currentTodayCardIndex = 0;
+
     function changeToday(offsetDays) {
         if (!isTodayNavVisible) return;
         const parts = currentTodayViewStr.split(':');
@@ -9430,47 +9652,73 @@
         d.setDate(d.getDate() + offsetDays);
         
         currentTodayViewStr = `${String(d.getDate()).padStart(2, '0')}:${String(d.getMonth() + 1).padStart(2, '0')}:${d.getFullYear()}`;
+        currentTodayCardIndex = 0;
         document.getElementById('today-display-title').innerText = currentTodayViewStr.replace(/:/g, '/');
         updateTodayGrid();
         setTimeout(syncFbVideoEmbedSizes, 80);
     }
 
-    function updateTodayGrid() {
-        const todayGrid = document.getElementById('grid-Today');
-        if (!todayGrid) return;
-        
-        const posts = todayGrid.querySelectorAll('.fb-post');
-        let visibleCount = 0;
+    function changeTodayCard(delta) {
+        currentTodayCardIndex += delta;
+        updateTodayGrid();
+        setTimeout(syncFbVideoEmbedSizes, 80);
+    }
 
-        posts.forEach(p => {
-            if (p.getAttribute('data-date') === currentTodayViewStr) {
-                p.classList.remove('is-hidden');
-                p.style.display = 'flex';
-                visibleCount++;
-            } else {
-                p.classList.add('is-hidden');
-                p.style.display = 'none';
+    function updateTodayGrid() {
+        const viewport = document.getElementById('todayFixedViewport');
+        const pager = document.getElementById('today-card-pager');
+        const counter = document.getElementById('today-card-counter');
+        if (!viewport) return;
+
+        const allCards = Array.from(viewport.querySelectorAll('.today-split-card'));
+        const matchedCards = [];
+
+        allCards.forEach(card => {
+            card.classList.add('is-hidden');
+            card.style.display = 'none';
+            if (card.getAttribute('data-date') === currentTodayViewStr) {
+                matchedCards.push(card);
             }
         });
 
         let emptyMsg = document.getElementById('today-empty-msg');
-        if (visibleCount === 0) {
+
+        if (matchedCards.length === 0) {
+            currentTodayCardIndex = 0;
+            if (pager) pager.style.display = 'none';
+
             if (!emptyMsg) {
                 const greetingHtml = `
-                <div id="today-empty-msg" style="background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%, #f8fafc 100%); border-radius: 12px; border: 1.5px solid #dbeafe; padding: 20px 16px; text-align: center; margin: 0;">
-                    <h4 style="font-size: 1.08rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 8px;">Hi everyone! 👋</h4>
-                    <p style="font-size: 0.92rem; font-weight: 700; color: #111827; margin-bottom: 8px;">Team TDTTI wishes you a happy and great today! 🌟</p>
-                    <p style="font-size: 0.85rem; color: #4b5563; line-height: 1.55; margin: 0 0 6px 0;">"Remember, Every New day is a Fresh Opportunity to Learn, Grow and Inspire."</p>
-                    <p style="font-size: 0.85rem; color: #374151; font-weight: 600; line-height: 1.55; margin: 0;">Wishing You a Productive and Joyful day Ahead! 📚✨</p>
+                <div id="today-empty-msg" style="height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%, #f8fafc 100%); border-radius: 10px; border: 1.5px solid #dbeafe; padding: 16px; text-align: center; margin: 0; overflow-y: auto;">
+                    <h4 style="font-size: 1.04rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 6px;">Hi everyone! 👋</h4>
+                    <p style="font-size: 0.88rem; font-weight: 700; color: #111827; margin-bottom: 6px;">Team TDTTI wishes you a happy and great today! 🌟</p>
+                    <p style="font-size: 0.81rem; color: #4b5563; line-height: 1.48; margin: 0 0 5px 0;">"Remember, every new day is a fresh opportunity to learn, grow, and inspire."</p>
+                    <p style="font-size: 0.81rem; color: #374151; font-weight: 600; line-height: 1.48; margin: 0;">Wishing you a productive and joyful day ahead! 📚✨</p>
                 </div>`;
-                todayGrid.insertAdjacentHTML('beforeend', greetingHtml);
+                viewport.insertAdjacentHTML('beforeend', greetingHtml);
             } else {
-                emptyMsg.style.display = 'block';
+                emptyMsg.style.display = 'flex';
             }
-        } else if (emptyMsg) {
-            emptyMsg.style.display = 'none';
+        } else {
+            if (emptyMsg) emptyMsg.style.display = 'none';
+
+            const total = matchedCards.length;
+            currentTodayCardIndex = ((currentTodayCardIndex % total) + total) % total;
+            const activeCard = matchedCards[currentTodayCardIndex];
+            if (activeCard) {
+                activeCard.classList.remove('is-hidden');
+                activeCard.style.display = 'flex';
+            }
+
+            if (pager) {
+                if (total > 1) {
+                    pager.style.display = 'flex';
+                    if (counter) counter.innerText = `${currentTodayCardIndex + 1} / ${total}`;
+                } else {
+                    pager.style.display = 'none';
+                }
+            }
         }
-        requestAnimationFrame(() => refreshPostExpandButtons(todayGrid));
     }
 
     function toggleCustomSecDropdown(wrapId, event) {
