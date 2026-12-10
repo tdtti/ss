@@ -1806,6 +1806,48 @@
             padding: 8px 10px;
             margin-bottom: 10px;
         }
+        /* Restructured Today in History Manager */
+        #singleTodayPanel {
+            scroll-margin-top: 76px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #singleTodayPanel.is-editing {
+            border-color: #0866FF !important;
+            background: #eff6ff !important;
+            box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.14);
+        }
+        .today-admin-thumb-fallback {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+        .today-admin-thumb-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .today-admin-date-pill {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-right: 5px;
+        }
         .super-bulk-select-all {
             display: inline-flex;
             align-items: center;
@@ -3813,7 +3855,7 @@
                         </div>
                     </div>
 
-                    <!-- Restructured Today in History Manager: Single Add/Modify + Bulk CSV + All History List -->
+                    <!-- Restructured Today in History Manager: Single Add/Modify + Bulk CSV + All Entries List -->
                     <div id="bulkTodayGroup" style="display: none; width: 100%; max-width: 100%; box-sizing: border-box; margin-bottom: 14px;">
                         <div class="bday-mgr-tabs">
                             <button type="button" id="tabTodaySingle" class="bday-mgr-tab active" onclick="switchTodayManagerTab('single')">📜 Single History</button>
@@ -3822,7 +3864,10 @@
 
                         <!-- Tab 1: Single Today in History Adding / Modifying -->
                         <div id="singleTodayPanel" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
-                            <strong id="singleTodayFormTitle" style="color: var(--accent-blue); font-size: 0.95rem; display: block; margin-bottom: 12px;">📜 Add Today in History</strong>
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
+                                <strong id="singleTodayFormTitle" style="color: var(--accent-blue); font-size: 0.95rem;">📜 Add Today in History</strong>
+                                <span id="singleTodayEditBadge" style="display: none; background: #dbeafe; color: #1d4ed8; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;">EDITING</span>
+                            </div>
                             <input type="hidden" id="editSingleTodayDocId">
 
                             <div class="form-group">
@@ -3840,7 +3885,7 @@
                                 <textarea id="singleTodayContent" class="form-control" rows="4" placeholder="Write the Today in History details..." oninput="updateLivePreview()"></textarea>
                             </div>
 
-                            <!-- Clean Image / Media (Optional) Picker -->
+                            <!-- Optional Image / Media Picker (No Auto School Logo) -->
                             <div class="media-pick-card">
                                 <div class="media-pick-head">
                                     <span class="media-pick-label">🖼️ Image / Media <span style="font-weight:500; color:#64748b;">(Optional)</span></span>
@@ -3859,7 +3904,7 @@
                                             <i class="fa-solid fa-link"></i>
                                         </button>
 
-                                        <button type="button" id="btnDeleteSingleTodayImg" class="bday-img-icon-btn btn-img-del" title="Delete Image / Media" style="display: none;" onclick="clearSingleTodayMedia()">
+                                        <button type="button" id="btnDeleteSingleTodayImg" class="bday-img-icon-btn btn-img-del" title="Remove Image / Media" style="display: none;" onclick="clearSingleTodayMedia()">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
                                     </div>
@@ -3872,9 +3917,10 @@
                                 <div id="singleTodayCompressionBadge" class="compression-status-badge"></div>
 
                                 <div id="singleTodayImgPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                                    <img id="singleTodayThumbImg" src="" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+                                    <img id="singleTodayThumbImg" src="" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0; display: none;">
+                                    <div id="singleTodayThumbVideoIcon" class="today-admin-thumb-fallback" style="display: none;">🎬</div>
                                     <span id="singleTodayThumbInfo" style="font-size: 0.76rem; color: #475569; flex: 1; min-width: 0; overflow-wrap: anywhere;"></span>
-                                    <button type="button" onclick="clearSingleTodayMedia()" title="Delete Image / Media" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
+                                    <button type="button" onclick="clearSingleTodayMedia()" title="Remove Image / Media" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
                                 </div>
                             </div>
 
@@ -3896,13 +3942,15 @@
                             <button type="button" class="btn-submit" style="background:#2563eb; margin-top:0;" onclick="processBulkTodayUpload()">📥 Validate &amp; Import History</button>
                         </div>
 
-                        <!-- All Today in History List (Modify & Delete) -->
+                        <!-- All Today in History List (Modify, Single Delete & Super Admin Bulk Delete) -->
                         <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                                 <strong style="font-size: 0.92rem; color: var(--text-dark);">📋 All Today in History Entries</strong>
                                 <span id="adminTodayTotalBadge" style="background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;">0 Entries</span>
                             </div>
-                            <input type="text" id="adminTodaySearchFilter" class="form-control" style="margin-bottom: 10px; border-radius: 20px; padding: 8px 14px; font-size: 0.84rem;" placeholder="🔍 Search by Title, Content, Date (DD:MM), or Author..." oninput="renderAdminTodayList()">
+
+                            <input type="text" id="adminTodaySearchFilter" class="form-control" style="margin-bottom: 10px; border-radius: 20px; padding: 8px 14px; font-size: 0.84rem;" placeholder="🔍 Search by Title, Content, or Date (DD/MM/YYYY)..." oninput="renderAdminTodayList()">
+
                             <div id="superTodayBulkDeleteBar" class="super-bulk-del-bar">
                                 <label class="super-bulk-select-all">
                                     <input type="checkbox" id="chkTodaySelectAll" class="super-bulk-checkbox" onchange="toggleAllVisibleToday(this.checked)">
@@ -3918,7 +3966,8 @@
                                     </button>
                                 </div>
                             </div>
-                            <div id="adminAllTodayList" style="display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto;">
+
+                            <div id="adminAllTodayList" style="display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto;">
                                 Loading entries...
                             </div>
                         </div>
@@ -4861,65 +4910,75 @@
 
             const headerWrap = document.getElementById('prevHeaderWrap');
             if (headerWrap) headerWrap.style.display = 'flex';
+            const prevAvatar = document.getElementById('prevAvatar');
+            const prevAuthor = document.getElementById('prevAuthorName');
+            const prevDateEl = document.getElementById('prevDisplayDate');
             const prevTitle = document.getElementById('prevTitle');
             const prevContent = document.getElementById('prevContent');
             const mediaArea = document.getElementById('prevMediaArea');
 
             if (todayManagerTab === 'single') {
                 if (badgeEl) badgeEl.innerText = "TODAY IN HISTORY";
-                document.getElementById('prevAvatar').src = AUTHOR_PROFILES[0].avatar;
-                document.getElementById('prevAuthorName').innerText = "TDTTI THURAVOOR";
+                if (prevAvatar) prevAvatar.src = AUTHOR_PROFILES[0].avatar;
+                if (prevAuthor) prevAuthor.innerText = "TDTTI THURAVOOR";
 
                 const dVal = document.getElementById('singleTodayDate')?.value.trim() || getTodayDateStr();
-                document.getElementById('prevDisplayDate').innerText = dVal.replace(/[-:]/g, '/');
+                if (prevDateEl) prevDateEl.innerText = dVal.replace(/[-:]/g, '/');
 
                 const tVal = document.getElementById('singleTodayTitle')?.value.trim() || "";
-                if (tVal) {
+                if (prevTitle) {
                     prevTitle.innerText = tVal;
-                    prevTitle.style.display = 'block';
-                } else {
-                    prevTitle.innerText = '';
-                    prevTitle.style.display = 'none';
+                    prevTitle.style.display = tVal ? 'block' : 'none';
                 }
 
                 const cVal = document.getElementById('singleTodayContent')?.value.trim() || "";
-                if (cVal) {
-                    prevContent.innerText = cVal;
-                    prevContent.style.fontStyle = 'normal';
-                    prevContent.style.color = '#374151';
-                } else {
-                    prevContent.innerText = "Today in History preview will appear here as you type...";
-                    prevContent.style.fontStyle = 'italic';
-                    prevContent.style.color = '#94a3b8';
-                    prevContent.dataset.expanded = 'false';
+                if (prevContent) {
+                    if (cVal) {
+                        prevContent.innerText = cVal;
+                        prevContent.style.fontStyle = 'normal';
+                        prevContent.style.color = '#374151';
+                    } else {
+                        prevContent.innerText = "Today in History preview will appear here as you type...";
+                        prevContent.style.fontStyle = 'italic';
+                        prevContent.style.color = '#94a3b8';
+                        prevContent.dataset.expanded = 'false';
+                    }
                 }
                 requestAnimationFrame(() => refreshPostExpandButtons(postCard));
 
                 const cleanMedia = normalizeImageUrl(singleTodayDraftMedia);
-                if (cleanMedia) {
-                    mediaArea.style.display = 'block';
-                    mediaArea.innerHTML = renderMedia([cleanMedia]);
-                    if (typeof syncFbVideoEmbedSizes === 'function') setTimeout(syncFbVideoEmbedSizes, 80);
-                } else {
-                    mediaArea.style.display = 'none';
-                    mediaArea.innerHTML = '';
+                if (mediaArea) {
+                    if (cleanMedia) {
+                        mediaArea.style.display = 'block';
+                        mediaArea.innerHTML = renderMedia([cleanMedia]);
+                        if (typeof syncFbVideoEmbedSizes === 'function') setTimeout(syncFbVideoEmbedSizes, 80);
+                    } else {
+                        mediaArea.style.display = 'none';
+                        mediaArea.innerHTML = '';
+                    }
                 }
             } else {
                 if (badgeEl) badgeEl.innerText = "BULK HISTORY";
-                document.getElementById('prevAvatar').src = AUTHOR_PROFILES[0].avatar;
-                document.getElementById('prevAuthorName').innerText = currentAdminName || "TDTTI THURAVOOR";
-                document.getElementById('prevDisplayDate').innerText = getTodayDateStr().replace(/:/g, '/');
+                if (prevAvatar) prevAvatar.src = AUTHOR_PROFILES[0].avatar;
+                if (prevAuthor) prevAuthor.innerText = currentAdminName || "TDTTI THURAVOOR";
+                if (prevDateEl) prevDateEl.innerText = getTodayDateStr().replace(/:/g, '/');
 
-                prevTitle.innerText = "Today in History (CSV Row Preview)";
-                prevTitle.style.display = 'block';
-                prevContent.innerText = "Each valid CSV row (Date, Title, Content, Author, MediaLink) will appear as a 'Today in History' card.";
-                prevContent.style.fontStyle = 'normal';
-                prevContent.style.color = '#374151';
-                prevContent.dataset.expanded = 'false';
+                if (prevTitle) {
+                    prevTitle.innerText = "Today in History (CSV Row Preview)";
+                    prevTitle.style.display = 'block';
+                }
+                if (prevContent) {
+                    prevContent.innerText = "Each valid CSV row (Date, Title, Content, MediaLink) will appear as a 'Today in History' card.";
+                    prevContent.style.fontStyle = 'normal';
+                    prevContent.style.color = '#374151';
+                    prevContent.dataset.expanded = 'false';
+                }
                 const prevReadMoreBtn = document.getElementById('prevReadMoreBtn');
                 if (prevReadMoreBtn) prevReadMoreBtn.classList.add('hidden');
-                mediaArea.style.display = 'none';
-                mediaArea.innerHTML = '';
+                if (mediaArea) {
+                    mediaArea.style.display = 'none';
+                    mediaArea.innerHTML = '';
+                }
             }
             return;
         }
@@ -10876,12 +10935,65 @@
     }
 
     // =========================================================================
-    // 📜 SINGLE TODAY IN HISTORY ADD / MODIFY / DELETE + ALL ENTRIES LIST
+    // 📜 RESTRUCTURED TODAY IN HISTORY MANAGER (SINGLE, BULK CSV & BULK DELETE)
     // =========================================================================
     let todayManagerTab = 'single';
     let singleTodayDraftMedia = "";
+    const selectedTodayIds = new Set();
+    let lastFilteredTodayIds = [];
 
-    
+    function extractTodayDateInputStr(rawTs, createdAtObj) {
+        if (rawTs && typeof rawTs === 'object') {
+            const ms = (typeof rawTs.toMillis === 'function')
+                ? rawTs.toMillis()
+                : (rawTs.seconds ? rawTs.seconds * 1000 : 0);
+            if (ms > 0) {
+                const d = new Date(ms);
+                return `${String(d.getDate()).padStart(2, '0')}:${String(d.getMonth() + 1).padStart(2, '0')}:${d.getFullYear()}`;
+            }
+        }
+        const firstPart = String(rawTs || '').split(' ')[0].trim().replace(/[-/]/g, ':');
+        const parts = firstPart.split(':');
+        if (parts.length === 3) {
+            // Convert YYYY:MM:DD -> DD:MM:YYYY if needed
+            if (parts[0].length === 4) {
+                return `${parts[2].padStart(2, '0')}:${parts[1].padStart(2, '0')}:${parts[0]}`;
+            }
+            const year = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+            return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}:${year}`;
+        }
+        if (createdAtObj) {
+            const ms = (typeof createdAtObj.toMillis === 'function')
+                ? createdAtObj.toMillis()
+                : (createdAtObj.seconds ? createdAtObj.seconds * 1000 : 0);
+            if (ms > 0) {
+                const d = new Date(ms);
+                return `${String(d.getDate()).padStart(2, '0')}:${String(d.getMonth() + 1).padStart(2, '0')}:${d.getFullYear()}`;
+            }
+        }
+        return getTodayDateStr();
+    }
+
+    function parseFlexibleTodayDate(rawDate) {
+        const clean = String(rawDate || '').trim().replace(/[-/.]/g, ':');
+        // Match DD:MM:YYYY or YYYY:MM:DD
+        const m = clean.match(/^(\d{1,4}):(\d{1,2}):(\d{1,4})$/);
+        if (!m) return null;
+
+        let day, month, year;
+        if (m[1].length === 4) {
+            year = parseInt(m[1], 10);
+            month = parseInt(m[2], 10);
+            day = parseInt(m[3], 10);
+        } else {
+            day = parseInt(m[1], 10);
+            month = parseInt(m[2], 10);
+            year = m[3].length === 2 ? (2000 + parseInt(m[3], 10)) : parseInt(m[3], 10);
+        }
+
+        if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > 2100) return null;
+        return `${String(day).padStart(2, '0')}:${String(month).padStart(2, '0')}:${year}`;
+    }
 
     function switchTodayManagerTab(tab) {
         todayManagerTab = (tab === 'bulk') ? 'bulk' : 'single';
@@ -10895,14 +11007,14 @@
         updateLivePreview();
     }
 
-    function toggleSingleTodayLinkInput() {
+    function toggleSingleTodayLinkInput(forceOpen = null) {
         const wrap = document.getElementById('singleTodayLinkWrap');
         const btn = document.getElementById('btnToggleSingleTodayLink');
         if (!wrap) return;
-        const isOpen = wrap.style.display !== 'none';
-        wrap.style.display = isOpen ? 'none' : 'block';
-        if (btn) btn.classList.toggle('active', !isOpen);
-        if (!isOpen) {
+        const shouldOpen = (forceOpen !== null) ? Boolean(forceOpen) : (wrap.style.display === 'none');
+        wrap.style.display = shouldOpen ? 'block' : 'none';
+        if (btn) btn.classList.toggle('active', shouldOpen);
+        if (shouldOpen && forceOpen === null) {
             document.getElementById('singleTodayMediaLinkInput')?.focus();
         }
     }
@@ -10979,18 +11091,28 @@
     function showSingleTodayMediaPreview(src, infoText) {
         const wrap = document.getElementById('singleTodayImgPreviewWrap');
         const img = document.getElementById('singleTodayThumbImg');
+        const vidIcon = document.getElementById('singleTodayThumbVideoIcon');
         const info = document.getElementById('singleTodayThumbInfo');
         const delBtn = document.getElementById('btnDeleteSingleTodayImg');
-        if (!wrap || !img || !isSafeMediaUrl(src)) return;
+        if (!wrap || !isSafeMediaUrl(src)) return;
 
         const ytId = extractYtVideoId(src);
-        if (ytId) {
+        if (ytId && img) {
             img.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+            img.style.display = 'block';
+            if (vidIcon) vidIcon.style.display = 'none';
         } else if (isGalleryVideoUrl(src)) {
-            img.src = AUTHOR_PROFILES[0].avatar;
-        } else {
+            if (img) {
+                img.removeAttribute('src');
+                img.style.display = 'none';
+            }
+            if (vidIcon) vidIcon.style.display = 'flex';
+        } else if (img) {
             img.src = src;
+            img.style.display = 'block';
+            if (vidIcon) vidIcon.style.display = 'none';
         }
+
         if (info) info.innerText = infoText || "Attached Media";
         wrap.style.display = 'flex';
         if (delBtn) delBtn.style.display = 'inline-flex';
@@ -11006,6 +11128,13 @@
         if (l) l.value = '';
         const wrap = document.getElementById('singleTodayImgPreviewWrap');
         if (wrap) wrap.style.display = 'none';
+        const img = document.getElementById('singleTodayThumbImg');
+        if (img) {
+            img.removeAttribute('src');
+            img.style.display = 'none';
+        }
+        const vidIcon = document.getElementById('singleTodayThumbVideoIcon');
+        if (vidIcon) vidIcon.style.display = 'none';
         const badge = document.getElementById('singleTodayCompressionBadge');
         if (badge) badge.style.display = 'none';
         const delBtn = document.getElementById('btnDeleteSingleTodayImg');
@@ -11014,13 +11143,13 @@
     }
 
     async function saveSingleToday() {
-        const editId = document.getElementById('editSingleTodayDocId').value.trim();
-        const rawDate = document.getElementById('singleTodayDate').value.trim();
-        const titleVal = document.getElementById('singleTodayTitle').value.trim();
-        const contentVal = document.getElementById('singleTodayContent').value.trim();
+        const editId = (document.getElementById('editSingleTodayDocId')?.value || '').trim();
+        const rawDate = (document.getElementById('singleTodayDate')?.value || '').trim();
+        const titleVal = (document.getElementById('singleTodayTitle')?.value || '').trim();
+        const contentVal = (document.getElementById('singleTodayContent')?.value || '').trim();
         const authorVal = "TDTTI THURAVOOR";
 
-        const safeDate = parseStrictBirthdayDate(rawDate);
+        const safeDate = parseFlexibleTodayDate(rawDate);
         if (!safeDate) {
             showCustomAlert("⚠️ Please enter a valid Date in DD:MM:YYYY format (e.g. 15:08:2026).");
             return;
@@ -11031,7 +11160,7 @@
         }
 
         const now = new Date();
-        const timeSuffix = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        const timeSuffix = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
         const timestamp = `${safeDate} ${timeSuffix}`;
         const finalMedia = (singleTodayDraftMedia && isSafeMediaUrl(singleTodayDraftMedia)) ? singleTodayDraftMedia : "";
 
@@ -11039,6 +11168,7 @@
         try {
             if (editId) {
                 await db.collection('posts').doc(editId).update({
+                    Section: "Today",
                     Title: titleVal,
                     Content: contentVal,
                     Author: authorVal,
@@ -11075,15 +11205,28 @@
     }
 
     function editSingleToday(docId) {
-        const post = globalPosts.find(p => p.id === docId && p.Section === "Today");
-        if (!post) return;
+        const post = globalPosts.find(p => p.id === docId && (p.Section || '').trim().toLowerCase() === "today");
+        if (!post) {
+            showCustomAlert("⚠️ Could not locate this Today in History entry.");
+            return;
+        }
 
         switchTodayManagerTab('single');
-        document.getElementById('editSingleTodayDocId').value = docId;
-        document.getElementById('singleTodayDate').value = String(post.Timestamp || "").split(' ')[0].replace(/[-/]/g, ':') || getTodayDateStr();
-        document.getElementById('singleTodayTitle').value = post.Title || "";
-        document.getElementById('singleTodayContent').value = post.Content || "";
-        const authorVal = "TDTTI THURAVOOR";
+
+        const editIdEl = document.getElementById('editSingleTodayDocId');
+        const dateEl = document.getElementById('singleTodayDate');
+        const titleEl = document.getElementById('singleTodayTitle');
+        const contentEl = document.getElementById('singleTodayContent');
+        const formTitleEl = document.getElementById('singleTodayFormTitle');
+        const editBadgeEl = document.getElementById('singleTodayEditBadge');
+        const saveBtnEl = document.getElementById('btnSaveSingleToday');
+        const cancelBtnEl = document.getElementById('btnCancelSingleToday');
+        const panelEl = document.getElementById('singleTodayPanel');
+
+        if (editIdEl) editIdEl.value = docId;
+        if (dateEl) dateEl.value = extractTodayDateInputStr(post.Timestamp, post.createdAt);
+        if (titleEl) titleEl.value = post.Title || "";
+        if (contentEl) contentEl.value = post.Content || "";
 
         clearSingleTodayMedia();
         const mediaList = getMediaItems(post);
@@ -11092,55 +11235,82 @@
             if (mediaList[0].startsWith('http')) {
                 const lInp = document.getElementById('singleTodayMediaLinkInput');
                 if (lInp) lInp.value = mediaList[0];
+                toggleSingleTodayLinkInput(true);
+            } else {
+                toggleSingleTodayLinkInput(false);
             }
-            showSingleTodayMediaPreview(mediaList[0], "Existing Saved Media (Tap icons to change or 🗑️ to delete)");
+            showSingleTodayMediaPreview(mediaList[0], "Existing Saved Media (Tap icons to change or 🗑️ to remove)");
+        } else {
+            toggleSingleTodayLinkInput(false);
         }
 
-        document.getElementById('singleTodayFormTitle').innerText = `✏️ Modify Today in History`;
-        document.getElementById('btnSaveSingleToday').innerText = "💾 Update History";
-        document.getElementById('btnCancelSingleToday').style.display = 'block';
+        if (formTitleEl) formTitleEl.innerText = "✏️ Modify Today in History";
+        if (editBadgeEl) editBadgeEl.style.display = 'inline-block';
+        if (saveBtnEl) saveBtnEl.innerText = "💾 Update History";
+        if (cancelBtnEl) cancelBtnEl.style.display = 'block';
+        if (panelEl) panelEl.classList.add('is-editing');
+
         updateLivePreview();
-        document.getElementById('singleTodayPanel')?.scrollIntoView({ behavior: 'smooth' });
+
+        if (panelEl) {
+            panelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        const uploadModalEl = document.getElementById('uploadModal');
+        if (uploadModalEl && uploadModalEl.scrollTop > 120) {
+            uploadModalEl.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (titleEl) setTimeout(() => titleEl.focus({ preventScroll: true }), 250);
     }
 
     function resetSingleTodayForm() {
-        document.getElementById('editSingleTodayDocId').value = "";
-        document.getElementById('singleTodayDate').value = getTodayDateStr();
-        document.getElementById('singleTodayTitle').value = "";
-        document.getElementById('singleTodayContent').value = "";
-        const authorVal = "TDTTI THURAVOOR";
+        const editIdEl = document.getElementById('editSingleTodayDocId');
+        const dateEl = document.getElementById('singleTodayDate');
+        const titleEl = document.getElementById('singleTodayTitle');
+        const contentEl = document.getElementById('singleTodayContent');
+        const formTitleEl = document.getElementById('singleTodayFormTitle');
+        const editBadgeEl = document.getElementById('singleTodayEditBadge');
+        const saveBtnEl = document.getElementById('btnSaveSingleToday');
+        const cancelBtnEl = document.getElementById('btnCancelSingleToday');
+        const panelEl = document.getElementById('singleTodayPanel');
+
+        if (editIdEl) editIdEl.value = "";
+        if (dateEl) dateEl.value = getTodayDateStr();
+        if (titleEl) titleEl.value = "";
+        if (contentEl) contentEl.value = "";
+
         clearSingleTodayMedia();
-        const linkWrap = document.getElementById('singleTodayLinkWrap');
-        if (linkWrap) linkWrap.style.display = 'none';
-        document.getElementById('btnToggleSingleTodayLink')?.classList.remove('active');
-        document.getElementById('singleTodayFormTitle').innerText = "📜 Add Today in History";
-        document.getElementById('btnSaveSingleToday').innerText = "💾 Publish History";
-        document.getElementById('btnCancelSingleToday').style.display = 'none';
+        toggleSingleTodayLinkInput(false);
+
+        if (formTitleEl) formTitleEl.innerText = "📜 Add Today in History";
+        if (editBadgeEl) editBadgeEl.style.display = 'none';
+        if (saveBtnEl) saveBtnEl.innerText = "💾 Publish History";
+        if (cancelBtnEl) cancelBtnEl.style.display = 'none';
+        if (panelEl) panelEl.classList.remove('is-editing');
+
         updateLivePreview();
     }
 
     function deleteSingleToday(docId) {
-        const post = globalPosts.find(p => p.id === docId && p.Section === "Today");
-        const label = post?.Title || (post?.Timestamp || '').split(' ')[0] || 'this entry';
+        const post = globalPosts.find(p => p.id === docId && (p.Section || '').trim().toLowerCase() === "today");
+        const label = post?.Title || extractTodayDateInputStr(post?.Timestamp, post?.createdAt) || 'this entry';
         showCustomConfirm(`Delete Today in History entry "${label}"?`, async () => {
             startYtLoader(40);
             try {
                 await db.collection('posts').doc(docId).delete();
+                selectedTodayIds.delete(docId);
                 recordAdminActivity(currentAdminName, `Deleted Today in History "${label}"`);
-                if (document.getElementById('editSingleTodayDocId').value === docId) {
+                const editIdEl = document.getElementById('editSingleTodayDocId');
+                if (editIdEl && editIdEl.value === docId) {
                     resetSingleTodayForm();
                 }
                 finishYtLoader();
                 showCustomAlert("✅ Today in History entry deleted.");
             } catch (err) {
                 finishYtLoader();
-                showCustomAlert("Error deleting entry: " + err.message);
+                showCustomAlert("❌ Error deleting entry: " + err.message);
             }
         });
     }
-
-    const selectedTodayIds = new Set();
-    let lastFilteredTodayIds = [];
 
     function updateTodayBulkBarUi() {
         const bar = document.getElementById('superTodayBulkDeleteBar');
@@ -11152,7 +11322,7 @@
             return;
         }
 
-        const todayEntries = globalPosts.filter(p => p.Section === "Today");
+        const todayEntries = globalPosts.filter(p => (p.Section || '').trim().toLowerCase() === "today");
         const validSet = new Set(todayEntries.map(p => p.id));
         Array.from(selectedTodayIds).forEach(id => {
             if (!validSet.has(id)) selectedTodayIds.delete(id);
@@ -11210,7 +11380,7 @@
                 startYtLoader(30);
                 try {
                     await executeBatchDeleteDocs('posts', idsToDelete);
-                    const editId = document.getElementById('editSingleTodayDocId').value;
+                    const editId = document.getElementById('editSingleTodayDocId')?.value || '';
                     if (editId && selectedTodayIds.has(editId)) resetSingleTodayForm();
                     selectedTodayIds.clear();
                     recordAdminActivity(currentAdminName, `Bulk deleted ${idsToDelete.length} Today in History entries`);
@@ -11230,7 +11400,9 @@
             showCustomAlert("❌ Only Super Admin can perform bulk delete.");
             return;
         }
-        const allIds = globalPosts.filter(p => p.Section === "Today").map(p => p.id);
+        const allIds = globalPosts
+            .filter(p => (p.Section || '').trim().toLowerCase() === "today")
+            .map(p => p.id);
         if (allIds.length === 0) {
             showCustomAlert("ℹ️ No Today in History entries available to delete.");
             return;
@@ -11254,6 +11426,87 @@
             },
             "Delete All Today in History"
         );
+    }
+
+    function renderAdminTodayList() {
+        const container = document.getElementById('adminAllTodayList');
+        const badge = document.getElementById('adminTodayTotalBadge');
+        if (!container) return;
+
+        const isSuper = (currentAdminRole === 'superadmin');
+        const q = (document.getElementById('adminTodaySearchFilter')?.value || '').toLowerCase().trim().replace(/[-/]/g, ':');
+        const todayEntries = globalPosts.filter(p => (p.Section || '').trim().toLowerCase() === "today");
+
+        todayEntries.sort((a, b) => {
+            const dA = extractTodayDateInputStr(a.Timestamp, a.createdAt).split(':');
+            const dB = extractTodayDateInputStr(b.Timestamp, b.createdAt).split(':');
+            const keyA = (dA.length === 3) ? (Number(dA[1]) * 1000000 + Number(dA[0]) * 10000 + Number(dA[2])) : 99999999;
+            const keyB = (dB.length === 3) ? (Number(dB[1]) * 1000000 + Number(dB[0]) * 10000 + Number(dB[2])) : 99999999;
+            if (keyA !== keyB) return keyA - keyB;
+            const tA = (a.Title || a.Content || '').trim();
+            const tB = (b.Title || b.Content || '').trim();
+            return tA.localeCompare(tB, undefined, { sensitivity: 'base' });
+        });
+
+        const filtered = q
+            ? todayEntries.filter(p => {
+                const dateStr = extractTodayDateInputStr(p.Timestamp, p.createdAt);
+                const hay = `${p.Title || ''} ${p.Content || ''} ${dateStr}`.toLowerCase();
+                return hay.includes(q);
+            })
+            : todayEntries;
+
+        lastFilteredTodayIds = filtered.map(p => p.id);
+        updateTodayBulkBarUi();
+
+        if (badge) {
+            badge.innerText = q
+                ? `${filtered.length} / ${todayEntries.length} Entries`
+                : `${todayEntries.length} Entr${todayEntries.length === 1 ? 'y' : 'ies'}`;
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:16px; font-size:0.84rem;">${todayEntries.length === 0 ? 'No Today in History entries added yet.' : 'No matching entries found.'}</p>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(p => {
+            const safeId = escapeHtml(p.id);
+            const pDate = extractTodayDateInputStr(p.Timestamp, p.createdAt).replace(/:/g, '/');
+            const pTitle = (p.Title || '').trim() || (p.Content || 'Today in History').trim();
+            const pSnippet = (p.Content || '').trim();
+            const mediaList = getMediaItems(p);
+            const firstMedia = mediaList[0] || "";
+            const ytId = extractYtVideoId(firstMedia);
+            const isChecked = isSuper && selectedTodayIds.has(p.id);
+
+            let thumbHtml = `<div class="today-admin-thumb-fallback" title="No Image">📜</div>`;
+            if (ytId) {
+                thumbHtml = `<img class="today-admin-thumb-img" src="https://img.youtube.com/vi/${escapeHtml(ytId)}/hqdefault.jpg" alt="" onerror="this.outerHTML='<div class=\\'today-admin-thumb-fallback\\'>🎬</div>'">`;
+            } else if (firstMedia && isGalleryVideoUrl(firstMedia)) {
+                thumbHtml = `<div class="today-admin-thumb-fallback" title="Video Attached">🎬</div>`;
+            } else if (firstMedia && isSafeMediaUrl(firstMedia)) {
+                thumbHtml = `<img class="today-admin-thumb-img" src="${escapeHtml(firstMedia)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'today-admin-thumb-fallback\\'>📜</div>'">`;
+            }
+
+            return `
+            <div class="super-user-card">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                    ${isSuper ? `<input type="checkbox" class="super-bulk-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTodayBulkSelect('${safeId}', this.checked)" aria-label="Select ${escapeHtml(pTitle)}">` : ''}
+                    ${thumbHtml}
+                    <div style="font-size:0.8rem; min-width:0; flex:1;">
+                        <strong style="display:block; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(pTitle)}</strong>
+                        <div style="color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
+                            <span class="today-admin-date-pill">${escapeHtml(pDate)}</span>${pSnippet ? escapeHtml(pSnippet) : 'No description'}
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-actions-group">
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Modify Entry / Image" onclick="editSingleToday('${safeId}')">✏️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Entry" onclick="deleteSingleToday('${safeId}')">🗑️</button>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     function renderAdminTodayList() {
