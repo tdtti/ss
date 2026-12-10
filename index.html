@@ -1347,6 +1347,71 @@
         }
         .author-count-pill.has-posts { background: #dbeafe; color: #1d4ed8; }
         .author-count-pill.zero-posts { background: #f1f5f9; color: #64748b; }
+        /* Birthdays Manager Tabs & Icon-Only Image Toolbar */
+        .bday-mgr-tabs {
+            display: flex;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 14px;
+        }
+        .bday-mgr-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #475569;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .bday-mgr-tab.active {
+            background: #ffffff;
+            color: var(--accent-blue);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+        .bday-img-icon-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .bday-img-icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin: 0;
+            transition: all 0.15s ease;
+        }
+        .bday-img-icon-btn:hover,
+        .bday-img-icon-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+            border-color: var(--accent-blue);
+        }
+        .bday-img-icon-btn.btn-img-del {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
+        }
+        .bday-img-icon-btn.btn-img-del:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
 
         .site-footer { text-align: center; padding: 30px 16px; color: var(--text-gray); font-weight: 700; background: #ffffff; border-top: 1px solid #e5e7eb; margin-top: 30px; }
         .footer-socials { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -2591,10 +2656,9 @@
                             <div class="app-icon-box bg-amber">🖼️</div>
                             <span>Profile & Cover</span>
                         </div>
-
-                        <div class="admin-app-icon super-only-app" style="display: none;" onclick="openAdminSection('bulk_birthdays')">
-                            <div class="app-icon-box bg-purple">📦</div>
-                            <span>Bulk Birthdays</span>
+                        <div class="admin-app-icon" onclick="openAdminSection('bulk_birthdays')">
+                            <div class="app-icon-box bg-purple">🎂</div>
+                            <span>Birthdays</span>
                         </div>
                         <div class="admin-app-icon super-only-app" style="display: none;" onclick="openAdminSection('bulk_today')">
                             <div class="app-icon-box bg-indigo">📜</div>
@@ -2922,16 +2986,104 @@
                         <div id="adminRadioTrackList" style="display: flex; flex-direction: column; gap: 8px;">Loading tracks...</div>
                     </div>
 
-                    <!-- Bulk Import Birthdays -->
-                    <div id="bulkBirthdayGroup" style="display: none; width: 100%; background: #f0fdf4; border: 1px dashed #22c55e; padding: 14px; border-radius: 8px; margin-bottom: 14px;">
-                        <label style="color: #166534; font-weight: 800; font-size: 0.95rem;">📦 Bulk Import Birthdays (Strict CSV Check)</label>
-                        <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 10px; margin: 8px 0 10px 0; font-family: monospace; font-size: 0.78rem; color: #166534; line-height: 1.5;">
-                            <strong>Required CSV Header Format:</strong><br>
-                            <code>Date,Student Name,Class,Division,ImageLink</code>
+                    <!-- Restructured Birthdays Manager: Single Add/Modify + Bulk CSV + All Students List -->
+                    <div id="bulkBirthdayGroup" style="display: none; width: 100%; max-width: 100%; box-sizing: border-box; margin-bottom: 14px;">
+                        <div class="bday-mgr-tabs">
+                            <button type="button" id="tabBdaySingle" class="bday-mgr-tab active" onclick="switchBdayManagerTab('single')">🎂 Single Birthday</button>
+                            <button type="button" id="tabBdayBulk" class="bday-mgr-tab" onclick="switchBdayManagerTab('bulk')">📦 Bulk CSV Import</button>
                         </div>
-                        <input type="file" id="bulkCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px;">
-                        <div id="bulkProgressStatus" style="font-size:0.82rem; font-weight:700; color:#166534; margin-bottom:8px; display:none;"></div>
-                        <button type="button" class="btn-submit" style="background:#16a34a; margin-top:0;" onclick="processBulkBirthdayUpload()">📥 Validate & Import Students</button>
+
+                        <!-- Tab 1: Single Birthday Adding / Modifying -->
+                        <div id="singleBirthdayPanel" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+                            <strong id="singleBdayFormTitle" style="color: var(--accent-blue); font-size: 0.95rem; display: block; margin-bottom: 12px;">🎂 Add Single Student Birthday</strong>
+                            <input type="hidden" id="editSingleBdayDocId">
+
+                            <div class="form-group">
+                                <label>👤 Student Name <span style="color: var(--accent-red);">*</span></label>
+                                <input type="text" id="singleBdayName" class="form-control" placeholder="e.g. ANANYA S" style="text-transform: uppercase;" oninput="updateLivePreview()">
+                            </div>
+
+                            <div class="form-group">
+                                <label>📅 Birthday Date (DD:MM:YYYY) <span style="color: var(--accent-red);">*</span></label>
+                                <input type="text" id="singleBdayDate" class="form-control" placeholder="DD:MM:YYYY" maxlength="10" oninput="updateLivePreview()">
+                            </div>
+
+                            <div style="display: flex; gap: 10px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label>🏫 Class</label>
+                                    <input type="text" id="singleBdayClass" class="form-control" placeholder="e.g. 7" oninput="updateLivePreview()">
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>🏷️ Division</label>
+                                    <input type="text" id="singleBdayDivision" class="form-control" placeholder="e.g. A" oninput="updateLivePreview()">
+                                </div>
+                            </div>
+
+                            <!-- Icon-Only Image Picker (Files, Camera, Paste Link + Delete) -->
+                            <div class="form-group" style="background: #ffffff; padding: 10px 12px; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                                <label style="margin-bottom: 8px;">🖼️ Student Photo (Optional)</label>
+                                <div class="bday-img-icon-bar">
+                                    <label for="singleBdayFileInput" class="bday-img-icon-btn" title="Upload Image from Files">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                    </label>
+                                    <input type="file" id="singleBdayFileInput" accept="image/*" style="display: none;" onchange="handleSingleBdayImageFile(this, false)">
+
+                                    <label for="singleBdayCameraInput" class="bday-img-icon-btn" title="Take Photo with Camera">
+                                        <i class="fa-solid fa-camera"></i>
+                                    </label>
+                                    <input type="file" id="singleBdayCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleSingleBdayImageFile(this, true)">
+
+                                    <button type="button" id="btnToggleSingleBdayLink" class="bday-img-icon-btn" title="Paste Image Link" onclick="toggleSingleBdayLinkInput()">
+                                        <i class="fa-solid fa-link"></i>
+                                    </button>
+
+                                    <button type="button" id="btnDeleteSingleBdayImg" class="bday-img-icon-btn btn-img-del" title="Delete Student Photo" style="display: none;" onclick="clearSingleBdayImage()">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+
+                                <div id="singleBdayLinkWrap" style="display: none; margin-top: 8px;">
+                                    <input type="url" id="singleBdayImageLinkInput" class="form-control" placeholder="Paste image URL (https://...)" oninput="handleSingleBdayLinkChange(this.value)">
+                                </div>
+
+                                <div id="singleBdayCompressionBadge" class="compression-status-badge"></div>
+
+                                <div id="singleBdayImgPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #d1d5db;">
+                                    <img id="singleBdayThumbImg" src="" style="width: 48px; height: 48px; object-fit: cover; object-position: center top; border-radius: 6px; flex-shrink: 0;">
+                                    <span id="singleBdayThumbInfo" style="font-size: 0.78rem; color: #374151; flex: 1; min-width: 0; overflow-wrap: anywhere;"></span>
+                                    <button type="button" onclick="clearSingleBdayImage()" title="Delete Image" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" id="btnSaveSingleBday" class="btn-submit" style="background: var(--accent-blue); margin: 0; flex: 1;" onclick="saveSingleBirthday()">💾 Add Birthday</button>
+                                <button type="button" id="btnCancelSingleBday" class="btn-submit" style="background: #64748b; margin: 0; flex: 1; display: none;" onclick="resetSingleBdayForm()">Cancel Edit</button>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Bulk CSV Import -->
+                        <div id="bulkCsvBirthdayPanel" style="display: none; background: #f0fdf4; border: 1px dashed #22c55e; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+                            <label style="color: #166534; font-weight: 800; font-size: 0.95rem;">📦 Bulk Import Birthdays (Strict CSV Check)</label>
+                            <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 10px; margin: 8px 0 10px 0; font-family: monospace; font-size: 0.78rem; color: #166534; line-height: 1.5; overflow-x: auto;">
+                                <strong>Required CSV Header Format:</strong><br>
+                                <code>Date,Student Name,Class,Division,ImageLink</code>
+                            </div>
+                            <input type="file" id="bulkCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px; max-width: 100%; box-sizing: border-box;">
+                            <div id="bulkProgressStatus" style="font-size:0.82rem; font-weight:700; color:#166534; margin-bottom:8px; display:none;"></div>
+                            <button type="button" class="btn-submit" style="background:#16a34a; margin-top:0;" onclick="processBulkBirthdayUpload()">📥 Validate &amp; Import Students</button>
+                        </div>
+
+                        <!-- All Students' Birthdays List (Modify & Delete) -->
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <strong style="font-size: 0.92rem; color: var(--text-dark);">📋 All Students' Birthdays</strong>
+                                <span id="adminBdayTotalBadge" style="background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;">0 Students</span>
+                            </div>
+                            <input type="text" id="adminBdaySearchFilter" class="form-control" style="margin-bottom: 10px; border-radius: 20px; padding: 8px 14px; font-size: 0.84rem;" placeholder="🔍 Search student by Name, Date (DD:MM), Class or Div..." oninput="renderAdminBirthdaysList()">
+                            <div id="adminAllBirthdaysList" style="display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto;">
+                                Loading students...
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Bulk Import Today in History -->
@@ -3828,14 +3980,24 @@
         }
 
         if (currentAdminMode === 'bulk_birthdays') {
-            if (badgeEl) badgeEl.innerText = "BULK BIRTHDAYS";
             postCard.style.display = 'none';
             setCard.style.display = 'none';
             bdayCard.style.display = 'block';
 
-            document.getElementById('prevBdayName').innerText = "STUDENT NAME (CSV)";
-            document.getElementById('prevBdayClass').innerText = "CLASS - DIV";
-            document.getElementById('prevBdayImg').src = DEFAULT_PERSON_AVATAR;
+            if (bdayManagerTab === 'single') {
+                if (badgeEl) badgeEl.innerText = "SINGLE BIRTHDAY";
+                const sName = document.getElementById('singleBdayName')?.value.trim() || "STUDENT NAME";
+                const sCls = document.getElementById('singleBdayClass')?.value.trim() || "";
+                const sDiv = document.getElementById('singleBdayDivision')?.value.trim() || "";
+                document.getElementById('prevBdayName').innerText = sName.toUpperCase();
+                document.getElementById('prevBdayClass').innerText = (sCls || sDiv) ? `${sCls}${sDiv}` : "CLASS - DIV";
+                document.getElementById('prevBdayImg').src = singleBdayDraftImage || DEFAULT_PERSON_AVATAR;
+            } else {
+                if (badgeEl) badgeEl.innerText = "BULK BIRTHDAYS";
+                document.getElementById('prevBdayName').innerText = "STUDENT NAME (CSV)";
+                document.getElementById('prevBdayClass').innerText = "CLASS - DIV";
+                document.getElementById('prevBdayImg').src = DEFAULT_PERSON_AVATAR;
+            }
             return;
         }
 
@@ -4148,6 +4310,7 @@
             renderAll(globalPosts, globalSettings);
             if (document.getElementById('uploadModal').classList.contains('active')) {
                 populateStudentSearch();
+                renderAdminBirthdaysList();
             }
             if (currentAdminRole === 'superadmin') {
                 renderSuperAllComments();
@@ -6921,7 +7084,7 @@
             'school_radio': '📻 School Radio Manager',
             'prodigies': '🌟 Prodigies Manager',
             'settings': '🖼️ Profile & Cover Photos',
-            'bulk_birthdays': '📦 Bulk Import Birthdays',
+            'bulk_birthdays': '🎂 Birthdays Manager (Single & Bulk)',
             'bulk_today': '📜 Bulk Import Today in History',
             'super_users': '👥 Admin User Management',
             'super_activity': '📊 Logins & Activity Chart',
@@ -7041,6 +7204,7 @@
         else if (currentAdminMode === 'bulk_birthdays') {
             uploadForm.style.display = 'none';
             if (bulkBdayGroup) bulkBdayGroup.style.display = 'block';
+            renderAdminBirthdaysList();
         }
         else if (currentAdminMode === 'settings') {
             uploadForm.style.display = 'block';
@@ -8444,6 +8608,344 @@
         };
 
         reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 🎂 SINGLE BIRTHDAY ADD / MODIFY / DELETE + ALL STUDENTS LIST
+    // =========================================================================
+    let bdayManagerTab = 'single';
+    let singleBdayDraftImage = "";
+
+    function switchBdayManagerTab(tab) {
+        bdayManagerTab = (tab === 'bulk') ? 'bulk' : 'single';
+        document.getElementById('tabBdaySingle')?.classList.toggle('active', bdayManagerTab === 'single');
+        document.getElementById('tabBdayBulk')?.classList.toggle('active', bdayManagerTab === 'bulk');
+
+        const sPanel = document.getElementById('singleBirthdayPanel');
+        const bPanel = document.getElementById('bulkCsvBirthdayPanel');
+        if (sPanel) sPanel.style.display = (bdayManagerTab === 'single') ? 'block' : 'none';
+        if (bPanel) bPanel.style.display = (bdayManagerTab === 'bulk') ? 'block' : 'none';
+        updateLivePreview();
+    }
+
+    function toggleSingleBdayLinkInput() {
+        const wrap = document.getElementById('singleBdayLinkWrap');
+        const btn = document.getElementById('btnToggleSingleBdayLink');
+        if (!wrap) return;
+        const isOpen = wrap.style.display !== 'none';
+        wrap.style.display = isOpen ? 'none' : 'block';
+        if (btn) btn.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+            document.getElementById('singleBdayImageLinkInput')?.focus();
+        }
+    }
+
+    async function handleSingleBdayImageFile(inputEl, isCamera = false) {
+        const fileInp = document.getElementById('singleBdayFileInput');
+        const camInp = document.getElementById('singleBdayCameraInput');
+        const badge = document.getElementById('singleBdayCompressionBadge');
+
+        if (isCamera && fileInp) fileInp.value = '';
+        else if (!isCamera && camInp) camInp.value = '';
+
+        if (!inputEl.files || inputEl.files.length === 0) return;
+        const file = inputEl.files[0];
+        if (file.size > 15 * 1024 * 1024) {
+            showCustomAlert("⚠️ Image is too large! Maximum raw file size is 15 MB.");
+            inputEl.value = '';
+            return;
+        }
+
+        if (badge) {
+            badge.style.display = 'block';
+            badge.style.background = '#fef3c7';
+            badge.style.color = '#92400e';
+            badge.style.borderColor = '#fcd34d';
+            badge.innerText = '⏳ Compressing student photo...';
+        }
+
+        startYtLoader(40);
+        try {
+            const result = await compressImageFile(file, 500, 650, 0.78);
+            singleBdayDraftImage = result.base64;
+
+            const linkInp = document.getElementById('singleBdayImageLinkInput');
+            if (linkInp) linkInp.value = '';
+
+            if (badge) {
+                badge.style.background = '#dcfce7';
+                badge.style.color = '#166534';
+                badge.style.borderColor = '#86efac';
+                badge.innerHTML = `✅ <strong>Ready:</strong> ${escapeHtml(result.originalSizeKB)} KB ➔ <strong>${escapeHtml(result.compressedSizeKB)} KB</strong>`;
+            }
+            showSingleBdayImagePreview(singleBdayDraftImage, `${result.compressedSizeKB} KB • ${result.dimensions}`);
+            finishYtLoader();
+            updateLivePreview();
+        } catch (err) {
+            if (badge) {
+                badge.style.background = '#fee2e2';
+                badge.style.color = '#991b1b';
+                badge.innerText = '❌ Image compression failed.';
+            }
+            finishYtLoader();
+        }
+    }
+
+    function handleSingleBdayLinkChange(rawUrl) {
+        const normalized = normalizeImageUrl(rawUrl);
+        const badge = document.getElementById('singleBdayCompressionBadge');
+        if (badge) badge.style.display = 'none';
+
+        if (normalized) {
+            singleBdayDraftImage = normalized;
+            showSingleBdayImagePreview(normalized, "Linked Image URL");
+        } else {
+            singleBdayDraftImage = "";
+            const wrap = document.getElementById('singleBdayImgPreviewWrap');
+            const delBtn = document.getElementById('btnDeleteSingleBdayImg');
+            if (wrap) wrap.style.display = 'none';
+            if (delBtn) delBtn.style.display = 'none';
+        }
+        updateLivePreview();
+    }
+
+    function showSingleBdayImagePreview(src, infoText) {
+        const wrap = document.getElementById('singleBdayImgPreviewWrap');
+        const img = document.getElementById('singleBdayThumbImg');
+        const info = document.getElementById('singleBdayThumbInfo');
+        const delBtn = document.getElementById('btnDeleteSingleBdayImg');
+        if (wrap && img && isSafeMediaUrl(src)) {
+            img.src = src;
+            if (info) info.innerText = infoText || "Student Photo";
+            wrap.style.display = 'flex';
+            if (delBtn) delBtn.style.display = 'inline-flex';
+        }
+    }
+
+    function clearSingleBdayImage() {
+        singleBdayDraftImage = "";
+        const f = document.getElementById('singleBdayFileInput');
+        if (f) f.value = '';
+        const c = document.getElementById('singleBdayCameraInput');
+        if (c) c.value = '';
+        const l = document.getElementById('singleBdayImageLinkInput');
+        if (l) l.value = '';
+        const wrap = document.getElementById('singleBdayImgPreviewWrap');
+        if (wrap) wrap.style.display = 'none';
+        const badge = document.getElementById('singleBdayCompressionBadge');
+        if (badge) badge.style.display = 'none';
+        const delBtn = document.getElementById('btnDeleteSingleBdayImg');
+        if (delBtn) delBtn.style.display = 'none';
+        updateLivePreview();
+    }
+
+    function parseStrictBirthdayDate(rawDate) {
+        const match = String(rawDate || '').trim().match(/^(\d{1,2})[:\/\-](\d{1,2})[:\/\-](\d{4})$/);
+        if (!match) return null;
+        const day = parseInt(match[1], 10);
+        const month = parseInt(match[2], 10);
+        const year = parseInt(match[3], 10);
+        if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > 2100) return null;
+        return `${String(day).padStart(2, '0')}:${String(month).padStart(2, '0')}:${year}`;
+    }
+
+    async function saveSingleBirthday() {
+        const editId = document.getElementById('editSingleBdayDocId').value.trim();
+        const rawName = document.getElementById('singleBdayName').value.trim();
+        const rawDate = document.getElementById('singleBdayDate').value.trim();
+        const cls = document.getElementById('singleBdayClass').value.trim();
+        const div = document.getElementById('singleBdayDivision').value.trim();
+
+        if (!rawName) {
+            showCustomAlert("⚠️ Please enter the Student Name.");
+            return;
+        }
+        const safeDate = parseStrictBirthdayDate(rawDate);
+        if (!safeDate) {
+            showCustomAlert("⚠️ Please enter a valid Birthday Date in DD:MM:YYYY format (e.g. 15:08:2012).");
+            return;
+        }
+
+        const finalImg = (singleBdayDraftImage && isSafeMediaUrl(singleBdayDraftImage)) ? singleBdayDraftImage : "";
+
+        startYtLoader(35);
+        try {
+            if (editId) {
+                const payload = {
+                    "Date": safeDate,
+                    "Student Name": rawName.toUpperCase(),
+                    "Class": cls,
+                    "Division": div,
+                    "ImageLink": finalImg
+                };
+                // Clean any legacy image alias fields so deleting/modifying an image takes effect cleanly
+                const existing = globalBirthdays.find(b => b.id === editId) || {};
+                ['Image Link', 'Image', 'Photo', 'MediaLink'].forEach(aliasKey => {
+                    if (Object.prototype.hasOwnProperty.call(existing, aliasKey)) {
+                        payload[aliasKey] = firebase.firestore.FieldValue.delete();
+                    }
+                });
+
+                await db.collection('birthdays').doc(editId).update(payload);
+                recordAdminActivity(currentAdminName, `Modified birthday for ${rawName.toUpperCase()}`);
+                showCustomAlert("✅ Student birthday updated successfully!");
+            } else {
+                await db.collection('birthdays').add({
+                    "Date": safeDate,
+                    "Student Name": rawName.toUpperCase(),
+                    "Class": cls,
+                    "Division": div,
+                    "ImageLink": finalImg,
+                    "Reactions": JSON.stringify({ like: 0, love: 0, clap: 0 }),
+                    "Comments": JSON.stringify([]),
+                    "Shares": 0,
+                    "Wishes": 0,
+                    "Section": "Birthdays",
+                    "createdAt": firebase.firestore.FieldValue.serverTimestamp()
+                });
+                recordAdminActivity(currentAdminName, `Added single birthday for ${rawName.toUpperCase()}`);
+                showCustomAlert("✅ Student birthday added successfully!");
+            }
+            resetSingleBdayForm();
+            finishYtLoader();
+        } catch (err) {
+            finishYtLoader();
+            showCustomAlert("❌ Error saving birthday: " + err.message);
+        }
+    }
+
+    function getStudentImageUrl(student) {
+        if (!student) return "";
+        for (let key in student) {
+            if (['imagelink', 'image link', 'image', 'photo', 'medialink'].includes(key.trim().toLowerCase())) {
+                const norm = normalizeImageUrl(student[key]);
+                if (norm) return norm;
+            }
+        }
+        return "";
+    }
+
+    function editSingleBirthday(docId) {
+        const student = globalBirthdays.find(b => b.id === docId);
+        if (!student) return;
+
+        switchBdayManagerTab('single');
+        document.getElementById('editSingleBdayDocId').value = docId;
+        document.getElementById('singleBdayName').value = student['Student Name'] || "";
+        document.getElementById('singleBdayDate').value = String(student.Date || "").replace(/[-/]/g, ':');
+        document.getElementById('singleBdayClass').value = student.Class || "";
+        document.getElementById('singleBdayDivision').value = student.Division || "";
+
+        clearSingleBdayImage();
+        const existingImg = getStudentImageUrl(student);
+        if (existingImg) {
+            singleBdayDraftImage = existingImg;
+            if (existingImg.startsWith('http')) {
+                const lInp = document.getElementById('singleBdayImageLinkInput');
+                if (lInp) lInp.value = existingImg;
+            }
+            showSingleBdayImagePreview(existingImg, "Existing Saved Photo (Tap icons to change or 🗑️ to delete)");
+        }
+
+        document.getElementById('singleBdayFormTitle').innerText = `✏️ Modify Student Birthday (${student['Student Name'] || ''})`;
+        document.getElementById('btnSaveSingleBday').innerText = "💾 Update Birthday";
+        document.getElementById('btnCancelSingleBday').style.display = 'block';
+        updateLivePreview();
+        document.getElementById('singleBirthdayPanel')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetSingleBdayForm() {
+        document.getElementById('editSingleBdayDocId').value = "";
+        document.getElementById('singleBdayName').value = "";
+        document.getElementById('singleBdayDate').value = "";
+        document.getElementById('singleBdayClass').value = "";
+        document.getElementById('singleBdayDivision').value = "";
+        clearSingleBdayImage();
+        const linkWrap = document.getElementById('singleBdayLinkWrap');
+        if (linkWrap) linkWrap.style.display = 'none';
+        document.getElementById('btnToggleSingleBdayLink')?.classList.remove('active');
+        document.getElementById('singleBdayFormTitle').innerText = "🎂 Add Single Student Birthday";
+        document.getElementById('btnSaveSingleBday').innerText = "💾 Add Birthday";
+        document.getElementById('btnCancelSingleBday').style.display = 'none';
+        updateLivePreview();
+    }
+
+    function deleteSingleBirthday(docId) {
+        const student = globalBirthdays.find(b => b.id === docId);
+        const sName = student?.['Student Name'] || 'this student';
+        showCustomConfirm(`Delete birthday record for "${sName}"?`, async () => {
+            startYtLoader(40);
+            try {
+                await db.collection('birthdays').doc(docId).delete();
+                recordAdminActivity(currentAdminName, `Deleted birthday record for ${sName}`);
+                if (document.getElementById('editSingleBdayDocId').value === docId) {
+                    resetSingleBdayForm();
+                }
+                finishYtLoader();
+                showCustomAlert(`✅ Birthday record for "${sName}" deleted.`);
+            } catch (err) {
+                finishYtLoader();
+                showCustomAlert("Error deleting birthday: " + err.message);
+            }
+        });
+    }
+
+    function renderAdminBirthdaysList() {
+        const container = document.getElementById('adminAllBirthdaysList');
+        const badge = document.getElementById('adminBdayTotalBadge');
+        if (!container) return;
+
+        const q = (document.getElementById('adminBdaySearchFilter')?.value || '').toLowerCase().trim().replace(/[-/]/g, ':');
+
+        const sorted = [...globalBirthdays].sort((a, b) => {
+            const pA = String(a.Date || '').replace(/[-/]/g, ':').split(':');
+            const pB = String(b.Date || '').replace(/[-/]/g, ':').split(':');
+            const keyA = (pA.length >= 2) ? (Number(pA[1]) * 100 + Number(pA[0])) : 9999;
+            const keyB = (pB.length >= 2) ? (Number(pB[1]) * 100 + Number(pB[0])) : 9999;
+            if (keyA !== keyB) return keyA - keyB;
+            return (a['Student Name'] || '').localeCompare(b['Student Name'] || '');
+        });
+
+        const filtered = q
+            ? sorted.filter(s => {
+                const hay = `${s['Student Name'] || ''} ${String(s.Date || '').replace(/[-/]/g, ':')} ${s.Class || ''} ${s.Division || ''}`.toLowerCase();
+                return hay.includes(q);
+            })
+            : sorted;
+
+        if (badge) {
+            badge.innerText = q
+                ? `${filtered.length} / ${globalBirthdays.length} Students`
+                : `${globalBirthdays.length} Student${globalBirthdays.length === 1 ? '' : 's'}`;
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:16px; font-size:0.84rem;">${globalBirthdays.length === 0 ? 'No student birthdays added yet.' : 'No matching students found.'}</p>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(s => {
+            const safeId = escapeHtml(s.id);
+            const sName = s['Student Name'] || 'Student';
+            const sDate = String(s.Date || '-').replace(/:/g, '/');
+            const sClass = `${s.Class || ''}${s.Division || ''}`.trim();
+            const imgSrc = getStudentImageUrl(s) || DEFAULT_PERSON_AVATAR;
+
+            return `
+            <div class="super-user-card">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                    <img src="${escapeHtml(imgSrc)}" style="width:42px; height:42px; border-radius:8px; object-fit:cover; object-position:center top; flex-shrink:0; border:1px solid #e2e8f0;" onerror="this.src=DEFAULT_PERSON_AVATAR">
+                    <div style="font-size:0.8rem; min-width:0; flex:1;">
+                        <strong style="display:block; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sName)}</strong>
+                        <div style="color:#64748b;">📅 ${escapeHtml(sDate)}${sClass ? ' • 🏫 ' + escapeHtml(sClass) : ''}</div>
+                    </div>
+                </div>
+                <div class="admin-actions-group">
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Modify Student / Photo" onclick="editSingleBirthday('${safeId}')">✏️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Student" onclick="deleteSingleBirthday('${safeId}')">🗑️</button>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     function changeToday(offsetDays) {
