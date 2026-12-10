@@ -452,7 +452,7 @@
             #Gallery { order: 6; }
         }
 
-        /* Desktop (>= 960px): Two-column 40:60 layout (40% Sticky Left, 60% Right) */
+        /* Desktop (>= 960px): Two-column 30:70 layout (30% Sticky Left, 70% Right) */
         @media (min-width: 960px) {
             body {
                 overflow-x: clip;
@@ -466,9 +466,28 @@
                 max-width: 1240px;
                 padding: 16px 16px 40px 16px;
                 display: grid;
-                grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+                grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
                 gap: 18px;
                 align-items: start;
+            }
+            .layout-container:not(.single-col-desktop) .birthday-grid {
+                padding: 10px;
+                gap: 8px;
+            }
+            .layout-container:not(.single-col-desktop) .birthday-grid > .bday-item {
+                flex: 0 0 calc(50% - 4px);
+            }
+            .layout-container:not(.single-col-desktop) .bday-item .social-bar {
+                padding: 4px;
+            }
+            .layout-container:not(.single-col-desktop) .bday-item .social-btn {
+                padding: 4px 3px;
+                gap: 3px;
+                font-size: 0.72rem;
+            }
+            .layout-container:not(.single-col-desktop) .bday-item .social-btn svg {
+                width: 14px;
+                height: 14px;
             }
             .layout-container.single-col-desktop {
                 grid-template-columns: minmax(0, 1fr);
@@ -516,7 +535,12 @@
                 margin-top: 0 !important;
             }
         }
-
+        @media (min-width: 960px) and (max-width: 1120px) {
+            .layout-container:not(.single-col-desktop) .birthday-grid > .bday-item {
+                flex: 0 0 100%;
+                max-width: 240px;
+            }
+        }
         /* Post Card */
         .fb-post { 
             width: 100%; background: #ffffff; border-radius: var(--radius-large); 
