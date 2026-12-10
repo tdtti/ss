@@ -684,18 +684,50 @@
         }
         .bday-nav h3 {
             margin: 0;
-            font-size: 0.82rem;
+            font-size: 0.88rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.45px;
+            letter-spacing: 0.6px;
             color: #0f172a;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            padding: 6px 14px;
-            border-radius: 999px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             text-align: center;
             white-space: nowrap;
+        }
+        #Birthdays .bday-nav h3 { color: var(--accent-red); }
+        #Today .bday-nav h3 { color: var(--accent-blue); }
+        .section-bracket-date {
+            text-align: center;
+            margin: 8px 0 2px 0;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #475569;
+            letter-spacing: 0.45px;
+            text-transform: uppercase;
+        }
+        /* Clean evenly-spaced Like, Comment & Share icons inside Birthday Cards */
+        .bday-item .social-bar {
+            padding: 5px 6px;
+            gap: 2px;
+            justify-content: space-between;
+            border-top: 1px solid #f1f5f9;
+        }
+        .bday-item .social-btn {
+            padding: 5px 5px;
+            gap: 4px;
+            font-size: 0.78rem;
+            border-radius: 7px;
+        }
+        .bday-item .social-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        .bday-react-group {
+            display: inline-flex;
+            align-items: center;
+        }
+        .bday-react-more-btn {
+            padding: 5px 3px !important;
+            margin-left: -2px;
+            opacity: 0.75;
         }
         .bday-nav button {
             background: #ffffff;
@@ -769,15 +801,19 @@
             flex: 0 0 35%;
             width: 35%;
             height: 100%;
-            background: #f1f5f9;
+            background: #f8fafc;
             overflow: hidden;
             position: relative;
             border-right: 1px solid #eef1f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
         }
         .today-split-media img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
             display: block;
             pointer-events: none;
         }
@@ -827,9 +863,20 @@
         }
         .today-split-text::-webkit-scrollbar { width: 5px; }
         .today-split-text::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
-        .today-split-text h4 {
+        .today-text-subhead {
             margin: 0;
-            font-size: 0.9rem;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent-blue);
+            line-height: 1.25;
+        }
+        .today-split-text h4 {
+            margin: 0 0 3px 0;
+            text-align: center;
+            font-size: 0.92rem;
             font-weight: 800;
             color: var(--text-dark);
             line-height: 1.3;
@@ -5502,7 +5549,7 @@
             </div>
         </div>`;
 
-        // 2. SECOND: HAPPY BIRTHDAY
+        // 2. SECOND: HAPPY BIRTHDAY (HEADING IN NAV, BRACKETED DATE BELOW)
         topHtml += `
         <div class="section-wrapper" id="Birthdays">
             <div class="fb-post" style="padding:0; margin-bottom:0;">
@@ -5510,17 +5557,17 @@
                     <button type="button" onclick="changeBday(-1)" aria-label="Previous Day" title="Previous Day">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
                     </button>
-                    <h3 id="bday-display-title">${escapeHtml(getFormattedDateDisplay(currentBdayViewStr))}</h3>
+                    <h3>Happy Birthday</h3>
                     <button type="button" onclick="changeBday(1)" aria-label="Next Day" title="Next Day">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
                     </button>
                 </div>
-                <h4 style="text-align:center; color:var(--accent-red); margin: 8px 0 2px 0; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; font-size:0.88rem;">Happy Birthday</h4>
+                <h4 id="bday-display-title" class="section-bracket-date">(${escapeHtml(getFormattedDateDisplay(currentBdayViewStr))})</h4>
                 <div class="birthday-grid" id="bday-grid-container"></div>
             </div>
         </div>`;
 
-        // 3. THIRD: TODAY IN HISTORY (FIXED SIZE 35% IMAGE / 65% TEXT + MULTI-CARD PAGER)
+        // 3. THIRD: TODAY IN HISTORY (HEADING IN NAV, BRACKETED DATE BELOW)
         const todayPosts = postsData.filter(p => p.Section === "Today");
         todayPosts.sort((a, b) => parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp));
 
@@ -5531,12 +5578,12 @@
                     <button type="button" onclick="changeToday(-1)" aria-label="Previous Day" title="Previous Day">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
                     </button>
-                    <h3 id="today-display-title">${escapeHtml(currentTodayViewStr.replace(/:/g, '/'))}</h3>
+                    <h3>Today in History</h3>
                     <button type="button" onclick="changeToday(1)" aria-label="Next Day" title="Next Day">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
                     </button>
                 </div>
-                <h4 style="text-align:center; color:var(--accent-blue); margin: 8px 0 2px 0; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; font-size:0.88rem;">Today in History</h4>
+                <h4 id="today-display-title" class="section-bracket-date">(${escapeHtml(currentTodayViewStr.replace(/:/g, '/'))})</h4>
                 <div class="cards-grid" id="grid-Today">
                     <div class="today-fixed-viewport" id="todayFixedViewport">
                         ${todayPosts.map(item => renderTodayCardHtml(item)).join('')}
@@ -5899,6 +5946,8 @@
                 </div>`;
         }
 
+        const monthDayText = formatMonthDayOnly(rawDate);
+
         return `
         <div class="today-split-card is-hidden"
              data-section="Today"
@@ -5910,10 +5959,27 @@
                 ${mediaSlotHtml}
             </div>
             <div class="today-split-text">
+                ${monthDayText ? `<div class="today-text-subhead">${escapeHtml(monthDayText)}</div>` : ''}
                 ${cleanTitle ? `<h4>${escapeHtml(cleanTitle)}</h4>` : ''}
                 ${cleanContent ? `<p>${escapeHtml(cleanContent)}</p>` : ''}
             </div>
         </div>`;
+    }
+
+    function formatMonthDayOnly(rawDate) {
+        const MONTH_NAMES = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        const parts = String(rawDate || '').trim().replace(/[-/]/g, ':').split(':');
+        if (parts.length >= 2) {
+            const day = parseInt(parts[0], 10);
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            if (monthIdx >= 0 && monthIdx < 12 && !isNaN(day)) {
+                return `${MONTH_NAMES[monthIdx]} ${day}`;
+            }
+        }
+        return '';
     }
 
     function renderPostCardHtml(item, isGalleryView = false) {
@@ -6815,7 +6881,7 @@
         d.setDate(d.getDate() + offsetDays);
         
         currentBdayViewStr = `${String(d.getDate()).padStart(2,'0')}:${String(d.getMonth()+1).padStart(2,'0')}:${d.getFullYear()}`;
-        document.getElementById('bday-display-title').innerText = getFormattedDateDisplay(currentBdayViewStr);
+        document.getElementById('bday-display-title').innerText = `(${getFormattedDateDisplay(currentBdayViewStr)})`;
         updateBirthdayGrid();
     }
 
@@ -6902,30 +6968,30 @@
     </div>
     
     <div class="social-bar">
-        <div class="social-left-group">
-            <div class="reaction-container">
+        <div class="reaction-container">
+            <div class="bday-react-group">
                 <button type="button" class="social-btn main-react-btn ${myReaction ? 'reacted-' + escapeHtml(myReaction) : ''}" 
-                        onclick="handleMainLikeClick(this, '${safeDocId}', 'birthdays')">
+                        onclick="handleMainLikeClick(this, '${safeDocId}', 'birthdays')" title="Like">
                     ${getReactionIconHtml(myReaction)}
                     <span class="total-count">${(Number(reacts.like) || 0) + (Number(reacts.love) || 0) + (Number(reacts.clap) || 0)}</span>
                 </button>
-                <button type="button" class="social-btn" onclick="toggleReactionPopup('${postIdStr}')" style="padding:6px 4px; margin-left:-6px;">
-                    <span style="font-size:0.65rem; opacity:0.7;">⌄</span>
+                <button type="button" class="social-btn bday-react-more-btn" onclick="toggleReactionPopup('${postIdStr}')" title="More Reactions">
+                    <span style="font-size:0.65rem;">⌄</span>
                 </button>
-                <div class="reaction-popup" id="popup-${postIdStr}">
-                    <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'like')">👍</span>
-                    <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'love')">❤️</span>
-                    <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'clap')">👏</span>
-                </div>
             </div>
-            <button type="button" class="social-btn" onclick="toggleComments(this)" title="Comment">
-                ${FB_COMMENT_SVG}
-                <span class="comment-count">${comments.length}</span>
-            </button>
-            <button type="button" class="social-btn" onclick="sendBirthdayWish('${safeDocId}')" title="Send Birthday Wish">
-                🎁 <span>${wishes}</span>
-            </button>
+            <div class="reaction-popup" id="popup-${postIdStr}">
+                <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'like')">👍</span>
+                <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'love')">❤️</span>
+                <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'birthdays', 'clap')">👏</span>
+            </div>
         </div>
+        <button type="button" class="social-btn" onclick="toggleComments(this)" title="Comment">
+            ${FB_COMMENT_SVG}
+            <span class="comment-count">${comments.length}</span>
+        </button>
+        <button type="button" class="social-btn" onclick="sendBirthdayWish('${safeDocId}')" title="Send Birthday Wish">
+            🎁 <span>${wishes}</span>
+        </button>
         <button type="button" class="social-btn" onclick="sharePost(this, '${safeDocId}', 'birthdays')" title="Share Image">
             ${FB_SHARE_SVG}
             <span>${shares}</span>
@@ -9653,7 +9719,7 @@
         
         currentTodayViewStr = `${String(d.getDate()).padStart(2, '0')}:${String(d.getMonth() + 1).padStart(2, '0')}:${d.getFullYear()}`;
         currentTodayCardIndex = 0;
-        document.getElementById('today-display-title').innerText = currentTodayViewStr.replace(/:/g, '/');
+        document.getElementById('today-display-title').innerText = `(${currentTodayViewStr.replace(/:/g, '/')})`;
         updateTodayGrid();
         setTimeout(syncFbVideoEmbedSizes, 80);
     }
