@@ -2638,6 +2638,20 @@
                                 <button type="button" class="btn-submit" style="background: #dc2626; margin: 0; flex: 1;" onclick="setCommentsVisibility(false)">🙈 Hide All Comments</button>
                             </div>
                         </div>
+
+                        <!-- All Comments From All Sections (Instant Delete) -->
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 16px; border-radius: 10px; width: 100%; margin-top: 14px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">
+                                <strong style="font-size: 0.95rem; color: var(--text-dark);">🗂️ All Comments (All Sections)</strong>
+                                <span id="superAllCommentsCount" style="background: #eff6ff; color: var(--accent-blue); border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;">0 Comments</span>
+                            </div>
+
+                            <input type="text" id="superCommentsFilterInput" class="form-control" style="margin-bottom: 10px; border-radius: 20px; padding: 8px 14px; font-size: 0.84rem;" placeholder="🔍 Filter by commenter, text, or section..." oninput="renderSuperAllComments()">
+
+                            <div id="superAllCommentsList" style="display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto;">
+                                Loading comments...
+                            </div>
+                        </div>
                     </div>
 
                     <!-- School Radio Upload & Management Section -->
@@ -3961,6 +3975,7 @@
             if (currentAdminRole === 'superadmin') {
                 renderSuperAdminActivity();
                 renderSuperAuthorStats();
+                renderSuperAllComments();
             }
             finishYtLoader();
         }, (error) => {
@@ -3976,6 +3991,9 @@
             renderAll(globalPosts, globalSettings);
             if (document.getElementById('uploadModal').classList.contains('active')) {
                 populateStudentSearch();
+            }
+            if (currentAdminRole === 'superadmin') {
+                renderSuperAllComments();
             }
         }, (error) => {
             console.error("Firestore Birthdays Error:", error);
@@ -6835,6 +6853,7 @@
             if (currentAdminRole !== 'superadmin') return;
             uploadForm.style.display = 'none';
             if (superCommSec) superCommSec.style.display = 'block';
+            renderSuperAllComments();
         }
         else if (currentAdminMode === 'bulk_today') {
             uploadForm.style.display = 'none';
@@ -7310,6 +7329,151 @@
         } catch(e) {
             finishYtLoader();
             showCustomAlert("Error updating comments visibility: " + e.message);
+        }
+    }
+
+    function parseCommentsArraySafe(rawComments) {
+        if (!rawComments) return [];
+        try {
+            const arr = typeof rawComments === 'string' ? JSON.parse(rawComments) : rawComments;
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function renderSuperAllComments() {
+        if (currentAdminRole !== 'superadmin') return;
+        const container = document.getElementById('superAllCommentsList');
+        const countBadge = document.getElementById('superAllCommentsCount');
+        if (!container) return;
+
+        const q = (document.getElementById('superCommentsFilterInput')?.value || '').toLowerCase().trim();
+        const allItems = [];
+
+        // 1. Collect comments from all Posts sections
+        globalPosts.forEach(post => {
+            const cArr = parseCommentsArraySafe(post.Comments);
+            if (cArr.length === 0) return;
+            const secName = post.Section || 'Post';
+            const subLabel = (post.Title || post.Content || post.Author || 'Post').trim();
+            const shortTitle = subLabel.length > 42 ? subLabel.substring(0, 42) + '...' : subLabel;
+
+            cArr.forEach((c, idx) => {
+                allItems.push({
+                    collection: 'posts',
+                    docId: post.id,
+                    commentId: String(c.id ?? ''),
+                    commentIdx: idx,
+                    name: c.name || 'Visitor',
+                    text: c.text || '',
+                    date: c.date || 0,
+                    section: secName,
+                    targetTitle: shortTitle
+                });
+            });
+        });
+
+        // 2. Collect comments from Birthdays
+        globalBirthdays.forEach(student => {
+            const cArr = parseCommentsArraySafe(student.Comments);
+            if (cArr.length === 0) return;
+            const sName = student['Student Name'] || 'Student';
+            const sClass = `${student.Class || ''}${student.Division || ''}`.trim();
+            const label = sClass ? `${sName} (${sClass})` : sName;
+
+            cArr.forEach((c, idx) => {
+                allItems.push({
+                    collection: 'birthdays',
+                    docId: student.id,
+                    commentId: String(c.id ?? ''),
+                    commentIdx: idx,
+                    name: c.name || 'Visitor',
+                    text: c.text || '',
+                    date: c.date || 0,
+                    section: 'Birthdays',
+                    targetTitle: label
+                });
+            });
+        });
+
+        // Sort newest comments first
+        allItems.sort((a, b) => (Number(b.date) || 0) - (Number(a.date) || 0));
+
+        const filtered = q
+            ? allItems.filter(it => `${it.name} ${it.text} ${it.section} ${it.targetTitle}`.toLowerCase().includes(q))
+            : allItems;
+
+        if (countBadge) {
+            countBadge.innerText = q
+                ? `${filtered.length} / ${allItems.length} Comments`
+                : `${allItems.length} Comment${allItems.length === 1 ? '' : 's'}`;
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:18px; font-size:0.84rem;">${allItems.length === 0 ? 'No comments found across any section.' : 'No matching comments.'}</p>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(it => {
+            const safeDocId = escapeHtml(it.docId);
+            const safeCol = escapeHtml(it.collection);
+            const safeCid = escapeHtml(it.commentId);
+            return `
+            <div class="super-user-card" style="align-items: flex-start;">
+                <div class="super-user-info" style="gap: 4px;">
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <strong style="font-size: 0.84rem; color: #0f172a;">${escapeHtml(it.name)}</strong>
+                        <span style="font-size: 0.72rem; color: #64748b;">• ${escapeHtml(timeAgo(it.date))}</span>
+                        <span style="background: #e0f2fe; color: #0369a1; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;">${escapeHtml(it.section)}</span>
+                    </div>
+                    <div style="font-size: 0.73rem; color: #64748b; font-weight: 600;">On: ${escapeHtml(it.targetTitle)}</div>
+                    <div style="font-size: 0.85rem; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 9px; margin-top: 2px; white-space: pre-wrap; word-break: break-word;">${escapeHtml(it.text)}</div>
+                </div>
+                <button type="button"
+                        class="admin-icon-btn btn-icon-delete"
+                        title="Instant Delete Comment"
+                        data-docid="${safeDocId}"
+                        data-col="${safeCol}"
+                        data-cid="${safeCid}"
+                        data-cidx="${it.commentIdx}"
+                        onclick="instantDeleteSuperComment(this)">🗑️</button>
+            </div>`;
+        }).join('');
+    }
+
+    async function instantDeleteSuperComment(btn) {
+        if (currentAdminRole !== 'superadmin' || !btn) return;
+        const docId = btn.getAttribute('data-docid');
+        const collectionName = btn.getAttribute('data-col');
+        const cId = btn.getAttribute('data-cid') || '';
+        const cIdx = Number(btn.getAttribute('data-cidx'));
+        if (!docId || !collectionName) return;
+
+        // Instant UI removal
+        const card = btn.closest('.super-user-card');
+        if (card) card.style.opacity = '0.4';
+        btn.disabled = true;
+
+        const docRef = db.collection(collectionName).doc(docId);
+        try {
+            await db.runTransaction(async (transaction) => {
+                const docSnap = await transaction.get(docRef);
+                if (!docSnap.exists) return;
+                const data = docSnap.data() || {};
+                let cArray = parseCommentsArraySafe(data.Comments);
+                cArray = cArray.filter((c, i) => {
+                    if (cId !== '') return String(c.id ?? i) !== String(cId);
+                    return i !== cIdx;
+                });
+                transaction.update(docRef, { Comments: JSON.stringify(cArray) });
+            });
+            if (card) card.remove();
+            recordAdminActivity(currentAdminName, `Instant-deleted a comment from ${collectionName}`);
+        } catch (err) {
+            if (card) card.style.opacity = '1';
+            btn.disabled = false;
+            showCustomAlert("❌ Could not delete comment: " + err.message);
         }
     }
     
