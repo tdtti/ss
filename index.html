@@ -1375,20 +1375,39 @@
             color: var(--accent-blue);
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
         }
-        .bday-img-icon-bar {
+        .media-pick-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .media-pick-head {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
         }
+        .media-pick-label {
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: var(--text-dark);
+            margin: 0;
+        }
+        .bday-img-icon-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
         .bday-img-icon-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 1.05rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.95rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -3019,27 +3038,29 @@
                                 </div>
                             </div>
 
-                            <!-- Icon-Only Image Picker (Files, Camera, Paste Link + Delete) -->
-                            <div class="form-group" style="background: #ffffff; padding: 10px 12px; border-radius: 8px; border: 1px dashed #cbd5e1;">
-                                <label style="margin-bottom: 8px;">🖼️ Student Photo (Optional)</label>
-                                <div class="bday-img-icon-bar">
-                                    <label for="singleBdayFileInput" class="bday-img-icon-btn" title="Upload Image from Files">
-                                        <i class="fa-solid fa-folder-open"></i>
-                                    </label>
-                                    <input type="file" id="singleBdayFileInput" accept="image/*" style="display: none;" onchange="handleSingleBdayImageFile(this, false)">
+                            <!-- Clean Student Photo (Optional) Picker -->
+                            <div class="media-pick-card">
+                                <div class="media-pick-head">
+                                    <span class="media-pick-label">🖼️ Student Photo <span style="font-weight:500; color:#64748b;">(Optional)</span></span>
+                                    <div class="bday-img-icon-bar">
+                                        <label for="singleBdayFileInput" class="bday-img-icon-btn" title="Upload Image from Files">
+                                            <i class="fa-solid fa-folder-open"></i>
+                                        </label>
+                                        <input type="file" id="singleBdayFileInput" accept="image/*" style="display: none;" onchange="handleSingleBdayImageFile(this, false)">
 
-                                    <label for="singleBdayCameraInput" class="bday-img-icon-btn" title="Take Photo with Camera">
-                                        <i class="fa-solid fa-camera"></i>
-                                    </label>
-                                    <input type="file" id="singleBdayCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleSingleBdayImageFile(this, true)">
+                                        <label for="singleBdayCameraInput" class="bday-img-icon-btn" title="Take Photo with Camera">
+                                            <i class="fa-solid fa-camera"></i>
+                                        </label>
+                                        <input type="file" id="singleBdayCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleSingleBdayImageFile(this, true)">
 
-                                    <button type="button" id="btnToggleSingleBdayLink" class="bday-img-icon-btn" title="Paste Image Link" onclick="toggleSingleBdayLinkInput()">
-                                        <i class="fa-solid fa-link"></i>
-                                    </button>
+                                        <button type="button" id="btnToggleSingleBdayLink" class="bday-img-icon-btn" title="Paste Image Link" onclick="toggleSingleBdayLinkInput()">
+                                            <i class="fa-solid fa-link"></i>
+                                        </button>
 
-                                    <button type="button" id="btnDeleteSingleBdayImg" class="bday-img-icon-btn btn-img-del" title="Delete Student Photo" style="display: none;" onclick="clearSingleBdayImage()">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
+                                        <button type="button" id="btnDeleteSingleBdayImg" class="bday-img-icon-btn btn-img-del" title="Delete Student Photo" style="display: none;" onclick="clearSingleBdayImage()">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div id="singleBdayLinkWrap" style="display: none; margin-top: 8px;">
@@ -3048,10 +3069,10 @@
 
                                 <div id="singleBdayCompressionBadge" class="compression-status-badge"></div>
 
-                                <div id="singleBdayImgPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #d1d5db;">
-                                    <img id="singleBdayThumbImg" src="" style="width: 48px; height: 48px; object-fit: cover; object-position: center top; border-radius: 6px; flex-shrink: 0;">
-                                    <span id="singleBdayThumbInfo" style="font-size: 0.78rem; color: #374151; flex: 1; min-width: 0; overflow-wrap: anywhere;"></span>
-                                    <button type="button" onclick="clearSingleBdayImage()" title="Delete Image" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
+                                <div id="singleBdayImgPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <img id="singleBdayThumbImg" src="" style="width: 44px; height: 44px; object-fit: cover; object-position: center top; border-radius: 6px; flex-shrink: 0;">
+                                    <span id="singleBdayThumbInfo" style="font-size: 0.76rem; color: #475569; flex: 1; min-width: 0; overflow-wrap: anywhere;"></span>
+                                    <button type="button" onclick="clearSingleBdayImage()" title="Delete Image" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
                                 </div>
                             </div>
 
@@ -3109,38 +3130,33 @@
                             </div>
 
                             <div class="form-group">
-                                <label>👤 Author Profile</label>
-                                <select id="singleTodayAuthor" class="form-control" onchange="updateLivePreview()">
-                                    <option value="TDTTI THURAVOOR">TDTTI THURAVOOR</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
                                 <label>📝 Content / Historical Event Details <span style="color: var(--accent-red);">*</span></label>
                                 <textarea id="singleTodayContent" class="form-control" rows="4" placeholder="Write the Today in History details..." oninput="updateLivePreview()"></textarea>
                             </div>
 
-                            <!-- Icon-Only Image Picker (Files, Camera, Paste Link + Delete) -->
-                            <div class="form-group" style="background: #ffffff; padding: 10px 12px; border-radius: 8px; border: 1px dashed #cbd5e1;">
-                                <label style="margin-bottom: 8px;">🖼️ Image / Media (Optional)</label>
-                                <div class="bday-img-icon-bar">
-                                    <label for="singleTodayFileInput" class="bday-img-icon-btn" title="Upload Image from Files">
-                                        <i class="fa-solid fa-folder-open"></i>
-                                    </label>
-                                    <input type="file" id="singleTodayFileInput" accept="image/*" style="display: none;" onchange="handleSingleTodayImageFile(this, false)">
+                            <!-- Clean Image / Media (Optional) Picker -->
+                            <div class="media-pick-card">
+                                <div class="media-pick-head">
+                                    <span class="media-pick-label">🖼️ Image / Media <span style="font-weight:500; color:#64748b;">(Optional)</span></span>
+                                    <div class="bday-img-icon-bar">
+                                        <label for="singleTodayFileInput" class="bday-img-icon-btn" title="Upload Image from Files">
+                                            <i class="fa-solid fa-folder-open"></i>
+                                        </label>
+                                        <input type="file" id="singleTodayFileInput" accept="image/*" style="display: none;" onchange="handleSingleTodayImageFile(this, false)">
 
-                                    <label for="singleTodayCameraInput" class="bday-img-icon-btn" title="Take Photo with Camera">
-                                        <i class="fa-solid fa-camera"></i>
-                                    </label>
-                                    <input type="file" id="singleTodayCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleSingleTodayImageFile(this, true)">
+                                        <label for="singleTodayCameraInput" class="bday-img-icon-btn" title="Take Photo with Camera">
+                                            <i class="fa-solid fa-camera"></i>
+                                        </label>
+                                        <input type="file" id="singleTodayCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleSingleTodayImageFile(this, true)">
 
-                                    <button type="button" id="btnToggleSingleTodayLink" class="bday-img-icon-btn" title="Paste Image / Media Link" onclick="toggleSingleTodayLinkInput()">
-                                        <i class="fa-solid fa-link"></i>
-                                    </button>
+                                        <button type="button" id="btnToggleSingleTodayLink" class="bday-img-icon-btn" title="Paste Image / Media Link" onclick="toggleSingleTodayLinkInput()">
+                                            <i class="fa-solid fa-link"></i>
+                                        </button>
 
-                                    <button type="button" id="btnDeleteSingleTodayImg" class="bday-img-icon-btn btn-img-del" title="Delete Image / Media" style="display: none;" onclick="clearSingleTodayMedia()">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
+                                        <button type="button" id="btnDeleteSingleTodayImg" class="bday-img-icon-btn btn-img-del" title="Delete Image / Media" style="display: none;" onclick="clearSingleTodayMedia()">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div id="singleTodayLinkWrap" style="display: none; margin-top: 8px;">
@@ -3149,10 +3165,10 @@
 
                                 <div id="singleTodayCompressionBadge" class="compression-status-badge"></div>
 
-                                <div id="singleTodayImgPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #d1d5db;">
-                                    <img id="singleTodayThumbImg" src="" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
-                                    <span id="singleTodayThumbInfo" style="font-size: 0.78rem; color: #374151; flex: 1; min-width: 0; overflow-wrap: anywhere;"></span>
-                                    <button type="button" onclick="clearSingleTodayMedia()" title="Delete Image / Media" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
+                                <div id="singleTodayImgPreviewWrap" style="display: none; margin-top: 8px; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <img id="singleTodayThumbImg" src="" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+                                    <span id="singleTodayThumbInfo" style="font-size: 0.76rem; color: #475569; flex: 1; min-width: 0; overflow-wrap: anywhere;"></span>
+                                    <button type="button" onclick="clearSingleTodayMedia()" title="Delete Image / Media" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
                                 </div>
                             </div>
 
@@ -3167,7 +3183,7 @@
                             <label style="color: #1e40af; font-weight: 800; font-size: 0.95rem;">📜 Bulk Import "Today in History" (Strict CSV Check)</label>
                             <div style="background: #ffffff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 10px; margin: 8px 0 10px 0; font-family: monospace; font-size: 0.78rem; color: #1e40af; line-height: 1.5; overflow-x: auto;">
                                 <strong>Required CSV Header Format:</strong><br>
-                                <code>Date,Title,Content,Author,MediaLink</code>
+                                <code>Date,Title,Content,MediaLink</code>
                             </div>
                             <input type="file" id="bulkTodayCsvFile" class="form-control" accept=".csv,text/csv" style="background:#fff; margin-bottom:10px; max-width: 100%; box-sizing: border-box;">
                             <div id="bulkTodayProgressStatus" style="font-size:0.82rem; font-weight:700; color:#1e40af; margin-bottom:8px; display:none;"></div>
@@ -4103,10 +4119,8 @@
 
             if (todayManagerTab === 'single') {
                 if (badgeEl) badgeEl.innerText = "TODAY IN HISTORY";
-                const authVal = document.getElementById('singleTodayAuthor')?.value || currentAdminName || "TDTTI THURAVOOR";
-                const authObj = AUTHOR_PROFILES.find(a => a.name === authVal) || AUTHOR_PROFILES[0];
-                document.getElementById('prevAvatar').src = authObj.avatar;
-                document.getElementById('prevAuthorName').innerText = authObj.name;
+                document.getElementById('prevAvatar').src = AUTHOR_PROFILES[0].avatar;
+                document.getElementById('prevAuthorName').innerText = "TDTTI THURAVOOR";
 
                 const dVal = document.getElementById('singleTodayDate')?.value.trim() || getTodayDateStr();
                 document.getElementById('prevDisplayDate').innerText = dVal.replace(/[-:]/g, '/');
@@ -7334,7 +7348,6 @@
         else if (currentAdminMode === 'bulk_today') {
             uploadForm.style.display = 'none';
             if (bulkTodayGroup) bulkTodayGroup.style.display = 'block';
-            syncSingleTodayAuthorOptions();
             const tdDate = document.getElementById('singleTodayDate');
             if (tdDate && !tdDate.value) tdDate.value = getTodayDateStr();
             renderAdminTodayList();
@@ -8653,7 +8666,6 @@
                 const dateIdx = headers.findIndex(h => h === 'date' || h.includes('event date'));
                 const titleIdx = headers.findIndex(h => h === 'title' || h.includes('event'));
                 const contentIdx = headers.findIndex(h => h === 'content' || h.includes('desc') || h.includes('detail'));
-                const authorIdx = headers.findIndex(h => h === 'author');
                 const mediaIdx = headers.findIndex(h => h === 'medialink' || h === 'image' || h === 'media');
 
                 if (dateIdx === -1 || (titleIdx === -1 && contentIdx === -1)) {
@@ -8699,7 +8711,7 @@
                         "Timestamp": formattedTimestamp,
                         "Title": title,
                         "Content": content,
-                        "Author": (authorIdx !== -1 && row[authorIdx]) ? row[authorIdx] : currentAdminName,
+                        "Author": "TDTTI THURAVOOR",
                         "SubSection": "",
                         "MediaLink": safeMedia,
                         "MediaLinks": safeMedia ? [safeMedia] : [],
@@ -9036,12 +9048,7 @@
         const q = (document.getElementById('adminBdaySearchFilter')?.value || '').toLowerCase().trim().replace(/[-/]/g, ':');
 
         const sorted = [...globalBirthdays].sort((a, b) => {
-            const pA = String(a.Date || '').replace(/[-/]/g, ':').split(':');
-            const pB = String(b.Date || '').replace(/[-/]/g, ':').split(':');
-            const keyA = (pA.length >= 2) ? (Number(pA[1]) * 100 + Number(pA[0])) : 9999;
-            const keyB = (pB.length >= 2) ? (Number(pB[1]) * 100 + Number(pB[0])) : 9999;
-            if (keyA !== keyB) return keyA - keyB;
-            return (a['Student Name'] || '').localeCompare(b['Student Name'] || '');
+            return (a['Student Name'] || '').trim().localeCompare((b['Student Name'] || '').trim(), undefined, { sensitivity: 'base' });
         });
 
         const filtered = q
@@ -9092,25 +9099,7 @@
     let todayManagerTab = 'single';
     let singleTodayDraftMedia = "";
 
-    function syncSingleTodayAuthorOptions(selectedAuthor = "") {
-        const src = document.getElementById('postAuthor');
-        const dst = document.getElementById('singleTodayAuthor');
-        if (!src || !dst) return;
-        dst.innerHTML = src.innerHTML;
-        dst.querySelectorAll('option[data-legacy-author="1"]').forEach(o => o.remove());
-
-        const target = (selectedAuthor || currentAdminName || "TDTTI THURAVOOR").trim();
-        const exists = [...dst.options].some(o => o.value === target);
-        if (exists) {
-            dst.value = target;
-        } else if (target) {
-            const opt = document.createElement('option');
-            opt.value = target;
-            opt.textContent = target;
-            dst.appendChild(opt);
-            dst.value = target;
-        }
-    }
+    
 
     function switchTodayManagerTab(tab) {
         todayManagerTab = (tab === 'bulk') ? 'bulk' : 'single';
@@ -9247,7 +9236,7 @@
         const rawDate = document.getElementById('singleTodayDate').value.trim();
         const titleVal = document.getElementById('singleTodayTitle').value.trim();
         const contentVal = document.getElementById('singleTodayContent').value.trim();
-        const authorVal = document.getElementById('singleTodayAuthor').value || currentAdminName || "TDTTI THURAVOOR";
+        const authorVal = "TDTTI THURAVOOR";
 
         const safeDate = parseStrictBirthdayDate(rawDate);
         if (!safeDate) {
@@ -9312,7 +9301,7 @@
         document.getElementById('singleTodayDate').value = String(post.Timestamp || "").split(' ')[0].replace(/[-/]/g, ':') || getTodayDateStr();
         document.getElementById('singleTodayTitle').value = post.Title || "";
         document.getElementById('singleTodayContent').value = post.Content || "";
-        syncSingleTodayAuthorOptions(post.Author || "TDTTI THURAVOOR");
+        const authorVal = "TDTTI THURAVOOR";
 
         clearSingleTodayMedia();
         const mediaList = getMediaItems(post);
@@ -9337,7 +9326,7 @@
         document.getElementById('singleTodayDate').value = getTodayDateStr();
         document.getElementById('singleTodayTitle').value = "";
         document.getElementById('singleTodayContent').value = "";
-        syncSingleTodayAuthorOptions(currentAdminName || "TDTTI THURAVOOR");
+        const authorVal = "TDTTI THURAVOOR";
         clearSingleTodayMedia();
         const linkWrap = document.getElementById('singleTodayLinkWrap');
         if (linkWrap) linkWrap.style.display = 'none';
@@ -9379,16 +9368,18 @@
         todayEntries.sort((a, b) => {
             const dA = String(a.Timestamp || '').split(' ')[0].replace(/[-/]/g, ':').split(':');
             const dB = String(b.Timestamp || '').split(' ')[0].replace(/[-/]/g, ':').split(':');
-            const keyA = (dA.length >= 2) ? (Number(dA[1]) * 100 + Number(dA[0])) : 9999;
-            const keyB = (dB.length >= 2) ? (Number(dB[1]) * 100 + Number(dB[0])) : 9999;
+            const keyA = (dA.length === 3) ? (Number(dA[1]) * 1000000 + Number(dA[0]) * 10000 + Number(dA[2])) : 99999999;
+            const keyB = (dB.length === 3) ? (Number(dB[1]) * 1000000 + Number(dB[0]) * 10000 + Number(dB[2])) : 99999999;
             if (keyA !== keyB) return keyA - keyB;
-            return parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp);
+            const tA = (a.Title || a.Content || '').trim();
+            const tB = (b.Title || b.Content || '').trim();
+            return tA.localeCompare(tB, undefined, { sensitivity: 'base' });
         });
 
         const filtered = q
             ? todayEntries.filter(p => {
                 const dateStr = String(p.Timestamp || '').split(' ')[0].replace(/[-/]/g, ':');
-                const hay = `${p.Title || ''} ${p.Content || ''} ${dateStr} ${p.Author || ''}`.toLowerCase();
+                const hay = `${p.Title || ''} ${p.Content || ''} ${dateStr}`.toLowerCase();
                 return hay.includes(q);
             })
             : todayEntries;
@@ -9421,7 +9412,7 @@
                     <img src="${escapeHtml(thumbSrc)}" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0; border:1px solid #e2e8f0;" onerror="this.src=AUTHOR_PROFILES[0].avatar">
                     <div style="font-size:0.8rem; min-width:0; flex:1;">
                         <strong style="display:block; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(pTitle)}</strong>
-                        <div style="color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📅 ${escapeHtml(pDate)} • 👤 ${escapeHtml(p.Author || 'TDTTI THURAVOOR')}</div>
+                        <div style="color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📅 ${escapeHtml(pDate)}</div>
                     </div>
                 </div>
                 <div class="admin-actions-group">
