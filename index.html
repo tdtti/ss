@@ -8733,7 +8733,7 @@
                 const lastAct = adminActs[0] || { action: "Registered Account", timestamp: Date.now() };
                 const isActive = (admin.status !== 'inactive');
                 const timeAgoText = timeAgo(lastAct.timestamp);
-                const adminTotalPosts = globalPosts.filter(p => p.Author === admin.name).length;
+                const adminTotalPosts = globalPosts.filter(p => isCountableNewsPost(p) && p.Author === admin.name).length;
 
                 html += `
                 <div class="activity-card-item">
@@ -8797,6 +8797,12 @@
         "VYSHNAV DHYAN", "MEERA SURESH", "J JENEESH"
     ];
 
+    function isCountableNewsPost(post) {
+        if (!post) return false;
+        const sec = String(post.Section || '').trim().toLowerCase();
+        return !['today', 'today in history', 'birthdays', 'birthday', 'prodigies', 'prodigy'].includes(sec);
+    }
+
     function getAuthorPostStats() {
         const statsMap = new Map();
 
@@ -8818,8 +8824,10 @@
             }
         });
 
-        // Count only posts belonging to those 26 allowed Author Profiles (avoid all others)
+        // Count only real posts belonging to the 26 Author Profiles (exclude Birthdays, Today in History & Prodigies)
         globalPosts.forEach(post => {
+            if (!isCountableNewsPost(post)) return;
+
             const rawAuthor = (post.Author || 'TDTTI THURAVOOR').trim() || 'TDTTI THURAVOOR';
             let key = rawAuthor.toLowerCase();
             if (key === 'asha v') key = 'principal asha v';
