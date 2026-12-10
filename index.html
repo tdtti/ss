@@ -93,13 +93,13 @@
             display: none !important;
         }
         body.bday-nav-hidden #Birthdays .bday-nav {
-            justify-content: center;
+            justify-content: space-between;
         }
         body.today-nav-hidden #Today .bday-nav button {
             display: none !important;
         }
         body.today-nav-hidden #Today .bday-nav {
-            justify-content: center;
+            justify-content: space-between;
         }
         @media print {
             body.web-protected {
@@ -443,12 +443,12 @@
 
         /* Mobile / Tablet (< 960px): single-column order */
         @media (max-width: 959px) {
-            #schoolAboutWidget { order: 0; }
-            #quickLinksWidget { order: 1; }
-            #Prodigies { order: 2; }
-            #Birthdays { order: 3; }
-            #Today { order: 4; }
-            #mainUnifiedFeed { order: 5; }
+            #quickLinksWidget { order: 0; }
+            #Prodigies { order: 1; }
+            #Birthdays { order: 2; }
+            #Today { order: 3; }
+            #mainUnifiedFeed { order: 4; }
+            #schoolAboutWidget { order: 5; }
             #Gallery { order: 6; }
         }
 
@@ -677,31 +677,73 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             padding: 10px 12px;
             background: #f8fafc;
             border-bottom: 1px solid #eef1f5;
         }
+        .bday-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        .bday-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
         .bday-nav h3 {
             margin: 0;
-            font-size: 0.88rem;
+            min-width: 0;
+            font-size: clamp(0.76rem, 2.5vw, 0.88rem);
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.4px;
             color: #0f172a;
-            text-align: center;
+            text-align: left;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bday-nav-date {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #334155;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 4px 9px;
+            border-radius: 8px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            line-height: 1.2;
         }
         #Birthdays .bday-nav h3 { color: var(--accent-red); }
         #Today .bday-nav h3 { color: var(--accent-blue); }
-        .section-bracket-date {
-            text-align: center;
-            margin: 8px 0 2px 0;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #475569;
-            letter-spacing: 0.45px;
-            text-transform: uppercase;
+        @media (max-width: 440px) {
+            .bday-nav {
+                padding: 8px 8px;
+                gap: 6px;
+            }
+            .bday-nav-left,
+            .bday-nav-right {
+                gap: 6px;
+            }
+            .bday-nav h3 {
+                font-size: 0.75rem;
+                letter-spacing: 0.2px;
+            }
+            .bday-nav-date {
+                font-size: 0.7rem;
+                padding: 3px 7px;
+            }
+            .bday-nav button {
+                width: 30px;
+                height: 30px;
+            }
         }
         /* Clean evenly-spaced Like, Comment & Share icons inside Birthday Cards */
         .bday-item .social-bar {
@@ -940,7 +982,28 @@
         .today-card-pager button:active {
             transform: scale(0.92);
         }
-        .birthday-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 12px; }
+        .birthday-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+        }
+        .birthday-grid > .bday-item {
+            flex: 0 0 calc(50% - 5px);
+            max-width: 240px;
+            min-width: 0;
+        }
+        .layout-container.single-col-desktop .birthday-grid > .bday-item {
+            flex: 0 0 calc(25% - 8px);
+            max-width: 220px;
+        }
+        @media (max-width: 359px) {
+            .birthday-grid > .bday-item {
+                flex: 0 0 100%;
+                max-width: 240px;
+            }
+        }
         .bday-item { position: relative; border-radius: 10px; height: auto; box-shadow: var(--shadow-subtle); background: #fff; display: flex; flex-direction: column; overflow: hidden; border: var(--border-subtle); }
         .bday-img-wrapper { position: relative; height: 190px; width: 100%; background: #f3f4f6; overflow: hidden; }
         .bday-img-wrapper img { width: 100%; height: 100%; object-fit: cover; object-position: center top; pointer-events: none; }
@@ -948,7 +1011,8 @@
         .bday-info h5 { margin: 0; font-size: 0.95rem; font-weight: 700; text-transform: uppercase; }
         .bday-info p { margin: 0; font-size: 0.78rem; font-weight: 600; color: #e5e7eb; }
         .bday-special-card {
-            grid-column: 1 / -1;
+            flex: 1 1 100%;
+            width: 100%;
             background: linear-gradient(135deg, #fff1f2 0%, #ffffff 55%, #eff6ff 100%);
             border: 1.5px solid #fecdd3;
             border-radius: 12px;
@@ -1003,75 +1067,96 @@
             padding: 14px;
             border: var(--border-subtle);
             box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .school-about-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 8px;
         }
         .school-about-wrapper h3 {
-            font-size: 0.92rem;
-            margin-bottom: 10px;
+            font-size: 0.94rem;
+            margin: 0;
             color: var(--text-dark);
             display: flex;
             align-items: center;
             gap: 6px;
-            border-bottom: 1px solid #f3f4f6;
-            padding-bottom: 6px;
         }
-        .school-about-top-row {
-            display: flex;
-            align-items: stretch;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        .school-about-photo-wrap {
-            flex: 0 0 auto;
-            display: flex;
-            flex-direction: column;
+        .school-header-badges {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 5px;
-            background: #f8fafc;
-            border: 1px solid #eef1f5;
-            border-radius: 8px;
-            padding: 8px 12px;
+            flex-wrap: wrap;
         }
         .school-estd-label {
             font-size: 0.67rem;
             font-weight: 800;
             color: var(--accent-blue);
-            letter-spacing: 0.4px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.35px;
             white-space: nowrap;
-            line-height: 1;
         }
         .school-year-tag {
-            font-size: 0.65rem;
-            font-weight: 700;
+            font-size: 0.67rem;
+            font-weight: 800;
             color: #475569;
-            background: #e2e8f0;
-            padding: 2px 7px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 2px 8px;
             border-radius: 999px;
             white-space: nowrap;
-            line-height: 1.2;
         }
-        .school-about-photo-wrap img {
-            width: 42px;
-            height: 42px;
+        .school-identity-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1px solid #eef1f5;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .school-about-logo-box {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .school-about-logo-box img {
+            width: 52px;
+            height: 52px;
             object-fit: contain;
-            border-radius: 8px;
+            border-radius: 10px;
             display: block;
             padding: 4px;
             background: #ffffff;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .school-code-pill {
+            font-size: 0.63rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
         }
         .school-personal-details {
             flex: 1;
             min-width: 0;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             gap: 4px;
-            background: #f8fafc;
-            border: 1px solid #eef1f5;
-            border-radius: 8px;
-            padding: 9px 11px;
             font-size: 0.79rem;
             color: #1f2937;
             line-height: 1.4;
@@ -1084,7 +1169,6 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 6px;
-            margin-bottom: 10px;
         }
         .school-office-item {
             background: #f8fafc;
@@ -1113,12 +1197,11 @@
         .school-contact-box {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
             background: #f8fafc;
             border: 1px solid #eef1f5;
             border-radius: 8px;
             padding: 9px 10px;
-            margin-bottom: 10px;
         }
         .school-contact-row {
             display: flex;
@@ -1156,11 +1239,25 @@
             border-color: var(--accent-blue);
             color: var(--accent-blue);
         }
+        .school-about-story {
+            background: #f8fafc;
+            border: 1px solid #eef1f5;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .school-about-story-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #475569;
+            margin-bottom: 5px;
+        }
         .school-about-text {
-            font-size: 0.83rem;
+            font-size: 0.82rem;
             color: #374151;
             line-height: 1.55;
-            margin: 0 0 10px 0;
+            margin: 0;
             text-align: justify;
         }
         .school-about-text::first-letter {
@@ -1168,11 +1265,11 @@
             color: var(--text-dark);
         }
         .school-about-updated {
-            font-size: 0.74rem;
+            font-size: 0.73rem;
             font-weight: 700;
             color: var(--text-gray);
             border-top: 1px solid #f3f4f6;
-            padding-top: 8px;
+            padding-top: 6px;
             display: flex;
             align-items: center;
             justify-content: flex-end;
@@ -4605,12 +4702,24 @@
         const now = new Date();
         return `${String(now.getDate()).padStart(2,'0')}:${String(now.getMonth()+1).padStart(2,'0')}:${now.getFullYear()}`;
     }
-    
+        
     function getFormattedDateDisplay(dateStr) {
         const parts = dateStr.split(':');
         const d = new Date(parts[2], parseInt(parts[1]) - 1, parts[0]);
         const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
         return `${parts[0]}/${parts[1]}/${parts[2]} ${days[d.getDay()]}`; 
+    }
+    function formatShortMonthDay(dateStr) {
+        const SHORT_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const parts = String(dateStr || '').trim().replace(/[-/]/g, ':').split(':');
+        if (parts.length >= 2) {
+            const day = parseInt(parts[0], 10);
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            if (monthIdx >= 0 && monthIdx < 12 && !isNaN(day)) {
+                return `${SHORT_MONTHS[monthIdx]} ${day}`;
+            }
+        }
+        return String(dateStr || '');
     }
 
     function getDailyBirthdayPhoto() {
@@ -5611,88 +5720,11 @@
             }
         }
 
-        // 0. TOP: PERSONAL DETAILS & ABOUT SCHOOL (ABOVE QUICK LINKS)
-        const schoolAboutPhotoUrl = "./logo%20192.png";
+        // 1. TOP: QUICK LINKS
         let topHtml = `
-        <div class="school-about-wrapper" id="schoolAboutWidget">
-            <h3>🏫 School Profile &amp; Details</h3>
-
-            <!-- Row 1: Logo + ESTD + Year & Core Institution Info (Same Height) -->
-            <div class="school-about-top-row">
-                <div class="school-about-photo-wrap">
-                    <span class="school-estd-label">ESTD : 1942</span>
-                    <img src="${escapeHtml(schoolAboutPhotoUrl)}" alt="" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'logo')">
-                    <span class="school-year-tag">2026-27</span>
-                </div>
-                <div class="school-personal-details">
-                    <div><strong>Institution:</strong> TDTTI Thuravoor</div>
-                    <div><strong>School Code:</strong> 34347</div>
-                    <div><strong>Location:</strong> <a href="https://maps.app.goo.gl/kMUSj2AtuHuoJa3B9" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700; text-decoration: none;">📍 TDTTI THURAVOOR</a></div>
-                    <div><strong>Email:</strong> <a href="mailto:34347alappuzha@gmail.com" style="color: var(--accent-blue); font-weight: 600; text-decoration: none; overflow-wrap: anywhere;">34347alappuzha@gmail.com</a></div>
-                </div>
-            </div>
-
-            <!-- Row 2: Clean 2-Column Leadership & Staff Directory -->
-            <div class="school-office-grid">
-                <div class="school-office-item">
-                    <span>Principal</span>
-                    <strong>ASHA V</strong>
-                </div>
-                <div class="school-office-item">
-                    <span>Senior Assistant</span>
-                    <strong>T AMRITHAKALA</strong>
-                </div>
-                <div class="school-office-item">
-                    <span>Staff Secretary</span>
-                    <strong>SUMESH J SHARMA</strong>
-                </div>
-                <div class="school-office-item">
-                    <span>School Leader</span>
-                    <strong>VYSHNAV DHYAN</strong>
-                </div>
-                <div class="school-office-item">
-                    <span>PTA President</span>
-                    <strong>J JENEESH</strong>
-                </div>
-                <div class="school-office-item">
-                    <span>MPTA President</span>
-                    <strong>MEERA SURESH</strong>
-                </div>
-            </div>
-
-            <!-- Row 3: Clickable Phone & School Bus Pills -->
-            <div class="school-contact-box">
-                <div class="school-contact-row">
-                    <span class="school-contact-label">📞 Phone No</span>
-                    <div class="school-phone-list">
-                        <a href="tel:+919446541166" class="school-phone-pill">+91 94465 41166</a>
-                        <a href="tel:+919400476747" class="school-phone-pill">+91 94004 76747</a>
-                        <a href="tel:+919847862112" class="school-phone-pill">+91 98478 62112</a>
-                        <a href="tel:+919446736625" class="school-phone-pill">+91 94467 36625</a>
-                    </div>
-                </div>
-                <div class="school-contact-row">
-                    <span class="school-contact-label">🚌 School Bus</span>
-                    <div class="school-phone-list">
-                        <a href="tel:+919744759646" class="school-phone-pill">+91 97447 59646</a>
-                        <a href="tel:+919747849634" class="school-phone-pill">+91 97478 49634</a>
-                    </div>
-                </div>
-            </div>
-
-            <p class="school-about-text">
-                T.D.T.T.I. Thuravoor (Thirumala Devaswom Teachers' Training Institute) is a respected educational institution located in Thuravoor, Alappuzha district, Kerala. Managed by the Thirumala Devaswom, the institute has a strong legacy of preparing aspiring primary school educators through its D.El.Ed. program. Alongside its teacher training wing, the campus also features a vibrant upper primary school section that focuses on strong foundational academics, cultural engagement, and student-centered learning. The institution actively embraces modern digital education through initiatives like Little KITEs and Educational Technology Clubs, helping both trainees and young students build practical IT skills. Deeply rooted in community values and academic excellence, T.D.T.T.I. Thuravoor remains a cornerstone of learning and teacher development in the Cherthala–Thuravoor region.
-            </p>
-            <div class="school-about-updated">
-                <span>🕒 Last updated on 01/06/2026 00.00 AM</span>
-            </div>
-        </div>
-
-        <!-- 1. TOP: QUICK LINKS -->
         <div class="quick-links-wrapper" id="quickLinksWidget">
             <h3>⚡ Quick Links 2026</h3>
             <div class="ql-grid">
-                
                 <button type="button" class="ql-btn" onclick="openSameWindow('https://tdschoolnews.in/uss')">🧒 CM KIDS</button>
                 <button type="button" class="ql-btn" onclick="openSameWindow('https://tdschoolnews.in/Uthsav')">🎪 UTHSAV</button>
                 <button type="button" class="ql-btn" onclick="openSameWindow('https://tdschoolnews.in/ss7')">🗳️ SOCIAL SCIENCE 7</button>
@@ -5753,25 +5785,29 @@
             </div>
         </div>`;
 
-        // 2. SECOND: HAPPY BIRTHDAY (HEADING IN NAV, BRACKETED DATE BELOW)
+        // 2. SECOND: HAPPY BIRTHDAY (HEADING NEAR LEFT ARROW, SHORT DATE NEAR RIGHT ARROW)
         topHtml += `
         <div class="section-wrapper" id="Birthdays">
             <div class="fb-post" style="padding:0; margin-bottom:0;">
                 <div class="bday-nav">
-                    <button type="button" onclick="changeBday(-1)" aria-label="Previous Day" title="Previous Day">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                    </button>
-                    <h3>Happy Birthday</h3>
-                    <button type="button" onclick="changeBday(1)" aria-label="Next Day" title="Next Day">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                    </button>
+                    <div class="bday-nav-left">
+                        <button type="button" onclick="changeBday(-1)" aria-label="Previous Day" title="Previous Day">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <h3>Happy Birthday</h3>
+                    </div>
+                    <div class="bday-nav-right">
+                        <span id="bday-display-title" class="bday-nav-date">${escapeHtml(formatShortMonthDay(currentBdayViewStr))}</span>
+                        <button type="button" onclick="changeBday(1)" aria-label="Next Day" title="Next Day">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
                 </div>
-                <h4 id="bday-display-title" class="section-bracket-date">(${escapeHtml(getFormattedDateDisplay(currentBdayViewStr))})</h4>
                 <div class="birthday-grid" id="bday-grid-container"></div>
             </div>
         </div>`;
 
-        // 3. THIRD: TODAY IN HISTORY (HEADING IN NAV, BRACKETED DATE BELOW)
+        // 3. THIRD: TODAY IN HISTORY (HEADING NEAR LEFT ARROW, SHORT DATE NEAR RIGHT ARROW)
         const todayPosts = postsData.filter(p => p.Section === "Today");
         todayPosts.sort((a, b) => parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp));
 
@@ -5779,15 +5815,19 @@
         <div class="section-wrapper" id="Today">
             <div class="fb-post" style="padding:0; margin-bottom:0;">
                 <div class="bday-nav">
-                    <button type="button" onclick="changeToday(-1)" aria-label="Previous Day" title="Previous Day">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                    </button>
-                    <h3>Today in History</h3>
-                    <button type="button" onclick="changeToday(1)" aria-label="Next Day" title="Next Day">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                    </button>
+                    <div class="bday-nav-left">
+                        <button type="button" onclick="changeToday(-1)" aria-label="Previous Day" title="Previous Day">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <h3>Today in History</h3>
+                    </div>
+                    <div class="bday-nav-right">
+                        <span id="today-display-title" class="bday-nav-date">${escapeHtml(formatShortMonthDay(currentTodayViewStr))}</span>
+                        <button type="button" onclick="changeToday(1)" aria-label="Next Day" title="Next Day">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
                 </div>
-                <h4 id="today-display-title" class="section-bracket-date">(${escapeHtml(currentTodayViewStr.replace(/:/g, '/'))})</h4>
                 <div class="cards-grid" id="grid-Today">
                     <div class="today-fixed-viewport" id="todayFixedViewport">
                         ${todayPosts.map(item => renderTodayCardHtml(item)).join('')}
@@ -5820,6 +5860,92 @@
         let feedHtml = `
         <div class="main-feed-area" id="mainUnifiedFeed">
             ${feedPosts.map(item => renderPostCardHtml(item)).join('')}
+        </div>`;
+
+        // 4.5: RESTRUCTURED SCHOOL PROFILE & DETAILS (DIRECTLY ABOVE GALLERY)
+        const schoolAboutPhotoUrl = "./logo%20192.png";
+        let schoolAboutHtml = `
+        <div class="school-about-wrapper" id="schoolAboutWidget">
+            <div class="school-about-header">
+                <h3>🏫 School Profile &amp; Details</h3>
+                <div class="school-header-badges">
+                    <span class="school-estd-label">ESTD : 1942</span>
+                    <span class="school-year-tag">2026-27</span>
+                </div>
+            </div>
+
+            <!-- Institution Identity Strip -->
+            <div class="school-identity-card">
+                <div class="school-about-logo-box">
+                    <img src="${escapeHtml(schoolAboutPhotoUrl)}" alt="TDTTI Logo" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'logo')">
+                    <span class="school-code-pill">Code: 34347</span>
+                </div>
+                <div class="school-personal-details">
+                    <div><strong>Institution:</strong> TDTTI Thuravoor</div>
+                    <div><strong>Location:</strong> <a href="https://maps.app.goo.gl/kMUSj2AtuHuoJa3B9" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700; text-decoration: none;">📍 TDTTI THURAVOOR</a></div>
+                    <div><strong>Email:</strong> <a href="mailto:34347alappuzha@gmail.com" style="color: var(--accent-blue); font-weight: 600; text-decoration: none; overflow-wrap: anywhere;">34347alappuzha@gmail.com</a></div>
+                </div>
+            </div>
+
+            <!-- Leadership & Staff Directory -->
+            <div class="school-office-grid">
+                <div class="school-office-item">
+                    <span>Principal</span>
+                    <strong>ASHA V</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>Senior Assistant</span>
+                    <strong>T AMRITHAKALA</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>Staff Secretary</span>
+                    <strong>SUMESH J SHARMA</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>School Leader</span>
+                    <strong>VYSHNAV DHYAN</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>PTA President</span>
+                    <strong>J JENEESH</strong>
+                </div>
+                <div class="school-office-item">
+                    <span>MPTA President</span>
+                    <strong>MEERA SURESH</strong>
+                </div>
+            </div>
+
+            <!-- Phone & School Bus Contacts -->
+            <div class="school-contact-box">
+                <div class="school-contact-row">
+                    <span class="school-contact-label">📞 Phone No</span>
+                    <div class="school-phone-list">
+                        <a href="tel:+919446541166" class="school-phone-pill">+91 94465 41166</a>
+                        <a href="tel:+919400476747" class="school-phone-pill">+91 94004 76747</a>
+                        <a href="tel:+919847862112" class="school-phone-pill">+91 98478 62112</a>
+                        <a href="tel:+919446736625" class="school-phone-pill">+91 94467 36625</a>
+                    </div>
+                </div>
+                <div class="school-contact-row">
+                    <span class="school-contact-label">🚌 School Bus</span>
+                    <div class="school-phone-list">
+                        <a href="tel:+919744759646" class="school-phone-pill">+91 97447 59646</a>
+                        <a href="tel:+919747849634" class="school-phone-pill">+91 97478 49634</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Institution -->
+            <div class="school-about-story">
+                <div class="school-about-story-title">📖 About the Institution</div>
+                <p class="school-about-text">
+                    T.D.T.T.I. Thuravoor (Thirumala Devaswom Teachers' Training Institute) is a respected educational institution located in Thuravoor, Alappuzha district, Kerala. Managed by the Thirumala Devaswom, the institute has a strong legacy of preparing aspiring primary school educators through its D.El.Ed. program. Alongside its teacher training wing, the campus also features a vibrant upper primary school section that focuses on strong foundational academics, cultural engagement, and student-centered learning. The institution actively embraces modern digital education through initiatives like Little KITEs and Educational Technology Clubs, helping both trainees and young students build practical IT skills. Deeply rooted in community values and academic excellence, T.D.T.T.I. Thuravoor remains a cornerstone of learning and teacher development in the Cherthala–Thuravoor region.
+                </p>
+            </div>
+
+            <div class="school-about-updated">
+                <span>🕒 Last updated on 01/06/2026 00.00 AM</span>
+            </div>
         </div>`;
 
         // 5. GALLERY (4 Images in a Row + Videos)
@@ -5874,7 +6000,11 @@
             <div class="gallery-grid-4" id="grid-Gallery-Videos">${galleryVideoTilesHtml}</div>
         </div>`;
 
-        const allFeaturedCandidates = postsData.filter(p => p.Section !== "Scrolling");
+        // Exclude Scrolling, Today in History, and Birthdays from Featured Posts
+        const allFeaturedCandidates = postsData.filter(p => {
+            const sec = (p.Section || '').trim().toLowerCase();
+            return sec !== "scrolling" && sec !== "today" && sec !== "birthdays" && sec !== "birthday";
+        });
         window.__featuredPostPool = getFeaturedPostPool(allFeaturedCandidates);
 
         let featuredSidebarHtml = `
@@ -5889,6 +6019,7 @@
         let sidebarHtml = `
         <aside class="sidebar-widgets-area" id="sidebarWidgetsArea">
             ${topHtml}
+            ${schoolAboutHtml}
             ${galleryHtml}
             ${featuredSidebarHtml}
         </aside>`;
@@ -5914,6 +6045,10 @@
     function getFeaturedPostPool(feedPosts) {
         if (!Array.isArray(feedPosts) || feedPosts.length === 0) return [];
         const pool = feedPosts.filter(item => {
+            const sec = (item.Section || '').trim().toLowerCase();
+            if (sec === "scrolling" || sec === "today" || sec === "birthdays" || sec === "birthday") {
+                return false;
+            }
             const hasText = Boolean((item.Title || '').trim() || (item.Content || '').trim());
             const hasMedia = getMediaItems(item).length > 0;
             return hasText || hasMedia;
@@ -6065,7 +6200,7 @@
                 if (!isBalancingFeatured) scheduleFeaturedBalance(150);
             });
             featuredResizeObserver.observe(mainFeed);
-            ['Prodigies', 'Gallery', 'Birthdays', 'Today'].forEach(id => {
+            ['Prodigies', 'schoolAboutWidget', 'Gallery', 'Birthdays', 'Today'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) featuredResizeObserver.observe(el);
             });
@@ -7088,7 +7223,7 @@
         d.setDate(d.getDate() + offsetDays);
         
         currentBdayViewStr = `${String(d.getDate()).padStart(2,'0')}:${String(d.getMonth()+1).padStart(2,'0')}:${d.getFullYear()}`;
-        document.getElementById('bday-display-title').innerText = `(${getFormattedDateDisplay(currentBdayViewStr)})`;
+        document.getElementById('bday-display-title').innerText = formatShortMonthDay(currentBdayViewStr);
         updateBirthdayGrid();
     }
 
@@ -9926,7 +10061,7 @@
         
         currentTodayViewStr = `${String(d.getDate()).padStart(2, '0')}:${String(d.getMonth() + 1).padStart(2, '0')}:${d.getFullYear()}`;
         currentTodayCardIndex = 0;
-        document.getElementById('today-display-title').innerText = `(${currentTodayViewStr.replace(/:/g, '/')})`;
+        document.getElementById('today-display-title').innerText = formatShortMonthDay(currentTodayViewStr);
         updateTodayGrid();
         setTimeout(syncFbVideoEmbedSizes, 80);
     }
