@@ -2984,6 +2984,89 @@
             display: none !important;
         }
 
+        /* === STUDENTS CORNER SECTION (NO AUTHOR PROFILE, NO SHARE, NO PLAYER CONTROLS) === */
+        .students-corner-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .students-corner-header {
+            background: #ffffff;
+            padding: 10px 14px;
+            border-radius: var(--radius-large);
+            border: var(--border-subtle);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .students-corner-header h3 {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .students-corner-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #7c3aed;
+            background: #f5f3ff;
+            border: 1px solid #ddd6fe;
+            padding: 3px 9px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .sc-card-topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 14px 4px 14px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-gray);
+        }
+        .sc-card-tag {
+            color: #7c3aed;
+            background: #f5f3ff;
+            border: 1px solid #ede9fe;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+        /* Hide visible player controls inside Students Corner */
+        .students-corner-card .yt-clean-player.is-playing .yt-only-playpause-btn {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        .students-corner-card .yt-clean-player:not(.is-playing) .yt-only-playpause-btn {
+            width: 48px;
+            height: 48px;
+            font-size: 1.05rem;
+            background: rgba(15, 23, 42, 0.65);
+            border-color: rgba(255, 255, 255, 0.75);
+        }
+        .students-corner-card .multi-media-item.is-fb-video iframe {
+            height: calc(100% + 165px);
+        }
+        .students-corner-card .multi-media-item.is-insta.is-vertical iframe {
+            top: -68px;
+            height: calc(100% + 295px);
+        }
+        .students-corner-card .embed-edge-guard-top {
+            height: 65px;
+        }
+        .students-corner-card .embed-edge-guard-bottom {
+            height: 75px;
+        }
+
     </style>
 </head>
 
@@ -3344,6 +3427,10 @@
                         <div class="admin-app-icon" onclick="openAdminSection('bulk_today')">
                             <div class="app-icon-box bg-indigo">📜</div>
                             <span>Today History</span>
+                        </div>
+                        <div class="admin-app-icon" onclick="openAdminSection('students_corner')">
+                            <div class="app-icon-box bg-purple">🎨</div>
+                            <span>Students Corner</span>
                         </div>
                         <div class="admin-app-icon super-only-app" style="display: none;" onclick="openAdminSection('super_users')">
                             <div class="app-icon-box bg-fuchsia">👥</div>
@@ -3973,6 +4060,8 @@
                         </div>
                     </div>
 
+                    
+
                     <!-- Prodigies Management Section (Admin & Super Admin) -->
                     <div id="prodigiesAdminSection" style="display: none; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; margin-bottom: 15px;">
                         <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px; border-radius: 10px; margin-bottom: 16px; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden;">
@@ -4022,6 +4111,54 @@
                         <div id="adminProdigyList" style="display: flex; flex-direction: column; gap: 8px;">Loading prodigies...</div>
                     </div>
 
+                    <!-- Students Corner Management Section (Admin & Super Admin) -->
+                    <div id="studentsCornerAdminSection" style="display: none; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; margin-bottom: 15px;">
+                        <div style="background: #f5f3ff; border: 1px solid #ddd6fe; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+                            <strong style="color: #6d28d9; font-size: 0.95rem; display: block; margin-bottom: 12px;" id="scFormTitle">🎨 Add to Students Corner</strong>
+                            <input type="hidden" id="editScDocId">
+
+                            <div class="form-group">
+                                <label>📅 Date (DD:MM:YYYY)</label>
+                                <input type="text" id="scDate" class="form-control" placeholder="DD:MM:YYYY" maxlength="10" oninput="updateLivePreview()">
+                            </div>
+
+                            <div class="form-group">
+                                <label>📌 Creativity Title (Optional)</label>
+                                <input type="text" id="scTitle" class="form-control" placeholder="e.g. Pencil Drawing / Classical Dance / Science Model" maxlength="120" oninput="updateLivePreview()">
+                            </div>
+
+                            <div class="form-group">
+                                <label>📝 Details / Student Name &amp; Class (Optional)</label>
+                                <textarea id="scDescription" class="form-control" rows="3" placeholder="e.g. Created by Ananya S (Class 7A)" oninput="updateLivePreview()"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+                                    <label style="margin-bottom: 0; color: #5b21b6;">🎬 YouTube / Instagram / Facebook Link <span style="color: var(--accent-red);">*</span></label>
+                                    <button type="button" class="btn-media-add" style="background: #7c3aed;" onclick="addScMediaLinkSlot()">
+                                        <i class="fa-solid fa-plus"></i> Add More Link
+                                    </button>
+                                </div>
+                                <div id="scMediaLinksContainer" style="display: flex; flex-direction: column; gap: 8px;">
+                                    <div class="sc-media-link-row" id="sc-link-row-0" style="display: flex; gap: 6px; align-items: center;">
+                                        <input type="url" class="form-control sc-media-link-input" placeholder="Paste YouTube, Instagram, or Facebook link" oninput="updateLivePreview()">
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.74rem; color: #6d28d9; display: block; margin-top: 5px;">
+                                    ℹ️ Supports YouTube (Videos/Shorts), Instagram (Reels/Posts), and Facebook (Videos/Reels/Posts) — shown cleanly without player controls, Share button, or Author Profile.
+                                </span>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" id="btnSaveScEntry" class="btn-submit" style="background: #7c3aed; margin: 0; flex: 1;" onclick="saveStudentsCornerEntry()">📤 Publish Creativity</button>
+                                <button type="button" id="btnCancelScEdit" class="btn-submit" style="background: #64748b; margin: 0; flex: 1; display: none;" onclick="resetStudentsCornerForm()">Cancel Edit</button>
+                            </div>
+                        </div>
+
+                        <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Published Students Corner Entries:</strong>
+                        <div id="adminStudentsCornerList" style="display: flex; flex-direction: column; gap: 8px;">Loading entries...</div>
+                    </div>
+
                     <!-- Main Post & Settings Form -->
                     <form id="uploadForm" style="display: none; width: 100%;">
                         <div class="form-group" id="settingsSelectGroup" style="display: none;">
@@ -4053,6 +4190,7 @@
                                 <option value="Personalised Skills">Personalised Skills</option>
                                 <option value="Academic">Academic</option>
                                 <option value="Sports">Sports</option>
+                                <option value="Students Corner">Students Corner</option>
                                 <option value="Fairs">Fairs</option>
                                 <option value="Kalothswom">Kalothswom</option>
                                 <option value="Gallery">Gallery</option>
@@ -4368,7 +4506,14 @@
 
     const DEFAULT_PERSON_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23e5e7eb'/><circle cx='50' cy='38' r='18' fill='%239ca3af'/><path d='M50 62c-18 0-32 10-32 24v4h64v-4c0-14-14-24-32-24z' fill='%239ca3af'/></svg>";
     const PWA_LOGO_URL = new URL('./logo%20192.png', window.location.href).href;
+    // In galleryPosts:
+const galleryPosts = postsData.filter(p => p.Section !== "Scrolling" && !isStudentsCornerSec(p) && getMediaItems(p).length > 0);
 
+// In allFeaturedCandidates / getFeaturedPostPool:
+return sec !== "scrolling" && sec !== "today" && sec !== "birthdays" && sec !== "birthday" && sec !== "students corner";
+
+// In isCountableNewsPost(post):
+return !['today', 'today in history', 'birthdays', 'birthday', 'prodigies', 'prodigy', 'students corner'].includes(sec);
     function openSameWindow(targetUrl) {
         window.location.href = targetUrl;
     }
@@ -4881,6 +5026,63 @@
             return;
         }
 
+        if (currentAdminMode === 'students_corner') {
+         if (badgeEl) badgeEl.innerText = "STUDENTS CORNER";
+         postCard.style.display = 'flex';
+         postCard.classList.add('students-corner-card');
+         bdayCard.style.display = 'none';
+         setCard.style.display = 'none';
+
+         const headerWrap = document.getElementById('prevHeaderWrap');
+         if (headerWrap) headerWrap.style.display = 'none';
+
+         const shareBtnPrev = postCard.querySelector('.social-bar .social-btn:nth-child(3)');
+         if (shareBtnPrev) shareBtnPrev.style.display = 'none';
+
+         const tVal = document.getElementById('scTitle')?.value.trim() || "";
+         const dVal = document.getElementById('scDescription')?.value.trim() || "";
+         const prevTitle = document.getElementById('prevTitle');
+         const prevContent = document.getElementById('prevContent');
+         const mediaArea = document.getElementById('prevMediaArea');
+
+         if (prevTitle) {
+             prevTitle.innerText = tVal;
+             prevTitle.style.display = tVal ? 'block' : 'none';
+         }
+         if (prevContent) {
+             if (dVal) {
+                 prevContent.innerText = dVal;
+                 prevContent.style.fontStyle = 'normal';
+                 prevContent.style.color = '#374151';
+             } else {
+                 prevContent.innerText = "Paste a YouTube, Instagram, or Facebook link to preview Students Corner...";
+                 prevContent.style.fontStyle = 'italic';
+                 prevContent.style.color = '#94a3b8';
+                 prevContent.dataset.expanded = 'false';
+             }
+         }
+         requestAnimationFrame(() => refreshPostExpandButtons(postCard));
+
+         const scLinks = Array.from(document.querySelectorAll('.sc-media-link-input'))
+             .map(i => i.value.trim())
+             .filter(u => u && isValidStudentsCornerUrl(u));
+         if (mediaArea) {
+             if (scLinks.length > 0) {
+                 mediaArea.style.display = 'block';
+                 mediaArea.innerHTML = renderMedia(scLinks, true);
+                 if (typeof syncFbVideoEmbedSizes === 'function') setTimeout(syncFbVideoEmbedSizes, 80);
+             } else {
+                 mediaArea.style.display = 'none';
+                 mediaArea.innerHTML = '';
+             }
+         }
+         return;
+     }
+     // Reset Students Corner preview styling for other modes
+     postCard.classList.remove('students-corner-card');
+     const shareBtnPrevReset = postCard.querySelector('.social-bar .social-btn:nth-child(3)');
+     if (shareBtnPrevReset) shareBtnPrevReset.style.display = '';
+
         if (currentAdminMode === 'bulk_birthdays') {
             postCard.style.display = 'none';
             setCard.style.display = 'none';
@@ -5176,7 +5378,8 @@
     ];
 
     const SECTIONS = ["Today", "Notice Board", "Birthdays", "Achievements", "Updates", "Appraisals", "Personalised Skills", "Academic", "Sports", "Fairs", "Kalothswom", "Gallery"];
-
+    const SECTIONS = ["Students Corner", "Today", "Notice Board", "Birthdays", "Achievements", "Updates", "Appraisals", "Personalised Skills", "Academic", "Sports", "Fairs", "Kalothswom", "Gallery"];
+    const PREVIEW_ALLOWED_MODES = ['create', 'edit', 'settings', 'prodigies', 'students_corner', 'bulk_birthdays', 'bulk_today'];
     let globalPosts = [];
     let globalBirthdays = [];
     let globalProdigies = [];
@@ -5341,7 +5544,7 @@
     }
 
     // FIREBASE REAL-TIME SYNC (Public Collections Only Until Super Admin Signs In)
-    // FIREBASE REAL-TIME SYNC (Public Collections Only Until Super Admin Signs In)
+    
     function initFirebaseRealtimeSync() {
         startYtLoader(30);
 
@@ -5391,6 +5594,10 @@
                 if (currentAdminMode === 'super_media' && typeof renderSuperMediaManager === 'function') {
                     renderSuperMediaManager();
                 }
+            }
+            if (document.getElementById('uploadModal').classList.contains('active')) {
+            renderAdminTodayList();
+            renderAdminStudentsCornerList();
             }
             finishYtLoader();
         }, (error) => {
@@ -5896,7 +6103,7 @@
         }
     }
 
-    function renderMedia(mediaInput) {
+    function renderMedia(mediaInput, hideControls = false) {
         let items = Array.isArray(mediaInput) ? mediaInput : [mediaInput];
         items = items.filter(u => u && String(u).trim() !== '' && isSafeMediaUrl(u));
         if (items.length === 0) return '';
@@ -5931,16 +6138,19 @@
 
                     let fbInfo = getFacebookEmbedInfo(clean);
                     if (fbInfo) {
-                        if (fbInfo.type === 'video') {
-                            const fbClass = fbInfo.isVertical ? 'multi-media-item is-fb-video is-vertical' : 'multi-media-item is-fb-video';
-                            const fbRatioStyle = (items.length === 1 && fbInfo.ratio) ? `style="aspect-ratio:${fbInfo.ratio};"` : '';
-                            return `
-                            <div class="${fbClass}" ${fbRatioStyle}>
-                                <iframe src="${escapeHtml(fbInfo.embedUrl)}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
-                                <div class="embed-edge-guard-top"></div>
-                                <div class="embed-edge-guard-bottom"></div>
-                            </div>`;
-                        }
+                     if (fbInfo.type === 'video') {
+                         const fbSrc = (hideControls && !fbInfo.embedUrl.includes('controls='))
+                             ? `${fbInfo.embedUrl}&controls=false`
+                             : fbInfo.embedUrl;
+                         const fbClass = fbInfo.isVertical ? 'multi-media-item is-fb-video is-vertical' : 'multi-media-item is-fb-video';
+                         const fbRatioStyle = (items.length === 1 && fbInfo.ratio) ? `style="aspect-ratio:${fbInfo.ratio};"` : '';
+                         return `
+                         <div class="${fbClass}" ${fbRatioStyle}>
+                             <iframe src="${escapeHtml(fbSrc)}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
+                             <div class="embed-edge-guard-top"></div>
+                             <div class="embed-edge-guard-bottom"></div>
+                         </div>`;
+                     }
                         return `
                         <div class="multi-media-item is-fb-post">
                             <iframe src="${escapeHtml(fbInfo.embedUrl)}" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; web-share"></iframe>
@@ -6341,9 +6551,25 @@
                 </div>
             </div>
         </div>`;
+        const isStudentsCornerSec = (p) => (p.Section || '').trim().toLowerCase() === 'students corner';
 
-        // 4. FOURTH: MAIN FEED (60% Desktop Column)
-        const feedPosts = postsData.filter(p => p.Section !== "Scrolling" && p.Section !== "Today" && p.Section !== "Gallery");
+   // 3.5: STUDENTS CORNER POSTS
+   const studentsCornerPosts = postsData.filter(p => isStudentsCornerSec(p));
+   studentsCornerPosts.sort((a, b) => parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp));
+
+   const studentsCornerSectionHtml = studentsCornerPosts.length > 0 ? `
+   <div class="students-corner-wrapper" id="StudentsCorner">
+       <div class="students-corner-header">
+           <h3>🎨 Students Corner</h3>
+           <span class="students-corner-badge">Creativity</span>
+       </div>
+       ${studentsCornerPosts.map(item => renderStudentsCornerCardHtml(item)).join('')}
+   </div>` : '';
+
+   // 4. FOURTH: MAIN FEED (70% Desktop Column)
+   const feedPosts = postsData.filter(p => p.Section !== "Scrolling" && p.Section !== "Today" && p.Section !== "Gallery" && !isStudentsCornerSec(p));
+
+        
         feedPosts.sort((a, b) => {
             let timeA = parseCustomDate(a.Timestamp);
             let timeB = parseCustomDate(b.Timestamp);
@@ -6353,6 +6579,12 @@
             let createA = (a.createdAt && a.createdAt.seconds) ? a.createdAt.seconds * 1000 : 0;
             return createB - createA;
         });
+
+        let feedHtml = `
+        <div class="main-feed-area" id="mainUnifiedFeed">
+       ${studentsCornerSectionHtml}
+       ${feedPosts.map(item => renderPostCardHtml(item)).join('')}
+        </div>`;
 
         let feedHtml = `
         <div class="main-feed-area" id="mainUnifiedFeed">
@@ -6581,6 +6813,12 @@
                 return posts[i];
             }
         }
+
+        const sc = document.getElementById('StudentsCorner');
+  if (sc && window.getComputedStyle(sc).display !== 'none' && sc.offsetHeight > 0) {
+      return sc;
+  }
+        
         return null;
     }
 
@@ -8359,6 +8597,7 @@
             'settings': '🖼️ Profile & Cover Photos',
             'bulk_birthdays': '🎂 Birthdays Manager (Single & Bulk)',
             'bulk_today': '📜 Today in History (Single & Bulk)',
+            'students_corner': '🎨 Students Corner',
             'super_users': '👥 Admin User Management',
             'super_activity': '📊 Logins & Activity Chart',
             'super_author_stats': '📋 Author Posts Table',
@@ -8396,7 +8635,8 @@
         document.getElementById('bulkBirthdayGroup').style.display = 'none';
         document.getElementById('bulkTodayGroup').style.display = 'none';
         document.getElementById('adminSectionHeader').style.display = 'none';
-
+        const scSec = document.getElementById('studentsCornerAdminSection');
+        if (scSec) scSec.style.display = 'none';
         document.getElementById('adminAppGrid').style.display = 'grid';
         updateLivePreview();
         selectedBdayIds.clear();
@@ -8407,7 +8647,8 @@
         updateImageGuide();
         const superMediaSec = document.getElementById('superMediaSection');
         if (superMediaSec) superMediaSec.style.display = 'none';
-
+        const scAdminSec = document.getElementById('studentsCornerAdminSection');
+        if (scAdminSec) scAdminSec.style.display = 'none';
         const bulkBdayGroup = document.getElementById('bulkBirthdayGroup');
         const bulkTodayGroup = document.getElementById('bulkTodayGroup');
         const superUsersSec = document.getElementById('superUsersSection');
@@ -8545,6 +8786,13 @@
                 document.getElementById('updateBtn').style.display = 'none';
                 document.getElementById('deleteBtn').style.display = 'none';
             }
+              else if (currentAdminMode === 'students_corner') {
+                uploadForm.style.display = 'none';
+                if (scAdminSec) scAdminSec.style.display = 'block';
+                const scDateInp = document.getElementById('scDate');
+                if (scDateInp && !scDateInp.value) scDateInp.value = getTodayDateStr();
+                renderAdminStudentsCornerList();
+              }    
         }
     }
 
@@ -9973,6 +10221,15 @@
             imgField.style.display = "block";
             contentField.style.display = "block";
             if (btnAddPhoto) btnAddPhoto.style.display = "inline-flex";
+        }
+        else if (sec === "Students Corner") {
+         bdayFields.style.display = "none";
+         normalFields.style.display = "block";
+         titleField.style.display = "block";
+         authorField.style.display = "none";
+         mediaField.style.display = "block";
+         imgField.style.display = "none";
+         contentField.style.display = "block";
         }
 
         if (currentAdminMode === 'edit' && sec !== "Birthdays") {
@@ -11980,8 +12237,18 @@
         if (layoutContainer) {
             layoutContainer.classList.toggle('single-col-desktop', !(showMainFeed && hasVisibleSidebar));
         }
+        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery" || selectedSection === "Prodigies") && !isSearchingText);
+        if (mainFeed) mainFeed.style.display = showMainFeed ? 'flex' : 'none';
 
-        document.querySelectorAll('#mainUnifiedFeed .fb-post, #grid-Gallery .fb-post, #grid-Gallery-Videos .fb-post').forEach(post => {
+        
+        document.querySelectorAll('#mainUnifiedFeed > .fb-post, #StudentsCorner .fb-post, #grid-Gallery .fb-post, #grid-Gallery-Videos .fb-post').forEach(post => {
+            const scWrapper = document.getElementById('StudentsCorner');
+  if (scWrapper) {
+      const hasVisibleSc = Array.from(scWrapper.querySelectorAll('.fb-post')).some(c => c.style.display !== 'none');
+      scWrapper.style.display = hasVisibleSc ? 'flex' : 'none';
+  }
+           
+           
             let isInGalleryGrid = Boolean(post.closest('#grid-Gallery') || post.closest('#grid-Gallery-Videos'));
             let postSection = post.getAttribute('data-section') || '';
             let textContent = (post.getAttribute('data-searchtext') || post.innerText || '').toLowerCase();
@@ -14106,6 +14373,319 @@
 
     function closeEditorialBoardModal() {
         document.getElementById('editorialBoardModal').classList.remove('active');
+    }
+
+    // =========================================================================
+    // 🎨 STUDENTS CORNER (YOUTUBE / INSTAGRAM / FACEBOOK — NO CONTROLS / SHARE / AUTHOR)
+    // =========================================================================
+    let scLinkCounter = 0;
+
+    function isValidStudentsCornerUrl(url) {
+        if (!url || !isSafeMediaUrl(url)) return false;
+        return Boolean(
+            extractYtVideoId(url) ||
+            getInstagramEmbedInfo(url) ||
+            getFacebookEmbedInfo(url)
+        );
+    }
+
+    function renderStudentsCornerCardHtml(item) {
+        const rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
+        const displayDate = rawDate.replace(/:/g, '/');
+        const cleanTitle = (item.Title || "").trim();
+        const cleanContent = (item.Content || "").trim();
+
+        let reacts = { like: 0, love: 0, clap: 0 };
+        if (item.Reactions) { try { reacts = typeof item.Reactions === 'string' ? JSON.parse(item.Reactions) : item.Reactions; } catch (e) {} }
+        let comments = [];
+        if (item.Comments) { try { comments = typeof item.Comments === 'string' ? JSON.parse(item.Comments) : item.Comments; } catch (e) {} }
+
+        const userReactions = JSON.parse(localStorage.getItem('userReactions') || '{}');
+        const safeDocId = escapeHtml(item.id);
+        const postIdStr = `post-StudentsCorner-${safeDocId}`;
+        const myReaction = userReactions[item.id] || userReactions[postIdStr];
+
+        const mediaList = getMediaItems(item).filter(u => isValidStudentsCornerUrl(u));
+        const safeSearchText = escapeHtml(`${cleanTitle} ${cleanContent} students corner`.toLowerCase());
+
+        return `
+        <div class="fb-post students-corner-card" data-section="Students Corner" data-subsection="Other" data-date="${escapeHtml(rawDate)}" data-searchtext="${safeSearchText}" id="${postIdStr}" data-docid="${safeDocId}">
+            <div class="sc-card-topline">
+                <span class="sc-card-tag">🎨 Students Corner</span>
+                <span>${escapeHtml(displayDate)}</span>
+            </div>
+            ${(cleanTitle || cleanContent) ? `
+            <div class="fb-content" style="padding-top: 4px;">
+                ${cleanTitle ? `<h3>${escapeHtml(cleanTitle)}</h3>` : ''}
+                ${cleanContent ? `
+                    <p class="post-desc-text is-clamped">${escapeHtml(cleanContent)}</p>
+                    <button type="button" class="post-read-more-btn hidden" onclick="togglePostReadMore(this)">more</button>
+                ` : ''}
+            </div>` : ''}
+            ${mediaList.length > 0 ? `<div class="fb-media">${renderMedia(mediaList, true)}</div>` : ''}
+
+            <div class="social-bar">
+                <div class="social-left-group">
+                    <div class="reaction-container">
+                        <button type="button" class="social-btn main-react-btn ${myReaction ? 'reacted-' + escapeHtml(myReaction) : ''}" onclick="toggleReactionPopup('${postIdStr}')">
+                            ${getReactionIconHtml(myReaction)}
+                            <span class="total-count">${(Number(reacts.like) || 0) + (Number(reacts.love) || 0) + (Number(reacts.clap) || 0)}</span>
+                        </button>
+                        <div class="reaction-popup" id="popup-${postIdStr}">
+                            <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'posts', 'like')" title="Like">👍</span>
+                            <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'posts', 'love')" title="Love">❤️</span>
+                            <span class="reaction-option" onclick="doReaction(this, '${safeDocId}', 'posts', 'clap')" title="Applaud">👏</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="social-btn" onclick="toggleComments(this)" title="Comment">
+                        ${FB_COMMENT_SVG}
+                        <span class="comment-count">${comments.length}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <div class="comment-list">
+                    ${comments.map(c => `
+                        <div class="comment-item" id="comment-${escapeHtml(c.id)}">
+                            <img src="${escapeHtml(isSafeMediaUrl(c.avatar) ? c.avatar : DEFAULT_PERSON_AVATAR)}" class="c-avatar" referrerpolicy="no-referrer" decoding="async" onerror="handleSimpleImgError(this, 'avatar')">
+                            <div class="c-bubble">
+                                <strong>${escapeHtml(c.name)} <span>${escapeHtml(timeAgo(c.date))}</span></strong>
+                                <p>${escapeHtml(c.text)}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="add-comment-box">
+                    <input type="text" class="c-input-name" placeholder="Your Name (Optional)" maxlength="50">
+                    <textarea class="c-input-text" rows="1" placeholder="Write a comment..." maxlength="500"></textarea>
+                    <button onclick="postInstantComment(this, '${safeDocId}', 'posts')">Post</button>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function addScMediaLinkSlot(initialVal = "") {
+        scLinkCounter++;
+        const container = document.getElementById('scMediaLinksContainer');
+        if (!container) return;
+        const rowId = `sc-link-row-${scLinkCounter}`;
+        const row = document.createElement('div');
+        row.className = 'sc-media-link-row';
+        row.id = rowId;
+        row.style.cssText = 'display: flex; gap: 6px; align-items: center;';
+        row.innerHTML = `
+            <input type="url" class="form-control sc-media-link-input" placeholder="Paste YouTube, Instagram, or Facebook link" value="${escapeHtml(initialVal)}" oninput="updateLivePreview()">
+            <button type="button" onclick="removeScMediaLinkSlot('${rowId}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:8px; padding:9px 12px; cursor:pointer; font-weight:bold;" title="Remove link">✕</button>
+        `;
+        container.appendChild(row);
+        updateLivePreview();
+    }
+
+    function removeScMediaLinkSlot(rowId) {
+        const el = document.getElementById(rowId);
+        if (el) el.remove();
+        updateLivePreview();
+    }
+
+    async function saveStudentsCornerEntry() {
+        const editId = (document.getElementById('editScDocId')?.value || '').trim();
+        const rawDate = (document.getElementById('scDate')?.value || '').trim();
+        const titleVal = (document.getElementById('scTitle')?.value || '').trim();
+        const descVal = (document.getElementById('scDescription')?.value || '').trim();
+
+        const safeDate = parseFlexibleTodayDate(rawDate || getTodayDateStr());
+        if (!safeDate) {
+            showCustomAlert("⚠️ Please enter a valid Date in DD:MM:YYYY format.");
+            return;
+        }
+
+        const rawLinks = Array.from(document.querySelectorAll('.sc-media-link-input'))
+            .map(i => i.value.trim())
+            .filter(Boolean);
+
+        if (rawLinks.length === 0) {
+            showCustomAlert("⚠️ Please paste at least one YouTube, Instagram, or Facebook link.");
+            return;
+        }
+
+        const invalidLink = rawLinks.find(u => !isValidStudentsCornerUrl(u));
+        if (invalidLink) {
+            showCustomAlert("⚠️ Only YouTube, Instagram, or Facebook links are allowed in Students Corner.\n\nInvalid link: " + invalidLink);
+            return;
+        }
+
+        const validLinks = [...new Set(rawLinks.map(u => normalizeImageUrl(u)).filter(Boolean))];
+        const now = new Date();
+        const timeSuffix = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        const timestamp = `${safeDate} ${timeSuffix}`;
+
+        startYtLoader(35);
+        try {
+            if (editId) {
+                await db.collection('posts').doc(editId).update({
+                    Section: "Students Corner",
+                    Title: titleVal,
+                    Content: descVal,
+                    Author: "",
+                    Timestamp: timestamp,
+                    MediaLink: validLinks[0] || "",
+                    MediaLinks: validLinks
+                });
+                recordAdminActivity(currentAdminName, `Updated Students Corner "${titleVal || safeDate}"`);
+                showCustomAlert("✅ Students Corner entry updated successfully!");
+            } else {
+                await db.collection('posts').add({
+                    Section: "Students Corner",
+                    Title: titleVal,
+                    Content: descVal,
+                    Author: "",
+                    SubSection: "",
+                    MediaLink: validLinks[0] || "",
+                    MediaLinks: validLinks,
+                    Reactions: JSON.stringify({ like: 0, love: 0, clap: 0 }),
+                    Comments: JSON.stringify([]),
+                    Shares: 0,
+                    Timestamp: timestamp,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                recordAdminActivity(currentAdminName, `Published to Students Corner "${titleVal || safeDate}"`);
+                showCustomAlert("✅ Published to Students Corner successfully!");
+            }
+            resetStudentsCornerForm();
+            finishYtLoader();
+        } catch (err) {
+            finishYtLoader();
+            showCustomAlert("❌ Error saving Students Corner entry: " + err.message);
+        }
+    }
+
+    function editStudentsCornerEntry(docId) {
+        const post = globalPosts.find(p => p.id === docId && (p.Section || '').trim().toLowerCase() === 'students corner');
+        if (!post) return;
+
+        document.getElementById('editScDocId').value = docId;
+        document.getElementById('scDate').value = extractTodayDateInputStr(post.Timestamp, post.createdAt);
+        document.getElementById('scTitle').value = post.Title || "";
+        document.getElementById('scDescription').value = post.Content || "";
+
+        const container = document.getElementById('scMediaLinksContainer');
+        if (container) container.innerHTML = '';
+        scLinkCounter = 0;
+
+        const mediaList = getMediaItems(post);
+        if (mediaList.length > 0) {
+            mediaList.forEach((url, idx) => {
+                if (idx === 0 && container) {
+                    container.innerHTML = `
+                        <div class="sc-media-link-row" id="sc-link-row-0" style="display: flex; gap: 6px; align-items: center;">
+                            <input type="url" class="form-control sc-media-link-input" placeholder="Paste YouTube, Instagram, or Facebook link" value="${escapeHtml(url)}" oninput="updateLivePreview()">
+                        </div>`;
+                } else {
+                    addScMediaLinkSlot(url);
+                }
+            });
+        } else if (container) {
+            container.innerHTML = `
+                <div class="sc-media-link-row" id="sc-link-row-0" style="display: flex; gap: 6px; align-items: center;">
+                    <input type="url" class="form-control sc-media-link-input" placeholder="Paste YouTube, Instagram, or Facebook link" oninput="updateLivePreview()">
+                </div>`;
+        }
+
+        document.getElementById('scFormTitle').innerText = "✏️ Edit Students Corner Entry";
+        document.getElementById('btnSaveScEntry').innerText = "💾 Update Creativity";
+        document.getElementById('btnCancelScEdit').style.display = 'block';
+        updateLivePreview();
+        document.getElementById('studentsCornerAdminSection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetStudentsCornerForm() {
+        const editEl = document.getElementById('editScDocId');
+        const dateEl = document.getElementById('scDate');
+        const titleEl = document.getElementById('scTitle');
+        const descEl = document.getElementById('scDescription');
+        const container = document.getElementById('scMediaLinksContainer');
+
+        if (editEl) editEl.value = "";
+        if (dateEl) dateEl.value = getTodayDateStr();
+        if (titleEl) titleEl.value = "";
+        if (descEl) descEl.value = "";
+        scLinkCounter = 0;
+        if (container) {
+            container.innerHTML = `
+                <div class="sc-media-link-row" id="sc-link-row-0" style="display: flex; gap: 6px; align-items: center;">
+                    <input type="url" class="form-control sc-media-link-input" placeholder="Paste YouTube, Instagram, or Facebook link" oninput="updateLivePreview()">
+                </div>`;
+        }
+        const formTitle = document.getElementById('scFormTitle');
+        const saveBtn = document.getElementById('btnSaveScEntry');
+        const cancelBtn = document.getElementById('btnCancelScEdit');
+        if (formTitle) formTitle.innerText = "🎨 Add to Students Corner";
+        if (saveBtn) saveBtn.innerText = "📤 Publish Creativity";
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        updateLivePreview();
+    }
+
+    function deleteStudentsCornerEntry(docId) {
+        const post = globalPosts.find(p => p.id === docId && (p.Section || '').trim().toLowerCase() === 'students corner');
+        const label = post?.Title || 'this entry';
+        showCustomConfirm(`Delete Students Corner entry "${label}"?`, async () => {
+            startYtLoader(40);
+            try {
+                await db.collection('posts').doc(docId).delete();
+                recordAdminActivity(currentAdminName, `Deleted Students Corner "${label}"`);
+                if (document.getElementById('editScDocId')?.value === docId) {
+                    resetStudentsCornerForm();
+                }
+                finishYtLoader();
+                showCustomAlert("✅ Students Corner entry deleted.");
+            } catch (err) {
+                finishYtLoader();
+                showCustomAlert("Error deleting entry: " + err.message);
+            }
+        });
+    }
+
+    function renderAdminStudentsCornerList() {
+        const container = document.getElementById('adminStudentsCornerList');
+        if (!container) return;
+
+        const entries = globalPosts
+            .filter(p => (p.Section || '').trim().toLowerCase() === 'students corner')
+            .sort((a, b) => parseCustomDate(b.Timestamp) - parseCustomDate(a.Timestamp));
+
+        if (entries.length === 0) {
+            container.innerHTML = `<p style="font-size:0.82rem; color:#64748b;">No Students Corner entries published yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = entries.map(p => {
+            const safeId = escapeHtml(p.id);
+            const pDate = extractTodayDateInputStr(p.Timestamp, p.createdAt).replace(/:/g, '/');
+            const pTitle = (p.Title || p.Content || 'Student Creativity').trim();
+            const links = getMediaItems(p);
+            const first = links[0] || "";
+            const ytId = extractYtVideoId(first);
+            const plat = ytId ? '▶️ YouTube' : (getInstagramEmbedInfo(first) ? '📸 Instagram' : '📘 Facebook');
+
+            return `
+            <div class="super-user-card">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                    ${ytId
+                        ? `<img src="https://img.youtube.com/vi/${escapeHtml(ytId)}/hqdefault.jpg" style="width:44px; height:44px; border-radius:8px; object-fit:cover; flex-shrink:0;">`
+                        : `<div class="today-admin-thumb-fallback" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe); border-color:#ddd6fe; color:#6d28d9;">🎨</div>`}
+                    <div style="font-size:0.8rem; min-width:0; flex:1;">
+                        <strong style="display:block; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(pTitle)}</strong>
+                        <div style="color:#64748b;">📅 ${escapeHtml(pDate)} • ${plat} (${links.length})</div>
+                    </div>
+                </div>
+                <div class="admin-actions-group">
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Edit Entry" onclick="editStudentsCornerEntry('${safeId}')">✏️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Entry" onclick="deleteStudentsCornerEntry('${safeId}')">🗑️</button>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     </script>
