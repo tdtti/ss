@@ -4154,23 +4154,23 @@
                         <div class="form-group" id="fg-section" style="position: relative; z-index: 60;">
                             <label>Section</label>
                             <select id="sectionSelect" class="form-control" style="display: none;" onchange="toggleFields(); updateImageGuide(); updateLivePreview();">
-                                <option value="Scrolling">Scrolling</option>
-                                <option value="Today">Today</option>
-                                <option value="Notice Board">Notice Board</option>
-                                <option value="Birthdays">Birthdays</option>
-                                <option value="Achievements">Achievements</option>
-                                <option value="Updates">Updates</option>
-                                <option value="Appraisals">Appraisals</option>
-                                <option value="Personalised Skills">Personalised Skills</option>
                                 <option value="Academic">Academic</option>
-                                <option value="Sports">Sports</option>
+                                <option value="Achievements">Achievements</option>
+                                <option value="Appraisals">Appraisals</option>
+                                <option value="Birthdays">Birthdays</option>
                                 <option value="Fairs">Fairs</option>
-                                <option value="Kalothswom">Kalothswom</option>
                                 <option value="Gallery">Gallery</option>
+                                <option value="Kalothswom">Kalothswom</option>
+                                <option value="Notice Board">Notice Board</option>
+                                <option value="Personalised Skills">Personalised Skills</option>
+                                <option value="Scrolling">Scrolling</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Today">Today</option>
+                                <option value="Updates">Updates</option>
                             </select>
                             <div class="custom-sec-dropdown full-width" id="customSecSelectWrap">
                                 <button type="button" class="custom-sec-btn" id="customSecSelectBtn" onclick="toggleCustomSecDropdown('customSecSelectWrap', event)">
-                                    <span class="sec-btn-label">Scrolling</span>
+                                    <span class="sec-btn-label">Academic</span>
                                     <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; opacity: 0.7;"></i>
                                 </button>
                                 <div class="custom-sec-menu" id="customSecSelectMenu"></div>
@@ -5198,9 +5198,9 @@
         document.getElementById('prevAvatar').src = authorObj.avatar;
         document.getElementById('prevAuthorName').innerText = authorObj.name;
 
-        const displayDate = dateVal ? dateVal.replace(/[-:]/g, '/') : "Today";
+        const displayDate = dateVal ? formatPostDateDisplay(dateVal) : "Today";
         document.getElementById('prevDisplayDate').innerText = displayDate;
-
+        
         const prevTitle = document.getElementById('prevTitle');
         if (titleVal) {
             prevTitle.innerText = titleVal;
@@ -6974,6 +6974,7 @@
             </div>
         </div>`;
     }
+    
 
     function formatMonthDayOnly(rawDate) {
         const MONTH_NAMES = [
@@ -6991,9 +6992,37 @@
         return '';
     }
 
+    function formatPostDateDisplay(rawDate) {
+        const MONTH_NAMES = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        const cleanFirst = String(rawDate || '').split(' ')[0].trim().replace(/[-/]/g, ':');
+        const parts = cleanFirst.split(':');
+        if (parts.length === 3) {
+            let day, monthIdx, year;
+            if (parts[0].length === 4) {
+                year = parseInt(parts[0], 10);
+                monthIdx = parseInt(parts[1], 10) - 1;
+                day = parseInt(parts[2], 10);
+            } else {
+                day = parseInt(parts[0], 10);
+                monthIdx = parseInt(parts[1], 10) - 1;
+                year = parseInt(parts[2], 10);
+            }
+
+            if (monthIdx >= 0 && monthIdx < 12 && !isNaN(day) && !isNaN(year)) {
+                const currentYear = new Date().getFullYear();
+                const monthDay = `${MONTH_NAMES[monthIdx]} ${day}`;
+                return (year === currentYear) ? monthDay : `${monthDay}, ${year}`;
+            }
+        }
+        return cleanFirst.replace(/:/g, '/');
+    }
+
     function renderPostCardHtml(item, isGalleryView = false) {
         let rawDate = (item.Timestamp || "").split(' ')[0].trim().replace(/[-/]/g, ':');
-        let displayDate = rawDate.replace(/:/g, '/'); 
+        let displayDate = formatPostDateDisplay(rawDate); 
         let authorName = item.Author || "TDTTI THURAVOOR";
         let author = AUTHOR_PROFILES.find(a => a.name === authorName) || AUTHOR_PROFILES[0];
         let subSecAttr = item.SubSection ? `data-subsection="${escapeHtml(item.SubSection)}"` : `data-subsection="Other"`;
