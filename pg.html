@@ -940,6 +940,29 @@ Ph: 0478 2564479</textarea></div>
                 <button type="button" class="mini-pill" onclick="resetAsset('schoolPhoto')">↺</button>
               </div>
             </div>
+            <div class="row-2">
+              <div class="field">
+                <label>School Photo Fit</label>
+                <select id="inp-bg-fit">
+                  <option value="contain" selected>Full Image (No Crop)</option>
+                  <option value="cover">Fill Poster</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Photo Size <span id="lbl-bg-zoom">100%</span></label>
+                <input type="range" id="inp-bg-zoom" min="40" max="220" value="100" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Move X <span id="lbl-bg-posx">0px</span></label>
+                <input type="range" id="inp-bg-posx" min="-300" max="300" value="0" />
+              </div>
+              <div class="field">
+                <label>Move Y <span id="lbl-bg-posy">0px</span></label>
+                <input type="range" id="inp-bg-posy" min="-300" max="300" value="0" />
+              </div>
+            </div>
             <div class="file-row">
               <div class="file-row-info">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
@@ -1356,6 +1379,10 @@ Ph: 0478 2564479</textarea></div>
       cgLayout: 'cg-1',
       evLayout: 'ev-1',
       bgVis: 58,
+      bgFit: 'contain',
+      bgZoom: 100,
+      bgPosX: 0,
+      bgPosY: 0,
       lgPalette: 'gold',
       schoolLogo: localStorage.getItem('tdtti_school_logo') || null,
       schoolPhoto: localStorage.getItem('tdtti_school_photo') || null,
@@ -1404,6 +1431,23 @@ Ph: 0478 2564479</textarea></div>
           document.getElementById('inp-bg-opacity-ev').value = state.bgVis;
           renderAll();
         });
+      });
+
+      document.getElementById('inp-bg-fit').addEventListener('change', (e) => {
+        state.bgFit = e.target.value;
+        renderAll();
+      });
+      document.getElementById('inp-bg-zoom').addEventListener('input', (e) => {
+        state.bgZoom = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById('inp-bg-posx').addEventListener('input', (e) => {
+        state.bgPosX = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById('inp-bg-posy').addEventListener('input', (e) => {
+        state.bgPosY = Number(e.target.value);
+        renderAll();
       });
 
       // Sync quick sliders <-> Photo Editor sliders
@@ -1987,23 +2031,33 @@ Ph: 0478 2564479</textarea></div>
       setPreviewScale(Math.max(0.28, Number(scale.toFixed(2))));
     }
 
-    function fitImageCover(imgEl, src, boxW, boxH, zoom = 1, offsetY = 0) {
+    function fitImageCover(imgEl, src, boxW, boxH, zoom = 1, offsetY = 0, offsetX = 0, fitMode = 'cover') {
       if (imgEl.dataset.lastSrc !== src) {
         imgEl.dataset.lastSrc = src;
-        imgEl.onload = () => applyCoverMath(imgEl, boxW, boxH, zoom, offsetY);
+        imgEl.onload = () => applyCoverMath(imgEl, boxW, boxH, zoom, offsetY, offsetX, fitMode);
         imgEl.src = src;
+        if (imgEl.complete && imgEl.naturalWidth) {
+          applyCoverMath(imgEl, boxW, boxH, zoom, offsetY, offsetX, fitMode);
+        }
       } else {
-        applyCoverMath(imgEl, boxW, boxH, zoom, offsetY);
+        applyCoverMath(imgEl, boxW, boxH, zoom, offsetY, offsetX, fitMode);
       }
     }
 
-    function applyCoverMath(imgEl, boxW, boxH, zoom, offsetY) {
-      const nw = imgEl.naturalWidth || boxW || 300, nh = imgEl.naturalHeight || boxH || 300;
+    function applyCoverMath(imgEl, boxW, boxH, zoom, offsetY, offsetX = 0, fitMode = 'cover') {
+      const nw = imgEl.naturalWidth, nh = imgEl.naturalHeight;
+      if (!nw || !nh) return; // Wait for true image dimensions so photo never stretches
       const w = boxW || 300, h = boxH || 300;
       const rImg = nw / nh, rBox = w / h;
-      if (rImg > rBox) { imgEl.style.height = h + 'px'; imgEl.style.width = (h * rImg) + 'px'; }
-      else { imgEl.style.width = w + 'px'; imgEl.style.height = (w / rImg) + 'px'; }
-      imgEl.style.transform = `translate(-50%, calc(-50% + ${offsetY}px)) scale(${zoom})`;
+
+      if (fitMode === 'contain') {
+        if (rImg > rBox) { imgEl.style.width = w + 'px'; imgEl.style.height = (w / rImg) + 'px'; }
+        else { imgEl.style.height = h + 'px'; imgEl.style.width = (h * rImg) + 'px'; }
+      } else {
+        if (rImg > rBox) { imgEl.style.height = h + 'px'; imgEl.style.width = (h * rImg) + 'px'; }
+        else { imgEl.style.width = w + 'px'; imgEl.style.height = (w / rImg) + 'px'; }
+      }
+      imgEl.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${zoom})`;
     }
 
     /* UNIFIED BAKED STUDENT PHOTO PROCESSOR (Transform + Filters + Feathering) */
@@ -2118,6 +2172,10 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('lbl-bg-opacity').textContent = state.bgVis + '%';
       document.getElementById('lbl-bg-opacity-ev').textContent = state.bgVis + '%';
 
+      document.getElementById('lbl-bg-zoom').textContent = state.bgZoom + '%';
+      document.getElementById('lbl-bg-posx').textContent = state.bgPosX + 'px';
+      document.getElementById('lbl-bg-posy').textContent = state.bgPosY + 'px';
+
       const bgPhoto = state.schoolPhoto || DEFAULT_SCHOOL_PHOTO_SVG_URI;
       const veilAlpha = Math.max(0.08, 1 - (state.bgVis / 100));
 
@@ -2136,7 +2194,7 @@ Ph: 0478 2564479</textarea></div>
       cgEl.setAttribute('data-layout', state.cgLayout);
       const lCg = CG_LAYOUTS.find(l => l.id === state.cgLayout) || CG_LAYOUTS[0];
 
-      fitImageCover(document.getElementById('cg-bg-img'), bgPhoto, 640, 854, 1, 0);
+      fitImageCover(document.getElementById('cg-bg-img'), bgPhoto, 640, 854, state.bgZoom / 100, state.bgPosY, state.bgPosX, state.bgFit);
       document.getElementById('cg-bg-overlay').style.background = hexToRgba(lCg.veil, veilAlpha);
 
       const cgSchoolSlot = document.getElementById('cg-school-slot');
@@ -2214,7 +2272,7 @@ Ph: 0478 2564479</textarea></div>
       evEl.setAttribute('data-layout', state.evLayout);
       const lEv = EV_LAYOUTS.find(l => l.id === state.evLayout) || EV_LAYOUTS[0];
 
-      fitImageCover(document.getElementById('ev-bg-img'), bgPhoto, 640, 854, 1, 0);
+      fitImageCover(document.getElementById('ev-bg-img'), bgPhoto, 640, 854, state.bgZoom / 100, state.bgPosY, state.bgPosX, state.bgFit);
       document.getElementById('ev-bg-overlay').style.background = hexToRgba(lEv.veil, veilAlpha);
 
       const evSchoolSlot = document.getElementById('ev-school-slot');
@@ -2237,7 +2295,7 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('out-ev-desc').innerHTML = nl2br(document.getElementById('ev-desc').value);
 
       const cBox = document.getElementById('ev-campus-box');
-      fitImageCover(document.getElementById('ev-strip-img'), bgPhoto, cBox.offsetWidth || 580, cBox.offsetHeight || 130, 1, 0);
+      fitImageCover(document.getElementById('ev-strip-img'), bgPhoto, cBox.offsetWidth || 580, cBox.offsetHeight || 130, state.bgZoom / 100, 0, 0, state.bgFit);
 
       ['date', 'loc', 'rsvp', 'high'].forEach(k => {
         document.getElementById(`out-ev-${k}-label`).textContent = document.getElementById(`ev-${k}-label`).value;
