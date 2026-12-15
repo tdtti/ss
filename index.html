@@ -1579,13 +1579,22 @@
         .admin-fullview-header h2 { font-size: 1.15rem; font-weight: 800; color: var(--text-dark); margin: 0; display: flex; align-items: center; gap: 8px; }
         .admin-split-container {
             width: 100%; max-width: 1350px; margin: 0 auto; padding: 18px 16px 60px 16px;
-            display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 24px; align-items: flex-start;
+            display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); gap: 24px; align-items: flex-start;
+        }
+        .admin-split-container:not(.no-preview) .admin-preview-pane {
+            grid-column: 1;
+            grid-row: 1;
+            min-width: 0;
+        }
+        .admin-split-container:not(.no-preview) .admin-action-pane {
+            grid-column: 2;
+            grid-row: 1;
         }
         .admin-split-container.no-preview {
             grid-template-columns: 1fr;
             max-width: 820px;
         }
-        @media (max-width: 950px) {
+        @media (max-width: 640px) {
             .admin-split-container {
                 grid-template-columns: 1fr; display: flex; flex-direction: column-reverse; gap: 20px;
             }
@@ -3366,16 +3375,19 @@
                                 <h4 class="prodigy-name" id="prevProdigyName" style="display: none;"></h4>
                                 <p class="prodigy-desc" id="prevProdigyDesc" style="color: #64748b; font-style: italic;">Write at least 5 sentences to preview the Prodigy card...</p>
                             </div>
+
                         </div>
 
-                    </div>
-                </div>
-                <!-- Creative Corner Live Preview -->
+                        <!-- Creative Corner Live Preview -->
                         <div id="previewCreativeCornerCard" class="creative-corner-card preview-post-card" style="display: none;">
                             <div id="previewCreativeCornerMedia" style="padding: 18px; text-align: center; color: #94a3b8; font-size: 0.82rem; background: #0f172a;">
                                 Paste a YouTube, Facebook, or Instagram video link to preview...
                             </div>
                         </div>
+
+                    </div>
+                </div>
+                
 
                 <!-- RIGHT SIDE: LOGGED IN SECTION -->
                 <div class="admin-action-pane" id="adminControlsContainer">
