@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TDTTI Poster Studio — Thirumala Devaswom Teacher Training Institue</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --bg-surface: #ffffff;
+      --border: #e5e7eb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --accent: #0f2c59;
+      --preview-scale: 0.68;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100dvh; overflow: hidden; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       COMPACT ICON-FIRST TOP BAR
+       ============================================================ */
+    .topbar {
+      height: 48px; flex-shrink: 0; background: var(--bg-surface);
+      border-bottom: 1px solid var(--border); padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 45;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+      padding: 2px; display: flex; align-items: center; justify-content: center; background: #fff; flex-shrink: 0;
+    }
+    .brand-title { font-size: 0.84rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+
+    .segmented { display: inline-flex; background: #f1f3f5; padding: 3px; border-radius: 9px; gap: 2px; }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+      font-size: 0.75rem; font-weight: 600; padding: 5px 10px; border-radius: 7px;
+      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .seg-btn.active { background: #fff; color: var(--text-main); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .top-actions { display: flex; align-items: center; gap: 5px; }
+
+    .icon-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text-main);
+      height: 32px; padding: 0 9px; border-radius: 8px; font-family: inherit;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: 0.15s; text-decoration: none; white-space: nowrap;
+    }
+    .icon-btn:hover { background: #f9fafb; }
+    .icon-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .icon-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .icon-btn.primary:hover { background: #163d7a; }
+    .icon-btn.wa { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .icon-btn.fb { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .icon-btn.ig { background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6); color: #fff; border: none; }
+    .icon-btn.round { width: 32px; padding: 0; border-radius: 50%; }
+
+    /* ============================================================
+       LOCKED STUDIO SHELL: PREVIEW + WHATSAPP + TABS ALWAYS STICKY
+       ============================================================ */
+    .studio { flex: 1; min-height: 0; display: grid; grid-template-columns: 385px 1fr; overflow: hidden; }
+
+    .inspector {
+      background: #f8fafc; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden;
+    }
+
+    /* 4 Sticky Tabs: Designs | Content | Logo | School */
+    .insp-tabs {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border); padding: 0 6px; background: #fff; z-index: 20;
+    }
+    .insp-tab {
+      border: none; background: transparent; padding: 8px 4px; font-family: inherit;
+      font-size: 0.7rem; font-weight: 700; color: var(--text-muted); cursor: pointer;
+      border-bottom: 2px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .insp-tab svg { width: 16px; height: 16px; }
+    .insp-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: #f8fafc; }
+
+    .insp-body {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 13px 28px; display: flex; flex-direction: column; gap: 11px;
+    }
+
+    /* Styled UI Section Cards */
+    .ui-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .ui-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .ui-card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .ui-card-title svg { width: 15px; height: 15px; }
+
+    /* Styled Pill Switch (ON / OFF) */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .switch-meta { display: flex; flex-direction: column; }
+    .switch-meta strong { font-size: 0.78rem; font-weight: 600; color: #1f2937; }
+    .switch-meta span { font-size: 0.66rem; color: var(--text-muted); }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #cbd5e1; border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    .group-label {
+      font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.71rem; font-weight: 600; color: #374151; display: flex; justify-content: space-between; align-items: center; }
+
+    .field input[type="text"], .field textarea, .field select {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: 'Inter', 'Noto Sans Malayalam', sans-serif; font-size: 0.8rem;
+      color: var(--text-main); background: #fff;
+    }
+    .field textarea { resize: vertical; min-height: 44px; }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+
+    .file-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; gap: 6px;
+    }
+    .file-row-info { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .file-row-info svg { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; }
+    .file-row-text { display: flex; flex-direction: column; min-width: 0; }
+    .file-row-text strong { font-size: 0.73rem; font-weight: 600; }
+    .file-row-text span { font-size: 0.64rem; color: var(--text-muted); }
+    .file-row input[type="file"] { display: none; }
+
+    .mini-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--text-main);
+      padding: 4px 8px; border-radius: 7px; font-size: 0.69rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .mini-pill:hover { background: #f3f4f6; }
+    .mini-pill.dark { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .mini-pill.gold { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
+    /* Color Swatch Dots for Logo Maker */
+    .swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pal-dot {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; transition: 0.14s;
+    }
+    .pal-dot.active { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.1); }
+
+    /* Compact Logo Studio Preview Row */
+    .logo-maker-top {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .logo-studio-preview {
+      width: 92px; height: 92px; border-radius: 12px; background: #f1f5f9;
+      border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; padding: 6px;
+    }
+    .logo-studio-preview svg { width: 100%; height: 100%; }
+
+    /* 24-Design Grid */
+    .layout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .layout-card {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 5px;
+      background: #fff; cursor: pointer; display: flex; flex-direction: column;
+      gap: 3px; transition: 0.14s; font-family: inherit; text-align: left;
+    }
+    .layout-card:hover { border-color: #9ca3af; }
+    .layout-card.active { border-color: var(--accent); background: #f8faff; box-shadow: 0 0 0 2px rgba(15,44,89,0.12); }
+
+    .wireframe {
+      height: 34px; border-radius: 5px; padding: 3px; display: grid; gap: 2px;
+      border: 1px solid rgba(0,0,0,0.08); overflow: hidden;
+    }
+    .wf-blk { border-radius: 2px; opacity: 0.92; }
+    .layout-name { font-size: 0.63rem; font-weight: 700; color: #1f2937; line-height: 1.15; }
+    .layout-sub { font-size: 0.56rem; color: #6b7280; line-height: 1.1; }
+
+    /* Pinned Preview + WhatsApp Section */
+    .stage-panel {
+      height: 100%; min-height: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 10px 14px; gap: 8px;
+      background: var(--bg-app); overflow: hidden;
+    }
+    .poster-frame-outer {
+      width: calc(640px * var(--preview-scale)); height: calc(854px * var(--preview-scale));
+      position: relative; flex-shrink: 0;
+    }
+    #poster-canvas {
+      width: 640px; height: 854px; transform: scale(var(--preview-scale)); transform-origin: top left;
+      position: relative; overflow: hidden; border-radius: 4px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18); user-select: none;
+    }
+
+    .floating-bar {
+      flex-shrink: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+      gap: 6px; background: var(--bg-surface); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      max-width: 100%; overflow-x: auto;
+    }
+    .bar-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+    .zoom-ctrl { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); flex-shrink: 0; }
+    .hidden { display: none !important; }
+
+    /* ============================================================
+       SHARED POSTER BACKGROUND & SCHOOL HEADER
+       ============================================================ */
+    .bg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .bg-layer img { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: none; }
+    .bg-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+    .school-header { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 13px; border-radius: 12px; }
+    .school-logo-box {
+      width: 54px; height: 54px; border-radius: 11px; background: #fff; padding: 4px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+    }
+    .school-logo-box img, .school-logo-box svg { width: 100%; height: 100%; object-fit: contain; }
+    .school-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .school-phone-row { display: flex; justify-content: flex-end; margin-bottom: 1px; }
+    .school-phone-pill { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; padding: 1px 7px; border-radius: 999px; }
+    .school-main { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; line-height: 1.08; }
+    .school-sub { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; line-height: 1.22; }
+    .school-place { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; opacity: 0.88; }
+
+    /* ============================================================
+       POSTER 1: CONGRATULATION (24 RESTRUCTURED DESIGNS)
+       ============================================================ */
+    .poster-congrats {
+      width: 100%; height: 100%; position: relative;
+      --cg-accent: #fbbf24; --cg-text: #ffffff;
+      --cg-card: rgba(7, 22, 12, 0.74); --cg-card-border: 1px solid rgba(255,255,255,0.2);
+      --cg-pill-bg: #fbbf24; --cg-pill-tx: #291002;
+    }
+
+    .cg-grid {
+      position: relative; z-index: 5; width: 100%; height: 100%; padding: 22px 24px;
+      display: grid; gap: 10px; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto;
+      grid-template-areas: "event event" "head head" "details portrait" "school school";
+    }
+
+    .cg-area-school   { grid-area: school; z-index: 12; }
+    .cg-area-event    { grid-area: event; z-index: 8; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--cg-card); border: var(--cg-card-border); }
+    .cg-area-head     { grid-area: head; z-index: 8; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+    .cg-area-details  { grid-area: details; z-index: 9; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 16px; border-radius: 16px; background: var(--cg-card); border: var(--cg-card-border); }
+    .cg-area-portrait { grid-area: portrait; z-index: 6; position: relative; display: flex; align-items: center; justify-content: center; }
+
+    .cg-ev-logo { width: 52px; height: 58px; border-radius: 9px; background: #fff; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .cg-ev-logo.photo-mode { width: 76px; height: 56px; padding: 0; border: 2px solid #fff; }
+    .cg-ev-logo img, .cg-ev-logo svg { width: 100%; height: 100%; object-fit: contain; }
+    .cg-ev-logo.photo-mode img { object-fit: cover; }
+
+    .cg-ev-text { text-align: center; color: var(--cg-text); }
+    .cg-ev-super { font-size: 11px; font-weight: 700; opacity: 0.9; }
+    .cg-ev-title { font-family: 'Anek Malayalam', 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; line-height: 1.08; }
+    .cg-ev-meta { font-size: 11px; font-weight: 600; opacity: 0.86; margin-top: 2px; }
+
+    .cg-headline { font-family: 'Anek Malayalam', 'Plus Jakarta Sans', sans-serif; font-size: 38px; font-weight: 800; line-height: 1.08; color: var(--cg-accent); text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
+    .cg-cat-pill { font-size: 13px; font-weight: 800; padding: 6px 13px; border-radius: 999px; background: var(--cg-pill-bg); color: var(--cg-pill-tx); line-height: 1.25; }
+    .cg-rank-row { display: flex; align-items: baseline; gap: 8px; }
+    .cg-rank-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 58px; font-weight: 800; line-height: 0.88; color: var(--cg-accent); }
+    .cg-rank-suf { font-size: 20px; font-weight: 800; vertical-align: super; color: var(--cg-accent); }
+    .cg-grade-col { display: flex; flex-direction: column; line-height: 1.04; color: var(--cg-text); }
+    .cg-with { font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; color: var(--cg-accent); }
+    .cg-grade { font-size: 21px; font-weight: 800; }
+    .cg-student-name { font-family: 'Anek Malayalam', 'Plus Jakarta Sans', sans-serif; font-size: 29px; font-weight: 800; line-height: 1.12; color: var(--cg-text); }
+    .cg-wish { font-size: 15.5px; font-weight: 700; color: var(--cg-text); opacity: 0.92; }
+
+    .cg-portrait-box {
+      width: 100%; height: 100%; min-height: 205px; position: relative; overflow: hidden;
+      border-radius: 150px 150px 18px 18px; border: 3px solid var(--cg-accent);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35); background: rgba(0,0,0,0.2);
+    }
+    .cg-portrait-box img { position: absolute; top: 50%; left: 50%; max-width: none; }
+    .cg-portrait-box.blended-edges { border: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; transform: none !important; }
+
+    /* TROPHY RIGHT SIDE */
+    .cg-trophy-right { position: absolute; right: 12px; bottom: 10px; width: 86px; height: 94px; z-index: 15; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.48)); pointer-events: none; }
+
+    /* CG 1..24 */
+    .poster-congrats[data-layout="cg-1"] .cg-grid { grid-template-columns: 1.05fr 0.95fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "event event" "head head" "details portrait" "school school"; }
+
+    .poster-congrats[data-layout="cg-2"] { --cg-accent: #fde047; --cg-card: rgba(13, 35, 74, 0.78); --cg-pill-bg: #38bdf8; --cg-pill-tx: #082f49; }
+    .poster-congrats[data-layout="cg-2"] .cg-grid { grid-template-columns: 1fr; grid-template-rows: auto auto 245px 1fr auto; grid-template-areas: "school" "head" "portrait" "details" "event"; gap: 8px; }
+    .poster-congrats[data-layout="cg-2"] .cg-portrait-box { width: 242px; height: 242px; border-radius: 50%; border-width: 5px; }
+    .poster-congrats[data-layout="cg-2"] .cg-area-details { align-items: center; text-align: center; padding: 12px 18px; }
+    .poster-congrats[data-layout="cg-2"] .cg-headline { font-size: 33px; }
+    .poster-congrats[data-layout="cg-2"] .cg-trophy-right { right: 20px; bottom: 86px; }
+
+    .poster-congrats[data-layout="cg-3"] { --cg-accent: #fcd34d; --cg-card: rgba(68, 10, 22, 0.88); --cg-pill-bg: #fef08a; --cg-pill-tx: #450a0a; }
+    .poster-congrats[data-layout="cg-3"] .cg-grid { padding: 0; gap: 0; grid-template-columns: 248px 1fr; grid-template-rows: auto auto 1fr; grid-template-areas: "event school" "details head" "details portrait"; }
+    .poster-congrats[data-layout="cg-3"] .cg-area-event { border-radius: 0; border: none; border-right: 3px solid var(--cg-accent); flex-direction: column; padding: 20px 14px 12px; background: rgba(45,6,14,0.92); }
+    .poster-congrats[data-layout="cg-3"] .cg-ev-title { font-size: 19px; }
+    .poster-congrats[data-layout="cg-3"] .cg-area-details { border-radius: 0; border: none; border-right: 3px solid var(--cg-accent); padding: 18px 18px 26px; justify-content: center; gap: 12px; }
+    .poster-congrats[data-layout="cg-3"] .cg-area-school { padding: 16px 16px 6px; }
+    .poster-congrats[data-layout="cg-3"] .cg-area-head { margin: 4px 16px 8px; padding: 8px 12px; border-radius: 12px; background: rgba(252,211,77,0.18); border: 1px solid rgba(252,211,77,0.4); }
+    .poster-congrats[data-layout="cg-3"] .cg-headline { font-size: 29px; }
+    .poster-congrats[data-layout="cg-3"] .cg-area-portrait { padding: 4px 18px 18px; }
+    .poster-congrats[data-layout="cg-3"] .cg-portrait-box { border-radius: 20px; }
+
+    .poster-congrats[data-layout="cg-4"] { --cg-accent: #0f2c59; --cg-text: #0f172a; --cg-card: rgba(255,255,255,0.88); --cg-card-border: 1.5px solid #cbd5e1; --cg-pill-bg: #b45309; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-4"] .cg-grid { grid-template-columns: 1fr 1.05fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "details portrait" "event event"; }
+    .poster-congrats[data-layout="cg-4"] .cg-headline { font-family: 'Playfair Display', 'Anek Malayalam', serif; font-size: 42px; text-shadow: none; }
+    .poster-congrats[data-layout="cg-4"] .cg-portrait-box { border-radius: 8px; border: 5px solid #fff; }
+    .poster-congrats[data-layout="cg-4"] .cg-area-details { border-left: 5px solid #b45309; border-radius: 8px; }
+
+    .poster-congrats[data-layout="cg-5"] { --cg-accent: #a3e635; --cg-text: #fff; --cg-card: transparent; --cg-card-border: none; --cg-pill-bg: #a3e635; --cg-pill-tx: #0f172a; }
+    .poster-congrats[data-layout="cg-5"] .cg-grid { padding: 20px 22px; gap: 8px; grid-template-columns: 1fr; grid-template-rows: auto auto 295px 1fr auto; grid-template-areas: "school" "head" "portrait" "details" "event"; }
+    .poster-congrats[data-layout="cg-5"] .cg-area-head { background: rgba(163,230,53,0.95); padding: 8px 16px; border-radius: 12px; }
+    .poster-congrats[data-layout="cg-5"] .cg-headline { color: #0f172a; text-shadow: none; font-size: 33px; }
+    .poster-congrats[data-layout="cg-5"] .cg-area-portrait { margin: -12px 0 -16px; }
+    .poster-congrats[data-layout="cg-5"] .cg-portrait-box { width: 310px; height: 310px; }
+    .poster-congrats[data-layout="cg-5"] .cg-area-details { background: rgba(15,23,42,0.58); border: 1px solid rgba(163,230,53,0.35); align-items: center; text-align: center; padding: 10px 16px; }
+    .poster-congrats[data-layout="cg-5"] .cg-area-event { background: rgba(15,23,42,0.74); border: 1px solid rgba(255,255,255,0.16); }
+    .poster-congrats[data-layout="cg-5"] .cg-trophy-right { right: 20px; bottom: 92px; }
+
+    .poster-congrats[data-layout="cg-6"] { --cg-accent: #9f1239; --cg-text: #1f2937; --cg-card: rgba(255,251,247,0.92); --cg-card-border: 1px solid #fecdd3; --cg-pill-bg: #9f1239; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-6"] .cg-grid { padding: 26px; grid-template-columns: 1fr 1.05fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head portrait" "details portrait" "event event"; }
+    .poster-congrats[data-layout="cg-6"] .cg-portrait-box { border-radius: 6px; border: 10px solid #fff; border-bottom-width: 30px; transform: rotate(2deg); }
+    .poster-congrats[data-layout="cg-6"] .cg-headline { font-family: 'Playfair Display', 'Anek Malayalam', serif; font-size: 34px; text-align: left; text-shadow: none; }
+
+    .poster-congrats[data-layout="cg-7"] { --cg-accent: #facc15; --cg-card: rgba(24,24,27,0.82); --cg-card-border: 1.5px solid rgba(250,204,21,0.45); --cg-pill-bg: #facc15; --cg-pill-tx: #18181b; }
+    .poster-congrats[data-layout="cg-7"] .cg-grid { padding: 24px; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "portrait details" "event event"; }
+    .poster-congrats[data-layout="cg-7"] .cg-portrait-box { border-radius: 140px 140px 12px 12px; border-width: 4px; }
+    .poster-congrats[data-layout="cg-7"] .cg-area-details { align-items: flex-end; text-align: right; }
+    .poster-congrats[data-layout="cg-7"] .cg-trophy-right { right: 18px; bottom: 92px; }
+
+    .poster-congrats[data-layout="cg-8"] { --cg-accent: #fb923c; --cg-card: rgba(255,255,255,0.92); --cg-text: #1e293b; --cg-pill-bg: #ea580c; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-8"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; grid-template-areas: "school school" "event event" "head head" "details portrait"; }
+    .poster-congrats[data-layout="cg-8"] .cg-area-event { background: rgba(15,23,42,0.84); color: #fff; }
+    .poster-congrats[data-layout="cg-8"] .cg-area-event .cg-ev-text { color: #fff; }
+    .poster-congrats[data-layout="cg-8"] .cg-headline { color: #fff; text-shadow: 0 3px 12px rgba(0,0,0,0.65); }
+    .poster-congrats[data-layout="cg-8"] .cg-portrait-box { border-radius: 22px; border: 4px solid #fff; }
+
+    .poster-congrats[data-layout="cg-9"] { --cg-accent: #2dd4bf; --cg-card: rgba(4,47,46,0.82); --cg-card-border: 2px solid #2dd4bf; --cg-pill-bg: #2dd4bf; --cg-pill-tx: #042f2e; }
+    .poster-congrats[data-layout="cg-9"] .cg-grid { grid-template-columns: 0.95fr 1.05fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "head event" "portrait details" "portrait details" "school school"; }
+    .poster-congrats[data-layout="cg-9"] .cg-area-head { text-align: left; }
+    .poster-congrats[data-layout="cg-9"] .cg-headline { font-size: 32px; }
+    .poster-congrats[data-layout="cg-9"] .cg-portrait-box { border-radius: 12px; border: 3px solid #2dd4bf; }
+
+    .poster-congrats[data-layout="cg-10"] { --cg-accent: #92400e; --cg-text: #451a03; --cg-card: rgba(255,251,235,0.90); --cg-card-border: 2px double #b45309; --cg-pill-bg: #7c2d12; --cg-pill-tx: #fef3c7; }
+    .poster-congrats[data-layout="cg-10"] .cg-grid { padding: 26px; grid-template-columns: 1fr; grid-template-rows: auto auto 240px 1fr; grid-template-areas: "school" "head" "portrait" "details"; }
+    .poster-congrats[data-layout="cg-10"] .cg-area-event { display: none; }
+    .poster-congrats[data-layout="cg-10"] .cg-portrait-box { width: 220px; height: 240px; border-radius: 120px 120px 12px 12px; border: 4px solid #b45309; }
+    .poster-congrats[data-layout="cg-10"] .cg-area-details { align-items: center; text-align: center; }
+    .poster-congrats[data-layout="cg-10"] .cg-headline { font-family: 'Cormorant Garamond', 'Anek Malayalam', serif; font-size: 38px; text-shadow: none; }
+    .poster-congrats[data-layout="cg-10"] .cg-trophy-right { right: 20px; bottom: 20px; }
+
+    .poster-congrats[data-layout="cg-11"] { --cg-accent: #1e293b; --cg-text: #111827; --cg-card: rgba(255,255,255,0.92); --cg-card-border: 2px solid #111827; --cg-pill-bg: #111827; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-11"] .cg-grid { grid-template-columns: 1.1fr 0.9fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "details portrait" "event portrait"; }
+    .poster-congrats[data-layout="cg-11"] .cg-area-head { border-top: 3px solid #111827; border-bottom: 3px solid #111827; padding: 8px 0; background: rgba(255,255,255,0.9); }
+    .poster-congrats[data-layout="cg-11"] .cg-headline { font-family: 'Playfair Display', 'Anek Malayalam', serif; text-shadow: none; font-size: 36px; }
+    .poster-congrats[data-layout="cg-11"] .cg-portrait-box { border-radius: 4px; border: 2px solid #111827; }
+    .poster-congrats[data-layout="cg-11"] .cg-area-details { border-radius: 4px; }
+
+    .poster-congrats[data-layout="cg-12"] { --cg-accent: #f472b6; --cg-card: rgba(46,16,101,0.80); --cg-card-border: 1.5px solid rgba(244,114,182,0.45); --cg-pill-bg: #f472b6; --cg-pill-tx: #2e1065; }
+    .poster-congrats[data-layout="cg-12"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr auto; grid-template-areas: "school school" "head portrait" "details portrait" "event event"; gap: 12px; }
+    .poster-congrats[data-layout="cg-12"] .cg-area-head { background: var(--cg-card); border: var(--cg-card-border); border-radius: 16px; padding: 14px; text-align: left; }
+    .poster-congrats[data-layout="cg-12"] .cg-headline { font-size: 31px; }
+    .poster-congrats[data-layout="cg-12"] .cg-portrait-box { border-radius: 18px; }
+
+    .poster-congrats[data-layout="cg-13"] { --cg-accent: #fde047; --cg-text: #fff; --cg-card: transparent; --cg-card-border: none; --cg-pill-bg: #fde047; --cg-pill-tx: #1e293b; }
+    .poster-congrats[data-layout="cg-13"] .cg-grid { grid-template-columns: 1.02fr 0.98fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "event event" "head head" "details portrait" "school school"; }
+    .poster-congrats[data-layout="cg-13"] .cg-area-event { background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.16); }
+    .poster-congrats[data-layout="cg-13"] .cg-area-details { background: transparent; border: none; padding: 10px 6px; text-shadow: 0 3px 14px rgba(0,0,0,0.85); }
+    .poster-congrats[data-layout="cg-13"] .cg-area-portrait { margin: -24px -26px -18px -40px; }
+
+    .poster-congrats[data-layout="cg-14"] { --cg-accent: #fbbf24; --cg-card: rgba(17,24,39,0.84); --cg-pill-bg: #f59e0b; --cg-pill-tx: #111827; }
+    .poster-congrats[data-layout="cg-14"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 270px auto 1fr; grid-template-areas: "school school" "event portrait" "head head" "details details"; }
+    .poster-congrats[data-layout="cg-14"] .cg-area-event { flex-direction: column; }
+    .poster-congrats[data-layout="cg-14"] .cg-area-head { background: #f59e0b; border-radius: 10px; padding: 8px 14px; transform: rotate(-1.2deg); }
+    .poster-congrats[data-layout="cg-14"] .cg-headline { color: #111827; text-shadow: none; font-size: 34px; }
+    .poster-congrats[data-layout="cg-14"] .cg-area-details { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .poster-congrats[data-layout="cg-14"] .cg-portrait-box { border-radius: 22px; }
+
+    .poster-congrats[data-layout="cg-15"] { --cg-accent: #38bdf8; --cg-card: rgba(12,74,110,0.84); --cg-pill-bg: #38bdf8; --cg-pill-tx: #082f49; }
+    .poster-congrats[data-layout="cg-15"] .cg-grid { grid-template-columns: 260px 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "portrait head" "portrait details" "event event"; }
+    .poster-congrats[data-layout="cg-15"] .cg-portrait-box { width: 246px; height: 246px; border-radius: 50%; border-width: 5px; }
+    .poster-congrats[data-layout="cg-15"] .cg-area-head { text-align: left; }
+    .poster-congrats[data-layout="cg-15"] .cg-headline { font-size: 31px; }
+    .poster-congrats[data-layout="cg-15"] .cg-trophy-right { right: 18px; bottom: 88px; }
+
+    .poster-congrats[data-layout="cg-16"] { --cg-accent: #0f2c59; --cg-text: #0f172a; --cg-card: rgba(255,255,255,0.94); --cg-card-border: 1.5px solid #e2e8f0; --cg-pill-bg: #0f2c59; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-16"] .cg-grid { padding: 30px; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "portrait details" "event event"; }
+    .poster-congrats[data-layout="cg-16"] .cg-portrait-box { border-radius: 12px; border: 6px solid #fff; }
+    .poster-congrats[data-layout="cg-16"] .cg-headline { font-size: 36px; text-shadow: none; }
+    .poster-congrats[data-layout="cg-16"] .cg-trophy-right { right: 20px; bottom: 92px; }
+
+    .poster-congrats[data-layout="cg-17"] { --cg-accent: #fde047; --cg-card: rgba(15,23,42,0.78); --cg-pill-bg: #fde047; --cg-pill-tx: #0f172a; }
+    .poster-congrats[data-layout="cg-17"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "school school" "head portrait" "details details" "event event"; }
+    .poster-congrats[data-layout="cg-17"] .cg-area-head { text-align: left; }
+    .poster-congrats[data-layout="cg-17"] .cg-headline { font-size: 34px; }
+    .poster-congrats[data-layout="cg-17"] .cg-area-details { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .poster-congrats[data-layout="cg-17"] .cg-trophy-right { right: 16px; bottom: 185px; }
+
+    .poster-congrats[data-layout="cg-18"] { --cg-accent: #6ee7b7; --cg-card: rgba(6,78,59,0.84); --cg-pill-bg: #6ee7b7; --cg-pill-tx: #022c22; }
+    .poster-congrats[data-layout="cg-18"] .cg-grid { padding: 0; gap: 0; grid-template-columns: 1fr 270px; grid-template-rows: auto auto 1fr; grid-template-areas: "school portrait" "head portrait" "details event"; }
+    .poster-congrats[data-layout="cg-18"] .cg-area-school { padding: 18px 16px 6px; }
+    .poster-congrats[data-layout="cg-18"] .cg-area-head { padding: 6px 18px; text-align: left; }
+    .poster-congrats[data-layout="cg-18"] .cg-headline { font-size: 31px; }
+    .poster-congrats[data-layout="cg-18"] .cg-area-details { margin: 8px 16px 18px; }
+    .poster-congrats[data-layout="cg-18"] .cg-area-portrait { padding: 18px 18px 10px 4px; }
+    .poster-congrats[data-layout="cg-18"] .cg-portrait-box { border-radius: 20px; }
+    .poster-congrats[data-layout="cg-18"] .cg-area-event { margin: 4px 18px 18px 4px; flex-direction: column; }
+
+    .poster-congrats[data-layout="cg-19"] { --cg-accent: #b45309; --cg-text: #451a03; --cg-card: rgba(255,251,235,0.93); --cg-card-border: 2px solid #d97706; --cg-pill-bg: #92400e; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-19"] .cg-grid { padding: 28px; grid-template-columns: 1.1fr 0.9fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "event event" "head portrait" "details portrait"; }
+    .poster-congrats[data-layout="cg-19"] .cg-area-head { background: var(--cg-card); border: var(--cg-card-border); border-radius: 12px; padding: 10px; }
+    .poster-congrats[data-layout="cg-19"] .cg-headline { font-family: 'Cormorant Garamond', 'Anek Malayalam', serif; font-size: 34px; text-shadow: none; }
+    .poster-congrats[data-layout="cg-19"] .cg-portrait-box { border-radius: 14px; border: 4px solid #b45309; }
+
+    .poster-congrats[data-layout="cg-20"] { --cg-accent: #fed7aa; --cg-card: transparent; --cg-card-border: none; --cg-pill-bg: #fb923c; --cg-pill-tx: #431407; }
+    .poster-congrats[data-layout="cg-20"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "details portrait" "event event"; }
+    .poster-congrats[data-layout="cg-20"] .cg-area-details { text-shadow: 0 3px 12px rgba(0,0,0,0.75); }
+    .poster-congrats[data-layout="cg-20"] .cg-area-event { background: rgba(67,20,7,0.65); border: 1px solid rgba(254,215,170,0.3); }
+
+    .poster-congrats[data-layout="cg-21"] { --cg-accent: #f43f5e; --cg-card: rgba(15,23,42,0.88); --cg-pill-bg: #f43f5e; --cg-pill-tx: #fff; }
+    .poster-congrats[data-layout="cg-21"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 255px auto 1fr; grid-template-areas: "school school" "portrait portrait" "head head" "details event"; }
+    .poster-congrats[data-layout="cg-21"] .cg-portrait-box { border-radius: 22px; }
+    .poster-congrats[data-layout="cg-21"] .cg-headline { font-size: 34px; }
+    .poster-congrats[data-layout="cg-21"] .cg-area-event { flex-direction: column; }
+
+    .poster-congrats[data-layout="cg-22"] { --cg-accent: #f9a8d4; --cg-card: rgba(49,46,129,0.82); --cg-pill-bg: #f9a8d4; --cg-pill-tx: #312e81; }
+    .poster-congrats[data-layout="cg-22"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "event event" "school school" "details portrait" "head head"; }
+    .poster-congrats[data-layout="cg-22"] .cg-portrait-box { border-radius: 50%; width: 250px; height: 250px; border-width: 4px; }
+    .poster-congrats[data-layout="cg-22"] .cg-headline { font-size: 36px; }
+    .poster-congrats[data-layout="cg-22"] .cg-trophy-right { right: 16px; bottom: 72px; }
+
+    .poster-congrats[data-layout="cg-23"] { --cg-accent: #facc15; --cg-card: rgba(24,24,27,0.88); --cg-card-border: 2px solid #facc15; --cg-pill-bg: #facc15; --cg-pill-tx: #18181b; }
+    .poster-congrats[data-layout="cg-23"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "portrait details" "event event"; }
+    .poster-congrats[data-layout="cg-23"] .cg-area-head { background: #facc15; padding: 8px; border-radius: 6px; }
+    .poster-congrats[data-layout="cg-23"] .cg-headline { color: #18181b; text-shadow: none; font-size: 36px; }
+    .poster-congrats[data-layout="cg-23"] .cg-portrait-box { border-radius: 6px; }
+
+    .poster-congrats[data-layout="cg-24"] { --cg-accent: #ffffff; --cg-card: rgba(0,0,0,0.45); --cg-pill-bg: #ffffff; --cg-pill-tx: #0f2c59; }
+    .poster-congrats[data-layout="cg-24"] .cg-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "school school" "head head" "details portrait" "event event"; }
+    .poster-congrats[data-layout="cg-24"] .cg-area-details { border-radius: 24px; }
+
+    /* ============================================================
+       POSTER 2: EVENT ANNOUNCING (24 RESTRUCTURED DESIGNS)
+       ============================================================ */
+    .poster-event {
+      width: 100%; height: 100%; position: relative;
+      --ev-accent: #0f2c59; --ev-title: #111827; --ev-text: #1f2937;
+      --ev-card: rgba(255,255,255,0.88); --ev-cell: #f1f5f9;
+      --ev-pill-bg: #0f2c59; --ev-pill-tx: #ffffff; --ev-border: 1px solid rgba(15,23,42,0.12);
+    }
+
+    .ev-grid {
+      position: relative; z-index: 5; width: 100%; height: 100%; padding: 22px 24px;
+      display: grid; gap: 12px; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 130px 1fr;
+      grid-template-areas: "school school" "hero hero" "campus campus" "details details";
+    }
+
+    .ev-area-school  { grid-area: school; z-index: 12; }
+    .ev-area-hero    { grid-area: hero; z-index: 8; background: var(--ev-card); border: var(--ev-border); border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+    .ev-area-campus  { grid-area: campus; z-index: 6; position: relative; border-radius: 14px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 8px 22px rgba(0,0,0,0.16); min-height: 98px; }
+    .ev-area-campus img { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: none; }
+    .ev-area-details { grid-area: details; z-index: 8; background: var(--ev-card); border: var(--ev-border); border-radius: 16px; padding: 13px 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-content: center; }
+
+    .ev-hero-head-block { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+    .ev-logo-slot { width: 56px; height: 56px; border-radius: 12px; background: #fff; padding: 4px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.14); flex-shrink: 0; overflow: hidden; }
+    .ev-logo-slot.photo-mode { padding: 0; border: 2px solid #fff; }
+    .ev-logo-slot img, .ev-logo-slot svg { width: 100%; height: 100%; object-fit: contain; }
+    .ev-logo-slot.photo-mode img { object-fit: cover; }
+
+    .ev-pill { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: var(--ev-pill-bg); color: var(--ev-pill-tx); display: inline-block; }
+    .ev-title { font-family: 'Plus Jakarta Sans', 'Anek Malayalam', sans-serif; font-size: 36px; font-weight: 800; line-height: 1.03; color: var(--ev-title); }
+    .ev-sub { font-size: 13px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--ev-accent); }
+    .ev-desc { font-size: 12.5px; font-weight: 500; line-height: 1.42; color: var(--ev-text); max-width: 460px; }
+
+    .ev-cell { background: var(--ev-cell); padding: 8px 10px; border-radius: 10px; display: flex; flex-direction: column; gap: 2px; }
+    .ev-cell-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ev-accent); }
+    .ev-cell-val { font-size: 12px; font-weight: 600; line-height: 1.34; color: var(--ev-text); white-space: pre-line; }
+
+    /* EV 1..24 */
+    .poster-event[data-layout="ev-1"] .ev-area-hero { align-items: flex-start; text-align: left; }
+    .poster-event[data-layout="ev-1"] .ev-hero-head-block { align-items: flex-start; }
+
+    .poster-event[data-layout="ev-2"] { --ev-accent: #1d70b8; --ev-card: rgba(253,245,228,0.90); --ev-cell: rgba(255,255,255,0.72); --ev-pill-bg: #b45309; }
+    .poster-event[data-layout="ev-2"] .ev-area-campus { border-radius: 90px 90px 14px 14px; }
+    .poster-event[data-layout="ev-2"] .ev-area-details { border-radius: 130px 130px 14px 14px; padding: 20px 26px 14px; }
+
+    .poster-event[data-layout="ev-3"] { --ev-accent: #0f766e; --ev-title: #042f2e; --ev-cell: rgba(255,255,255,0.14); --ev-pill-bg: #2dd4bf; --ev-pill-tx: #042f2e; }
+    .poster-event[data-layout="ev-3"] .ev-grid { padding: 20px 22px; gap: 12px; grid-template-columns: 1fr 228px; grid-template-rows: auto 1fr 160px; grid-template-areas: "school school" "hero details" "campus details"; }
+    .poster-event[data-layout="ev-3"] .ev-area-details { background: rgba(4,47,46,0.92); border: 2px solid #2dd4bf; grid-template-columns: 1fr; padding: 15px 13px; align-content: center; gap: 10px; }
+    .poster-event[data-layout="ev-3"] .ev-cell-lbl { color: #5eead4; }
+    .poster-event[data-layout="ev-3"] .ev-cell-val { color: #f0fdfa; }
+    .poster-event[data-layout="ev-3"] .ev-title { font-size: 30px; }
+
+    .poster-event[data-layout="ev-4"] { --ev-accent: #92400e; --ev-title: #451a03; --ev-card: rgba(255,251,235,0.92); --ev-cell: #fef3c7; --ev-pill-bg: #92400e; }
+    .poster-event[data-layout="ev-4"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr 112px auto; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-4"] .ev-area-details { border-top: 3px dashed #b45309; border-radius: 0 0 18px 18px; }
+    .poster-event[data-layout="ev-4"] .ev-area-hero { border-radius: 18px 18px 0 0; border-bottom: 3px dashed #b45309; }
+
+    .poster-event[data-layout="ev-5"] { --ev-accent: #6d28d9; --ev-title: #fff; --ev-text: #f3e8ff; --ev-card: rgba(76,29,149,0.84); --ev-cell: rgba(255,255,255,0.92); --ev-pill-bg: #fde047; --ev-pill-tx: #4c1d95; }
+    .poster-event[data-layout="ev-5"] .ev-grid { padding: 20px 0; gap: 14px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school" "hero" "details"; }
+    .poster-event[data-layout="ev-5"] .ev-area-school { padding: 0 22px; }
+    .poster-event[data-layout="ev-5"] .ev-area-campus { display: none; }
+    .poster-event[data-layout="ev-5"] .ev-area-hero { border-radius: 0; border-left: none; border-right: none; border-top: 3px solid #fde047; border-bottom: 3px solid #fde047; padding: 24px 26px; }
+    .poster-event[data-layout="ev-5"] .ev-title { font-family: 'Playfair Display', 'Anek Malayalam', serif; font-size: 42px; color: #fff; }
+    .poster-event[data-layout="ev-5"] .ev-sub { color: #fde047; }
+    .poster-event[data-layout="ev-5"] .ev-area-details { margin: 0 22px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); }
+    .poster-event[data-layout="ev-5"] .ev-cell-lbl { color: #6d28d9; }
+    .poster-event[data-layout="ev-5"] .ev-cell-val { color: #1e1b4b; }
+
+    .poster-event[data-layout="ev-6"] { --ev-accent: #be123c; --ev-title: #881337; --ev-card: rgba(255,255,255,0.90); --ev-cell: #ffe4e6; --ev-pill-bg: #be123c; }
+    .poster-event[data-layout="ev-6"] .ev-grid { grid-template-columns: 1.05fr 0.95fr; grid-template-rows: auto 1fr 1fr; grid-template-areas: "school school" "hero details" "campus details"; }
+    .poster-event[data-layout="ev-6"] .ev-area-details { grid-template-columns: 1fr; }
+    .poster-event[data-layout="ev-6"] .ev-title { font-size: 29px; }
+
+    .poster-event[data-layout="ev-7"] { --ev-accent: #111827; --ev-title: #111827; --ev-card: rgba(255,255,255,0.82); --ev-cell: transparent; --ev-pill-bg: #111827; --ev-border: none; }
+    .poster-event[data-layout="ev-7"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school" "hero" "details"; }
+    .poster-event[data-layout="ev-7"] .ev-area-campus { display: none; }
+    .poster-event[data-layout="ev-7"] .ev-title { font-size: 46px; }
+    .poster-event[data-layout="ev-7"] .ev-area-details { border-top: 2px solid #111827; border-radius: 0; }
+    .poster-event[data-layout="ev-7"] .ev-cell { border-left: 2px solid #cbd5e1; border-radius: 0; padding: 4px 12px; }
+
+    .poster-event[data-layout="ev-8"] { --ev-accent: #0369a1; --ev-title: #0c4a6e; --ev-card: rgba(255,255,255,0.94); --ev-cell: #e0f2fe; --ev-pill-bg: #0284c7; }
+    .poster-event[data-layout="ev-8"] .ev-grid { padding: 18px 0 0; gap: 10px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "school" "campus" "hero" "details"; }
+    .poster-event[data-layout="ev-8"] .ev-area-school { padding: 0 22px; }
+    .poster-event[data-layout="ev-8"] .ev-area-campus { margin: 0 22px; }
+    .poster-event[data-layout="ev-8"] .ev-area-hero { border-radius: 28px 28px 0 0; margin-bottom: -12px; border: none; }
+    .poster-event[data-layout="ev-8"] .ev-area-details { border-radius: 0; border: none; padding: 14px 24px 22px; }
+
+    .poster-event[data-layout="ev-9"] { --ev-accent: #c2410c; --ev-title: #7c2d12; --ev-card: rgba(255,247,237,0.92); --ev-cell: #ffedd5; --ev-pill-bg: #c2410c; }
+    .poster-event[data-layout="ev-9"] .ev-grid { grid-template-columns: 0.95fr 1.05fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school school" "campus hero" "details details"; }
+    .poster-event[data-layout="ev-9"] .ev-area-campus { transform: rotate(-1.5deg); min-height: 225px; }
+    .poster-event[data-layout="ev-9"] .ev-title { font-size: 29px; }
+
+    .poster-event[data-layout="ev-10"] { --ev-accent: #15803d; --ev-title: #14532d; --ev-card: rgba(240,253,244,0.92); --ev-cell: #dcfce7; --ev-pill-bg: #15803d; }
+    .poster-event[data-layout="ev-10"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 270px 100px 1fr; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-10"] .ev-area-hero { width: 270px; height: 270px; border-radius: 50%; margin: 0 auto; padding: 16px; border: 4px solid #15803d; }
+    .poster-event[data-layout="ev-10"] .ev-title { font-size: 23px; }
+    .poster-event[data-layout="ev-10"] .ev-desc { font-size: 10px; }
+
+    .poster-event[data-layout="ev-11"] { --ev-accent: #fde047; --ev-title: #fff; --ev-text: #e2e8f0; --ev-card: rgba(15,23,42,0.82); --ev-cell: rgba(255,255,255,0.08); --ev-pill-bg: #facc15; --ev-pill-tx: #0f172a; --ev-border: 1.5px solid rgba(250,204,21,0.4); }
+    .poster-event[data-layout="ev-11"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr 118px auto; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-11"] .ev-title { font-family: 'Playfair Display', 'Anek Malayalam', serif; font-size: 40px; color: #fde047; }
+
+    .poster-event[data-layout="ev-12"] { --ev-accent: #1e3a8a; --ev-title: #0f172a; --ev-card: rgba(255,255,255,0.93); --ev-cell: #eff6ff; --ev-pill-bg: #1e3a8a; --ev-border: 2px solid #1e3a8a; }
+    .poster-event[data-layout="ev-12"] .ev-grid { grid-template-columns: 0.95fr 1.05fr; grid-template-rows: auto auto 1fr; grid-template-areas: "school school" "hero hero" "campus details"; }
+    .poster-event[data-layout="ev-12"] .ev-area-details { grid-template-columns: 1fr; }
+    .poster-event[data-layout="ev-12"] .ev-area-campus { min-height: 265px; border-color: #1e3a8a; }
+
+    .poster-event[data-layout="ev-13"] { --ev-accent: #7c3aed; --ev-title: #2e1065; --ev-card: rgba(255,255,255,0.91); --ev-cell: rgba(255,255,255,0.16); --ev-pill-bg: #a78bfa; --ev-pill-tx: #2e1065; }
+    .poster-event[data-layout="ev-13"] .ev-grid { grid-template-columns: 225px 1fr; grid-template-rows: auto 1fr 155px; grid-template-areas: "school school" "details hero" "details campus"; }
+    .poster-event[data-layout="ev-13"] .ev-area-details { background: rgba(46,16,101,0.90); border: 2px solid #a78bfa; grid-template-columns: 1fr; }
+    .poster-event[data-layout="ev-13"] .ev-cell-lbl { color: #ddd6fe; }
+    .poster-event[data-layout="ev-13"] .ev-cell-val { color: #fff; }
+
+    .poster-event[data-layout="ev-14"] { --ev-accent: #b45309; --ev-title: #fff; --ev-text: #fef3c7; --ev-card: rgba(120,53,15,0.90); --ev-cell: #fffbeb; --ev-pill-bg: #fde047; --ev-pill-tx: #451a03; }
+    .poster-event[data-layout="ev-14"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; grid-template-areas: "hero" "school" "campus" "details"; }
+    .poster-event[data-layout="ev-14"] .ev-area-details { background: rgba(255,251,235,0.94); }
+    .poster-event[data-layout="ev-14"] .ev-cell-lbl { color: #b45309; }
+    .poster-event[data-layout="ev-14"] .ev-cell-val { color: #451a03; }
+
+    .poster-event[data-layout="ev-15"] { --ev-accent: #0e7490; --ev-title: #164e63; --ev-card: rgba(236,254,255,0.92); --ev-cell: #cffafe; --ev-pill-bg: #0e7490; }
+    .poster-event[data-layout="ev-15"] .ev-grid { grid-template-columns: 1.05fr 0.95fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school school" "hero campus" "details details"; }
+    .poster-event[data-layout="ev-15"] .ev-area-campus { min-height: 225px; transform: rotate(1.5deg); }
+    .poster-event[data-layout="ev-15"] .ev-title { font-size: 29px; }
+
+    .poster-event[data-layout="ev-16"] { --ev-accent: #18181b; --ev-title: #09090b; --ev-card: rgba(255,255,255,0.72); --ev-cell: rgba(255,255,255,0.88); --ev-pill-bg: #09090b; --ev-border: none; }
+    .poster-event[data-layout="ev-16"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school" "hero" "details"; }
+    .poster-event[data-layout="ev-16"] .ev-area-campus { display: none; }
+    .poster-event[data-layout="ev-16"] .ev-title { font-size: 52px; }
+
+    .poster-event[data-layout="ev-17"] { --ev-accent: #a7f3d0; --ev-title: #fff; --ev-text: #ecfdf5; --ev-card: rgba(6,78,59,0.84); --ev-cell: rgba(255,255,255,0.12); --ev-pill-bg: #fde047; --ev-pill-tx: #064e3b; --ev-border: 1.5px solid #34d399; }
+    .poster-event[data-layout="ev-17"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto auto 130px 1fr; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-17"] .ev-cell-lbl { color: #fde047; }
+    .poster-event[data-layout="ev-17"] .ev-cell-val { color: #fff; }
+
+    .poster-event[data-layout="ev-18"] { --ev-accent: #ea580c; --ev-title: #431407; --ev-card: rgba(255,237,213,0.92); --ev-cell: #fff; --ev-pill-bg: #ea580c; }
+    .poster-event[data-layout="ev-18"] .ev-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school school" "hero details" "campus details"; }
+    .poster-event[data-layout="ev-18"] .ev-area-details { grid-template-columns: 1fr; }
+    .poster-event[data-layout="ev-18"] .ev-title { font-size: 29px; }
+
+    .poster-event[data-layout="ev-19"] { --ev-accent: #be185d; --ev-title: #831843; --ev-card: rgba(255,255,255,0.88); --ev-cell: #fce7f3; --ev-pill-bg: #be185d; }
+    .poster-event[data-layout="ev-19"] .ev-grid { padding: 24px 44px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school" "hero" "details"; }
+    .poster-event[data-layout="ev-19"] .ev-area-campus { display: none; }
+    .poster-event[data-layout="ev-19"] .ev-area-hero, .poster-event[data-layout="ev-19"] .ev-area-details { border-radius: 26px; }
+
+    .poster-event[data-layout="ev-20"] { --ev-accent: #1e40af; --ev-title: #fff; --ev-text: #dbeafe; --ev-card: rgba(15,23,42,0.86); --ev-cell: #eff6ff; --ev-pill-bg: #38bdf8; --ev-pill-tx: #0f172a; }
+    .poster-event[data-layout="ev-20"] .ev-grid { padding: 0; gap: 0; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "school" "hero" "details"; }
+    .poster-event[data-layout="ev-20"] .ev-area-school { padding: 18px 22px 6px; }
+    .poster-event[data-layout="ev-20"] .ev-area-campus { display: none; }
+    .poster-event[data-layout="ev-20"] .ev-area-hero { border-radius: 0; border: none; background: rgba(15,23,42,0.72); }
+    .poster-event[data-layout="ev-20"] .ev-area-details { border-radius: 0; border: none; background: #fff; padding: 20px 24px; }
+    .poster-event[data-layout="ev-20"] .ev-cell-lbl { color: #1e40af; }
+    .poster-event[data-layout="ev-20"] .ev-cell-val { color: #0f172a; }
+
+    .poster-event[data-layout="ev-21"] { --ev-accent: #713f12; --ev-title: #422006; --ev-card: rgba(254,252,232,0.92); --ev-cell: #fef9c3; --ev-pill-bg: #713f12; --ev-border: 2px double #a16207; }
+    .poster-event[data-layout="ev-21"] .ev-grid { padding: 28px; grid-template-columns: 1fr; grid-template-rows: auto 1fr 110px auto; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-21"] .ev-title { font-family: 'Cormorant Garamond', 'Anek Malayalam', serif; font-size: 42px; }
+
+    .poster-event[data-layout="ev-22"] { --ev-accent: #22d3ee; --ev-title: #ecfeff; --ev-text: #cffafe; --ev-card: rgba(15,23,42,0.86); --ev-cell: rgba(34,211,238,0.12); --ev-pill-bg: #a3e635; --ev-pill-tx: #0f172a; --ev-border: 2px solid #22d3ee; }
+    .poster-event[data-layout="ev-22"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr 110px auto; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-22"] .ev-cell-lbl { color: #a3e635; }
+    .poster-event[data-layout="ev-22"] .ev-cell-val { color: #fff; }
+
+    .poster-event[data-layout="ev-23"] { --ev-accent: #fde68a; --ev-title: #fff; --ev-text: #ffe4e6; --ev-card: rgba(76,5,25,0.86); --ev-cell: rgba(255,255,255,0.12); --ev-pill-bg: #fde68a; --ev-pill-tx: #4c0519; --ev-border: 1.5px solid #fda4af; }
+    .poster-event[data-layout="ev-23"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr 115px auto; grid-template-areas: "school" "hero" "campus" "details"; }
+    .poster-event[data-layout="ev-23"] .ev-title { font-family: 'Playfair Display', 'Anek Malayalam', serif; font-size: 40px; }
+    .poster-event[data-layout="ev-23"] .ev-cell-lbl { color: #fde68a; }
+    .poster-event[data-layout="ev-23"] .ev-cell-val { color: #fff; }
+
+    .poster-event[data-layout="ev-24"] { --ev-accent: #0f2c59; --ev-title: #0f172a; --ev-card: rgba(255,255,255,0.86); --ev-cell: #f1f5f9; --ev-pill-bg: #0f2c59; }
+    .poster-event[data-layout="ev-24"] .ev-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "school" "campus" "hero" "details"; }
+    .poster-event[data-layout="ev-24"] .ev-area-campus { opacity: 0; pointer-events: none; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); display: flex; align-items: center; justify-content: center; z-index: 99; padding: 14px; }
+    .modal-card { background: #fff; border-radius: 16px; max-width: 420px; width: 100%; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); display: flex; flex-direction: column; gap: 12px; }
+    .modal-card h3 { font-size: 1rem; font-weight: 700; }
+    .modal-card p { font-size: 0.82rem; color: #4b5563; line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
+
+    /* MOBILE & TABLET: STICKY TOP PREVIEW + WHATSAPP BAR + TABS */
+    @media (max-width: 960px) {
+      .studio { display: flex; flex-direction: column; height: calc(100dvh - 48px); overflow: hidden; }
+      .stage-panel { order: 1; flex-shrink: 0; height: auto; padding: 6px 8px; gap: 6px; border-bottom: 1px solid var(--border); background: #eceef2; }
+      .inspector { order: 2; flex: 1; min-height: 0; height: auto; border-right: none; }
+      .floating-bar { padding: 4px 8px; gap: 5px; }
+      .bar-sep, .zoom-ctrl { display: none; }
+      .icon-btn .btn-lbl { display: none; }
+      .icon-btn { width: 32px; padding: 0; }
+      .icon-btn.primary { width: auto; padding: 0 8px; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      html, body { height: auto !important; overflow: visible !important; background: #fff !important; display: block; }
+      .topbar, .inspector, .floating-bar, .modal-backdrop { display: none !important; }
+      .studio { display: block; height: auto !important; overflow: visible !important; }
+      .stage-panel { height: auto !important; padding: 0; background: #fff !important; }
+      .poster-frame-outer { width: 100% !important; height: auto !important; display: flex; justify-content: center; }
+      #poster-canvas { transform: scale(1.12) !important; transform-origin: top center !important; box-shadow: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COMPACT ICON-FIRST TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="topbar-logo"></div>
+      <span class="brand-title">TDTTI Studio</span>
+    </div>
+
+    <div class="segmented">
+      <button class="seg-btn active" data-mode="congrats" title="Congratulation Poster">🏆 <span>Congrats</span></button>
+      <button class="seg-btn" data-mode="event" title="Event Poster">🎉 <span>Event</span></button>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn primary" onclick="exportPoster('png')" title="Download PNG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>PNG</span>
+      </button>
+      <button class="icon-btn" onclick="exportPoster('jpeg')" title="Download JPG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="btn-lbl">JPG</span>
+      </button>
+      <button class="icon-btn" onclick="window.print()" title="Print / Save PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span class="btn-lbl">PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- INSPECTOR: STICKY TABS (DESIGNS | CONTENT | LOGO | SCHOOL) -->
+    <aside class="inspector">
+      <nav class="insp-tabs">
+        <button class="insp-tab active" data-tab="layouts" title="24 Poster Designs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Designs</span>
+        </button>
+        <button class="insp-tab" data-tab="content" title="Edit Poster Content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Content</span>
+        </button>
+        <button class="insp-tab" data-tab="logo" title="Logo & Head Controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Logo</span>
+        </button>
+        <button class="insp-tab" data-tab="school" title="School Header & Background Photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+          <span>School</span>
+        </button>
+      </nav>
+
+      <div class="insp-body">
+        <!-- ================= TAB 1: 24 DESIGNS ================= -->
+        <div id="tab-layouts" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="layouts-cg-wrap" style="display:flex;flex-direction:column;gap:9px;">
+            <span class="group-label"><span>Congratulation Designs</span><span>Scroll ↕</span></span>
+            <div class="layout-grid" id="cg-layout-grid"></div>
+            <div class="ui-card" style="padding:10px;">
+              <div class="switch-row">
+                <div class="switch-meta"><strong>Fade Student Photo All Sides</strong><span>Melts softly into School BG</span></div>
+                <label class="switch"><input type="checkbox" id="cg-soft-blend" /><span class="slider"></span></label>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>Trophy (Right)</label><select id="cg-show-trophy"><option value="1">Show</option><option value="0">Hide</option></select></div>
+                <div class="field"><label>School BG <span id="lbl-bg-opacity">58%</span></label><input type="range" id="inp-bg-opacity" min="15" max="92" value="58" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="layouts-ev-wrap" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+            <span class="group-label"><span>Event Designs</span><span>Scroll ↕</span></span>
+            <div class="layout-grid" id="ev-layout-grid"></div>
+            <div class="ui-card" style="padding:10px;">
+              <div class="field"><label>School BG Visibility <span id="lbl-bg-opacity-ev">58%</span></label><input type="range" id="inp-bg-opacity-ev" min="15" max="92" value="58" /></div>
+            </div>
+          </div>
+
+          <div class="file-row">
+            <div class="file-row-info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <div class="file-row-text"><strong>School Background</strong><span id="photo-status-quick">Default Campus View</span></div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <label class="mini-pill dark">Change<input type="file" id="file-school-photo-quick" accept="image/*" /></label>
+              <button type="button" class="mini-pill" onclick="resetAsset('schoolPhoto')">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 2: CONTENT ================= -->
+        <div id="tab-content" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="content-congrats" class="ui-card">
+            <div class="ui-card-head">
+              <span class="ui-card-title">🏆 Achiever Content</span>
+            </div>
+            <div class="field"><label>Headline</label><textarea id="cg-headline">ഒന്നാമതായി
+ജില്ലയിലേക്ക്</textarea></div>
+            <div class="field"><label>Item / Category</label><input type="text" id="cg-category" value="സമസ്യ പൂരണം (സംസ്കൃതം)" /></div>
+            <div class="row-3">
+              <div class="field"><label>Rank</label><input type="text" id="cg-rank-num" value="1" /></div>
+              <div class="field"><label>Suffix</label><input type="text" id="cg-rank-suffix" value="st" /></div>
+              <div class="field"><label>Grade</label><input type="text" id="cg-grade" value="A grade" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Prefix</label><input type="text" id="cg-with" value="with" /></div>
+              <div class="field"><label>Wish</label><input type="text" id="cg-wish" value="അഭിനന്ദനങ്ങൾ..." /></div>
+            </div>
+            <div class="field"><label>Student Name</label><textarea id="cg-student-name">സ്മിതി
+സരോജ്</textarea></div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="file-row-text"><strong>Student Photo</strong><span id="student-status">Placeholder</span></div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <label class="mini-pill dark">Upload<input type="file" id="file-cg-student" accept="image/*" /></label>
+                <button type="button" class="mini-pill" onclick="resetStudentPhoto()">↺</button>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field"><label>Zoom <span id="lbl-cg-zoom">100%</span></label><input type="range" id="cg-photo-zoom" min="75" max="180" value="100" /></div>
+              <div class="field"><label>Pos Y <span id="lbl-cg-posy">0px</span></label><input type="range" id="cg-photo-posy" min="-60" max="60" value="0" /></div>
+            </div>
+
+            <div class="ui-card-head" style="margin-top:4px;"><span class="ui-card-title">📌 Event Header Text</span></div>
+            <div class="field"><label>Organizer</label><input type="text" id="cg-event-super" value="ചേർത്തല ഉപജില്ലാ / സംസ്ഥാന തല" /></div>
+            <div class="field"><label>Event Title</label><input type="text" id="cg-event-title" value="കലോത്സവം 2026" /></div>
+            <div class="field"><label>Date &amp; Venue</label><input type="text" id="cg-event-meta" value="2026 നവംബർ 4, 9, 10, 11 • വേദി: തുറവൂർ" /></div>
+          </div>
+
+          <div id="content-event" class="hidden ui-card">
+            <div class="ui-card-head"><span class="ui-card-title">🎉 Event Content</span></div>
+            <div class="field"><label>Tagline</label><input type="text" id="ev-tagline" value="YOU ARE INVITED" /></div>
+            <div class="field"><label>Title</label><textarea id="ev-main-title">ANNUAL DAY &amp;
+ARTS FEST</textarea></div>
+            <div class="field"><label>Subtitle</label><input type="text" id="ev-sub-title" value="CELEBRATING TALENT &amp; TRADITION" /></div>
+            <div class="field"><label>Description</label><textarea id="ev-desc">Students, parents, teachers, and alumni are cordially invited to join our campus celebration.</textarea></div>
+
+            <div class="row-2">
+              <div class="field"><label>Date Label</label><input type="text" id="ev-date-label" value="Date & Time" /></div>
+              <div class="field"><label>Venue Label</label><input type="text" id="ev-loc-label" value="Venue" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Date &amp; Time</label><textarea id="ev-date-val">25 Dec 2026
+10:00 AM – 2:00 PM</textarea></div>
+              <div class="field"><label>Venue</label><textarea id="ev-loc-val">TDTTI Auditorium
+Thuravoor</textarea></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Contact Label</label><input type="text" id="ev-rsvp-label" value="RSVP / Contact" /></div>
+              <div class="field"><label>Highlights Label</label><input type="text" id="ev-high-label" value="Highlights" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Contact</label><textarea id="ev-rsvp-val">Principal Office
+Ph: 0478 2564479</textarea></div>
+              <div class="field"><label>Highlights</label><textarea id="ev-high-val">Cultural Programs, Felicitation &amp; Exhibition</textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 3: RESTRUCTURED LOGO & HEAD SECTIONS (SIMPLE STYLED UI) ================= -->
+        <div id="tab-logo" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+
+          <!-- INDEPENDENT SECTION 1: LOGO SECTION (Individual ON/OFF) -->
+          <div class="ui-card">
+            <div class="ui-card-head">
+              <span class="ui-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Logo Section
+              </span>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-meta">
+                <strong>Event Logo / Photo</strong>
+                <span>Show event emblem or image</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="tog-event-logo" checked /><span class="slider"></span></label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-meta">
+                <strong>School Logo</strong>
+                <span>Show school emblem in header</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="tog-school-logo" checked /><span class="slider"></span></label>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>Event Frame</label>
+                <select id="ev-logo-style">
+                  <option value="logo">Logo Crest</option>
+                  <option value="circle">Circle Badge</option>
+                  <option value="photo">Photo Card</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Logo Size <span id="lbl-logo-size">56px</span></label>
+                <input type="range" id="inp-logo-size" min="40" max="92" value="56" />
+              </div>
+            </div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <div class="file-row-text"><strong>Event Media</strong><span id="ev-logo-status">Default Emblem</span></div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <label class="mini-pill dark">P1<input type="file" id="file-cg-event-logo" accept="image/*" /></label>
+                <label class="mini-pill dark">P2<input type="file" id="file-ev-event-logo" accept="image/*" /></label>
+                <button type="button" class="mini-pill" onclick="clearEventLogo('both')">↺</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- INDEPENDENT SECTION 2: HEAD SECTION (Individual ON/OFF) -->
+          <div class="ui-card">
+            <div class="ui-card-head">
+              <span class="ui-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                Head Section
+              </span>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-meta">
+                <strong>School Head</strong>
+                <span>Institution name &amp; address bar</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="tog-school-head" checked /><span class="slider"></span></label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-meta">
+                <strong>School Phone (Top Right)</strong>
+                <span>0478 2564479 badge</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="tog-school-phone" checked /><span class="slider"></span></label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-meta">
+                <strong>Event Head</strong>
+                <span>Event title &amp; venue text</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="tog-event-head" checked /><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <!-- SIMPLE STYLED EVENT LOGO GENERATOR -->
+          <div class="ui-card">
+            <div class="ui-card-head">
+              <span class="ui-card-title">✨ Event Logo Maker</span>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="mini-pill" onclick="copyGeneratedLogoPNG()" title="Copy PNG">📋</button>
+                <button type="button" class="mini-pill" onclick="downloadGeneratedLogoPNG()" title="Download PNG">⬇</button>
+              </div>
+            </div>
+
+            <div class="logo-maker-top">
+              <div class="logo-studio-preview" id="logo-gen-preview"></div>
+              <div style="display:flex; flex-direction:column; gap:7px;">
+                <div class="field"><label>Title</label><input type="text" id="lg-title" value="കലോത്സവം" /></div>
+                <div class="field"><label>Year / Sub</label><input type="text" id="lg-sub" value="TDTTI • 2026" /></div>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>Emblem</label>
+                <select id="lg-icon">
+                  <option value="lamp">Diya Lamp</option><option value="trophy">Trophy</option>
+                  <option value="star">Starburst</option><option value="music">Arts / Music</option>
+                  <option value="book">Book / Edu</option><option value="flame">Torch Flame</option>
+                  <option value="crown">Crown</option><option value="cap">Grad Cap</option>
+                  <option value="lotus">Lotus</option><option value="medal">Medal</option>
+                  <option value="palette">Arts Palette</option><option value="wreath">Laurel</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Shape</label>
+                <select id="lg-shape">
+                  <option value="circle">Circle</option><option value="ring">Double Ring</option>
+                  <option value="shield">Shield</option><option value="hex">Hexagon</option>
+                  <option value="diamond">Diamond</option><option value="square">Rounded Box</option>
+                  <option value="badge">Scallop Seal</option><option value="ribbon">Crest Ribbon</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Color Palette</label>
+              <div class="swatch-row" id="lg-swatch-row"></div>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; padding-top:2px;">
+              <button type="button" class="mini-pill gold" onclick="applyGeneratedLogo('cg')">➜ Poster 1</button>
+              <button type="button" class="mini-pill dark" onclick="applyGeneratedLogo('ev')">➜ Poster 2</button>
+              <button type="button" class="mini-pill dark" onclick="applyGeneratedLogo('both')">➜ Both</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ================= TAB 4: SCHOOL ================= -->
+        <div id="tab-school" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="ui-card">
+            <div class="ui-card-head"><span class="ui-card-title">🏫 Institution Details</span></div>
+            <div class="field"><label>Main Head</label><input type="text" id="inp-school-main" value="Thirumala Devaswom" /></div>
+            <div class="field"><label>Sub Head</label><input type="text" id="inp-school-sub" value="Teacher Training Institue" /></div>
+            <div class="row-2">
+              <div class="field"><label>Small Sub Head</label><input type="text" id="inp-school-place" value="Thuravoor" /></div>
+              <div class="field"><label>Phone (Top Right)</label><input type="text" id="inp-school-phone" value="0478 2564479" /></div>
+            </div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <div class="file-row-text"><strong>School Photo (BG)</strong><span id="photo-status">Built-in Campus</span></div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <label class="mini-pill dark">Upload<input type="file" id="file-school-photo" accept="image/*" /></label>
+                <button type="button" class="mini-pill" onclick="resetAsset('schoolPhoto')">↺</button>
+              </div>
+            </div>
+            <div class="file-row">
+              <div class="file-row-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                <div class="file-row-text"><strong>School Logo</strong><span id="logo-status">Built-in SVG</span></div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <label class="mini-pill dark">Upload<input type="file" id="file-school-logo" accept="image/*" /></label>
+                <button type="button" class="mini-pill" onclick="resetAsset('schoolLogo')">↺</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PINNED LIVE PREVIEW + ICON SHARE SECTION -->
+    <section class="stage-panel">
+      <div class="poster-frame-outer">
+        <div id="poster-canvas">
+
+          <!-- POSTER 1: CONGRATULATION -->
+          <div id="tpl-congrats" class="poster-congrats" data-layout="cg-1">
+            <div class="bg-layer"><img id="cg-bg-img" alt="School Background" /></div>
+            <div class="bg-overlay" id="cg-bg-overlay"></div>
+
+            <div class="cg-grid">
+              <div class="cg-area-school" id="cg-school-slot"></div>
+
+              <div class="cg-area-event" id="cg-top-event">
+                <div class="cg-ev-logo" id="cg-ev-logo-box"></div>
+                <div class="cg-ev-text" id="cg-ev-head-text">
+                  <div class="cg-ev-super" id="out-cg-event-super"></div>
+                  <div class="cg-ev-title" id="out-cg-event-title"></div>
+                  <div class="cg-ev-meta" id="out-cg-event-meta"></div>
+                </div>
+              </div>
+
+              <div class="cg-area-head"><div class="cg-headline" id="out-cg-headline"></div></div>
+
+              <div class="cg-area-details">
+                <div class="cg-cat-pill" id="out-cg-category"></div>
+                <div class="cg-rank-row">
+                  <div><span class="cg-rank-num" id="out-cg-rank-num">1</span><span class="cg-rank-suf" id="out-cg-rank-suffix">st</span></div>
+                  <div class="cg-grade-col"><span class="cg-with" id="out-cg-with">with</span><span class="cg-grade" id="out-cg-grade">A grade</span></div>
+                </div>
+                <div class="cg-student-name" id="out-cg-student-name"></div>
+                <div class="cg-wish" id="out-cg-wish"></div>
+              </div>
+
+              <div class="cg-area-portrait">
+                <div class="cg-portrait-box" id="cg-portrait-box"><img id="out-cg-student-img" alt="Student" /></div>
+              </div>
+            </div>
+
+            <!-- TROPHY RIGHT SIDE -->
+            <svg id="cg-trophy-svg" class="cg-trophy-right" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="goldCup" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs>
+              <path d="M30,26 C10,26 10,58 34,62" fill="none" stroke="url(#goldCup)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M90,26 C110,26 110,58 86,62" fill="none" stroke="url(#goldCup)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M28,16 L92,16 L84,58 C80,76 68,84 60,84 C52,84 40,76 36,58 Z" fill="url(#goldCup)"/>
+              <ellipse cx="60" cy="16" rx="32" ry="6" fill="#fde047"/>
+              <rect x="54" y="82" width="12" height="18" fill="url(#goldCup)"/>
+              <path d="M40,100 L80,100 L86,112 L34,112 Z" fill="url(#goldCup)"/>
+              <rect x="30" y="112" width="60" height="10" rx="3" fill="#451a03"/>
+              <path d="M42,26 L48,26 L44,58 L39,58 Z" fill="#ffffff" opacity="0.45"/>
+            </svg>
+          </div>
+
+          <!-- POSTER 2: EVENT ANNOUNCING -->
+          <div id="tpl-event" class="poster-event hidden" data-layout="ev-1">
+            <div class="bg-layer"><img id="ev-bg-img" alt="School Background" /></div>
+            <div class="bg-overlay" id="ev-bg-overlay"></div>
+
+            <div class="ev-grid">
+              <div class="ev-area-school" id="ev-school-slot"></div>
+
+              <div class="ev-area-hero">
+                <div class="ev-logo-slot" id="ev-logo-box"></div>
+                <div class="ev-hero-head-block" id="ev-hero-head-block">
+                  <div class="ev-pill" id="out-ev-tagline"></div>
+                  <div class="ev-title" id="out-ev-main-title"></div>
+                  <div class="ev-sub" id="out-ev-sub-title"></div>
+                </div>
+                <div class="ev-desc" id="out-ev-desc"></div>
+              </div>
+
+              <div class="ev-area-campus" id="ev-campus-box"><img id="ev-strip-img" alt="School Campus" /></div>
+
+              <div class="ev-area-details">
+                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-date-label"></div><div class="ev-cell-val" id="out-ev-date-val"></div></div>
+                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-loc-label"></div><div class="ev-cell-val" id="out-ev-loc-val"></div></div>
+                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-rsvp-label"></div><div class="ev-cell-val" id="out-ev-rsvp-val"></div></div>
+                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-high-label"></div><div class="ev-cell-val" id="out-ev-high-val"></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- COMPACT ICON-FIRST SHARE & EXPORT BAR -->
+      <div class="floating-bar">
+        <button class="icon-btn wa round" onclick="sharePosterDirect('whatsapp')" title="Share Image on WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.01c-.25.7-1.44 1.34-1.99 1.42-.51.07-1.16.1-1.87-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.48.12.66-.07.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.12.08.7-.17 1.4z"/></svg>
+        </button>
+        <button class="icon-btn fb round" onclick="sharePosterDirect('facebook')" title="Share Image on Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+        </button>
+        <button class="icon-btn ig round" onclick="sharePosterDirect('instagram')" title="Share Image on Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn round" onclick="copyPosterImage()" title="Copy Poster Image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button class="icon-btn round" onclick="exportPoster('jpeg')" title="Download JPG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </button>
+        <button class="icon-btn round" onclick="window.print()" title="Print / Save PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
+        <span class="bar-sep"></span>
+        <div class="zoom-ctrl">
+          <input type="range" id="preview-zoom" min="30" max="100" value="68" style="width:60px;" />
+          <span id="preview-zoom-lbl">68%</span>
+          <button class="mini-pill" onclick="fitPreview()" title="Fit to Screen">⊡</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DESKTOP IMAGE SHARE MODAL -->
+  <div id="share-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="share-modal-title">Share Poster Image</h3>
+      <p id="share-modal-body"></p>
+      <div class="modal-actions">
+        <button class="icon-btn" onclick="closeShareModal()">Close</button>
+        <a id="share-modal-app-link" class="icon-btn wa" target="_blank" rel="noopener">Open App</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CG_LAYOUTS = [
+      { id: 'cg-1',  name: '01 Spotlight',   sub: 'Classic arch',    veil: '#071a0e', hdrBg: 'rgba(5,20,10,0.82)',  hdrTx: '#fff', hdrSub: '#fcd34d', light: false, wf: ['#0a2e16','#fbbf24','#fff'] },
+      { id: 'cg-2',  name: '02 Hero Circle', sub: 'Round center',    veil: '#081b3b', hdrBg: 'rgba(8,24,54,0.84)',  hdrTx: '#fff', hdrSub: '#7dd3fc', light: false, wf: ['#0c2759','#38bdf8','#fde047'] },
+      { id: 'cg-3',  name: '03 Split Side',  sub: 'Crimson ribbon',  veil: '#290710', hdrBg: 'rgba(55,9,20,0.86)',  hdrTx: '#fff', hdrSub: '#fde68a', light: false, wf: ['#4a0b19','#fcd34d','#fff'] },
+      { id: 'cg-4',  name: '04 Magazine',    sub: 'Editorial cover', veil: '#f8fafc', hdrBg: 'rgba(255,255,255,0.92)', hdrTx: '#0f2c59', hdrSub: '#b45309', light: true, wf: ['#f1f5f9','#0f2c59','#b45309'] },
+      { id: 'cg-5',  name: '05 Blended Aura',sub: 'All-sides fade',  veil: '#0f172a', hdrBg: 'rgba(15,23,42,0.84)', hdrTx: '#fff', hdrSub: '#a3e635', light: false, wf: ['#0f172a','#a3e635','#fff'] },
+      { id: 'cg-6',  name: '06 Polaroid',    sub: 'Gallery card',    veil: '#fff1f2', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#881337', hdrSub: '#9f1239', light: true, wf: ['#ffe4e6','#9f1239','#fff'] },
+      { id: 'cg-7',  name: '07 Grand Crest', sub: 'Portrait left',   veil: '#18181b', hdrBg: 'rgba(24,24,27,0.86)', hdrTx: '#fff', hdrSub: '#facc15', light: false, wf: ['#18181b','#facc15','#e4e4e7'] },
+      { id: 'cg-8',  name: '08 Dual Horizon',sub: 'Dark + Light',    veil: '#431407', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#431407', hdrSub: '#ea580c', light: true, wf: ['#431407','#fff','#ea580c'] },
+      { id: 'cg-9',  name: '09 Cyber Grid',  sub: 'Neon teal',       veil: '#042f2e', hdrBg: 'rgba(4,47,46,0.86)',  hdrTx: '#fff', hdrSub: '#2dd4bf', light: false, wf: ['#042f2e','#2dd4bf','#fff'] },
+      { id: 'cg-10', name: '10 Temple Arch', sub: 'Ivory arch',      veil: '#fefce8', hdrBg: 'rgba(255,251,235,0.94)', hdrTx: '#451a03', hdrSub: '#92400e', light: true, wf: ['#fef3c7','#92400e','#451a03'] },
+      { id: 'cg-11', name: '11 Gazette',     sub: 'Newspaper',       veil: '#f8fafc', hdrBg: 'rgba(255,255,255,0.95)', hdrTx: '#111827', hdrSub: '#1e293b', light: true, wf: ['#fff','#111827','#cbd5e1'] },
+      { id: 'cg-12', name: '12 Bento Tiles', sub: '4 glass tiles',   veil: '#2e1065', hdrBg: 'rgba(46,16,101,0.84)', hdrTx: '#fff', hdrSub: '#f472b6', light: false, wf: ['#2e1065','#f472b6','#fff'] },
+      { id: 'cg-13', name: '13 Soft Blend',  sub: 'Seamless fade',   veil: '#071a0e', hdrBg: 'rgba(5,20,10,0.80)',  hdrTx: '#fff', hdrSub: '#fde047', light: false, wf: ['#071a0e','#fde047','#4ade80'] },
+      { id: 'cg-14', name: '14 Ribbon Skew', sub: 'Angled banner',   veil: '#111827', hdrBg: 'rgba(17,24,39,0.86)', hdrTx: '#fff', hdrSub: '#fbbf24', light: false, wf: ['#111827','#f59e0b','#fff'] },
+      { id: 'cg-15', name: '15 Left Stamp',  sub: 'Circle on left',  veil: '#0c4a6e', hdrBg: 'rgba(12,74,110,0.86)', hdrTx: '#fff', hdrSub: '#38bdf8', light: false, wf: ['#0c4a6e','#38bdf8','#fff'] },
+      { id: 'cg-16', name: '16 Gallery Box', sub: 'White frame',     veil: '#f1f5f9', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#0f2c59', hdrSub: '#334155', light: true, wf: ['#fff','#0f2c59','#cbd5e1'] },
+      { id: 'cg-17', name: '17 Bottom Dock', sub: 'Blended + Dock',  veil: '#0f172a', hdrBg: 'rgba(15,23,42,0.84)', hdrTx: '#fff', hdrSub: '#fde047', light: false, wf: ['#0f172a','#fde047','#334155'] },
+      { id: 'cg-18', name: '18 Emerald Bar', sub: 'Right pillar',    veil: '#064e3b', hdrBg: 'rgba(6,78,59,0.86)',  hdrTx: '#fff', hdrSub: '#6ee7b7', light: false, wf: ['#064e3b','#6ee7b7','#fff'] },
+      { id: 'cg-19', name: '19 Certificate', sub: 'Formal citation', veil: '#fffbeb', hdrBg: 'rgba(255,251,235,0.95)', hdrTx: '#451a03', hdrSub: '#b45309', light: true, wf: ['#fffbeb','#b45309','#451a03'] },
+      { id: 'cg-20', name: '20 Sunset Fade', sub: 'Warm blend',      veil: '#431407', hdrBg: 'rgba(67,20,7,0.82)',  hdrTx: '#fff', hdrSub: '#fed7aa', light: false, wf: ['#431407','#fb923c','#fed7aa'] },
+      { id: 'cg-21', name: '21 Top Photo',   sub: 'Panoramic top',   veil: '#0f172a', hdrBg: 'rgba(15,23,42,0.86)', hdrTx: '#fff', hdrSub: '#f43f5e', light: false, wf: ['#0f172a','#f43f5e','#fff'] },
+      { id: 'cg-22', name: '22 Rose Indigo', sub: 'Round rose-gold', veil: '#312e81', hdrBg: 'rgba(49,46,129,0.86)', hdrTx: '#fff', hdrSub: '#f9a8d4', light: false, wf: ['#312e81','#f9a8d4','#fff'] },
+      { id: 'cg-23', name: '23 Tabloid',     sub: 'Champion gold',   veil: '#18181b', hdrBg: 'rgba(24,24,27,0.90)', hdrTx: '#fff', hdrSub: '#facc15', light: false, wf: ['#18181b','#facc15','#fff'] },
+      { id: 'cg-24', name: '24 Campus Pill', sub: 'Open photo BG',   veil: '#0f172a', hdrBg: 'rgba(15,23,42,0.75)', hdrTx: '#fff', hdrSub: '#fff', light: false, wf: ['#334155','#fff','#cbd5e1'] }
+    ];
+
+    const EV_LAYOUTS = [
+      { id: 'ev-1',  name: '01 Swiss Grid',   sub: 'Left clean',      veil: '#f8fafc', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#0f2c59', hdrSub: '#475569', light: true,  wf: ['#f8fafc','#0f2c59','#e2e8f0'] },
+      { id: 'ev-2',  name: '02 Pathway',      sub: 'Curved arch',     veil: '#fcf8ee', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#0f2c59', hdrSub: '#b45309', light: true,  wf: ['#fcf8ee','#b45309','#6da34d'] },
+      { id: 'ev-3',  name: '03 Split Side',   sub: 'Right teal bar',  veil: '#ecfeff', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#042f2e', hdrSub: '#0d9488', light: true,  wf: ['#fff','#042f2e','#2dd4bf'] },
+      { id: 'ev-4',  name: '04 Gala Ticket',  sub: 'Dashed stub',     veil: '#fffbeb', hdrBg: 'rgba(255,251,235,0.95)', hdrTx: '#451a03', hdrSub: '#92400e', light: true,  wf: ['#fef3c7','#92400e','#451a03'] },
+      { id: 'ev-5',  name: '05 Glass Ribbon', sub: 'Center frosted',  veil: '#3b0764', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#4c1d95', hdrSub: '#6d28d9', light: true,  wf: ['#4c1d95','#fde047','#fff'] },
+      { id: 'ev-6',  name: '06 Bento Mosaic', sub: '2-col cards',     veil: '#fff1f2', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#881337', hdrSub: '#be123c', light: true,  wf: ['#ffe4e6','#be123c','#fff'] },
+      { id: 'ev-7',  name: '07 Minimal Type', sub: 'Hairline grid',   veil: '#ffffff', hdrBg: 'rgba(255,255,255,0.92)', hdrTx: '#111827', hdrSub: '#4b5563', light: true,  wf: ['#fff','#111827','#d1d5db'] },
+      { id: 'ev-8',  name: '08 Bottom Sheet', sub: 'Open top view',   veil: '#e0f2fe', hdrBg: 'rgba(255,255,255,0.92)', hdrTx: '#0c4a6e', hdrSub: '#0284c7', light: true,  wf: ['#bae6fd','#0284c7','#fff'] },
+      { id: 'ev-9',  name: '09 Tilted Left',  sub: 'Rotated card',    veil: '#fff7ed', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#7c2d12', hdrSub: '#c2410c', light: true,  wf: ['#ffedd5','#c2410c','#fff'] },
+      { id: 'ev-10', name: '10 Circle Badge', sub: 'Round badge',     veil: '#f0fdf4', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#14532d', hdrSub: '#15803d', light: true,  wf: ['#dcfce7','#15803d','#fff'] },
+      { id: 'ev-11', name: '11 Cinema Gold',  sub: 'Dark spotlight',  veil: '#0f172a', hdrBg: 'rgba(15,23,42,0.90)',    hdrTx: '#fff', hdrSub: '#fde047', light: false, wf: ['#0f172a','#fde047','#334155'] },
+      { id: 'ev-12', name: '12 Gazette',      sub: 'Official notice', veil: '#eff6ff', hdrBg: 'rgba(255,255,255,0.95)', hdrTx: '#1e3a8a', hdrSub: '#1d4ed8', light: true,  wf: ['#fff','#1e3a8a','#dbeafe'] },
+      { id: 'ev-13', name: '13 Left Rail',    sub: 'Violet sidebar',  veil: '#f5f3ff', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#2e1065', hdrSub: '#7c3aed', light: true,  wf: ['#2e1065','#a78bfa','#fff'] },
+      { id: 'ev-14', name: '14 Top Hero',     sub: 'Amber header',    veil: '#fffbeb', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#451a03', hdrSub: '#b45309', light: true,  wf: ['#78350f','#fde047','#fff'] },
+      { id: 'ev-15', name: '15 Tilted Right', sub: 'Aqua split',      veil: '#ecfeff', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#164e63', hdrSub: '#0e7490', light: true,  wf: ['#cffafe','#0e7490','#fff'] },
+      { id: 'ev-16', name: '16 Oversized',    sub: 'Giant headline',  veil: '#ffffff', hdrBg: 'rgba(255,255,255,0.90)', hdrTx: '#09090b', hdrSub: '#52525b', light: true,  wf: ['#fff','#09090b','#e4e4e7'] },
+      { id: 'ev-17', name: '17 Emerald Card', sub: 'Botanical dark',  veil: '#064e3b', hdrBg: 'rgba(6,78,59,0.88)',     hdrTx: '#fff', hdrSub: '#a7f3d0', light: false, wf: ['#064e3b','#34d399','#fde047'] },
+      { id: 'ev-18', name: '18 Sunset Peach', sub: 'Warm bento',      veil: '#fff7ed', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#431407', hdrSub: '#ea580c', light: true,  wf: ['#ffedd5','#ea580c','#fff'] },
+      { id: 'ev-19', name: '19 Pill Stack',   sub: 'Floating pills',  veil: '#fdf2f8', hdrBg: 'rgba(255,255,255,0.92)', hdrTx: '#831843', hdrSub: '#be185d', light: true,  wf: ['#fce7f3','#be185d','#fff'] },
+      { id: 'ev-20', name: '20 Split 50/50',  sub: 'Dark + White',    veil: '#0f172a', hdrBg: 'rgba(255,255,255,0.94)', hdrTx: '#0f172a', hdrSub: '#1e40af', light: true,  wf: ['#0f172a','#38bdf8','#fff'] },
+      { id: 'ev-21', name: '21 Exhibition',   sub: 'Double border',   veil: '#fefce8', hdrBg: 'rgba(255,251,235,0.94)', hdrTx: '#422006', hdrSub: '#a16207', light: true,  wf: ['#fef9c3','#713f12','#fff'] },
+      { id: 'ev-22', name: '22 Neon Tech',    sub: 'Cyan cyber',      veil: '#0f172a', hdrBg: 'rgba(15,23,42,0.88)',    hdrTx: '#fff', hdrSub: '#22d3ee', light: false, wf: ['#0f172a','#22d3ee','#a3e635'] },
+      { id: 'ev-23', name: '23 Royal Maroon', sub: 'Formal invite',   veil: '#4c0519', hdrBg: 'rgba(76,5,25,0.88)',     hdrTx: '#fff', hdrSub: '#fde68a', light: false, wf: ['#4c0519','#fde68a','#fda4af'] },
+      { id: 'ev-24', name: '24 Panoramic',    sub: 'Clear school BG', veil: '#f8fafc', hdrBg: 'rgba(255,255,255,0.92)', hdrTx: '#0f2c59', hdrSub: '#334155', light: true,  wf: ['#e2e8f0','#0f2c59','#fff'] }
+    ];
+
+    const DEFAULT_SCHOOL_LOGO_SVG = `
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs><path id="mottoCurve" d="M 38,162 A 78,78 0 0,0 162,162" /></defs>
+        <polygon points="100,6 97,66 103,66" fill="#00008b"/><polygon points="8,104 68,101 68,107" fill="#00008b"/><polygon points="192,104 132,101 132,107" fill="#00008b"/>
+        <polygon points="44,44 77,74 73,78" fill="#00008b"/><polygon points="156,44 123,74 127,78" fill="#00008b"/>
+        <polygon points="48,154 78,122 82,126" fill="#00008b"/><polygon points="152,154 122,122 118,126" fill="#00008b"/>
+        <path d="M100,130 C91,116 88,102 96,89 C101,81 101,75 100,69 C110,80 112,96 103,110 C98,117 98,124 100,130 Z" fill="#00008b"/>
+        <path d="M55,152 C74,149 90,141 100,128 C110,141 126,149 145,152 C133,172 118,179 100,179 C82,179 67,172 55,152 Z" fill="#00008b"/>
+        <text fill="#00008b" font-size="14.5" font-weight="700" font-family="serif" letter-spacing="0.8"><textPath href="#mottoCurve" startOffset="50%" text-anchor="middle">तमसो मा ज्योतिर्गमय</textPath></text>
+      </svg>`;
+
+    const DEFAULT_SCHOOL_PHOTO_SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+      <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
+        <rect width="800" height="330" fill="url(#sSky)"/>
+        <ellipse cx="360" cy="175" rx="120" ry="54" fill="#fff"/><ellipse cx="275" cy="195" rx="75" ry="36" fill="#fff"/><ellipse cx="450" cy="195" rx="80" ry="34" fill="#fff"/>
+        <rect y="325" width="800" height="175" fill="#9c8262"/>
+        <path d="M160,285 Q172,195 186,140" stroke="#78350f" stroke-width="7" fill="none"/>
+        <path d="M186,140 Q140,120 124,152 M186,140 Q228,120 245,152 M186,140 Q175,98 208,104" stroke="#15803d" stroke-width="6" fill="none"/>
+        <polygon points="0,190 225,252 225,282 0,258" fill="#b45309"/><rect x="0" y="258" width="225" height="72" fill="#f8fafc"/><rect x="0" y="298" width="225" height="32" fill="#1d4ed8"/>
+        <polygon points="235,192 650,192 678,230 212,230" fill="#9a3412"/><rect x="228" y="230" width="424" height="100" fill="#fff"/><rect x="228" y="296" width="424" height="34" fill="#2563eb"/>
+        <rect x="318" y="250" width="98" height="74" fill="#cbd5e1" stroke="#2563eb" stroke-width="3"/><rect x="436" y="200" width="76" height="130" fill="#f1f5f9"/>
+        <polygon points="428,200 474,172 520,200" fill="#9a3412"/><circle cx="474" cy="285" r="22" fill="#38bdf8" stroke="#15803d" stroke-width="2.5"/>
+        <path d="M710,335 Q692,220 728,105" stroke="#451a03" stroke-width="18" fill="none"/>
+        <circle cx="650" cy="105" r="68" fill="#166534" opacity="0.92"/><circle cx="732" cy="88" r="78" fill="#15803d" opacity="0.95"/><circle cx="595" cy="145" r="52" fill="#16a34a" opacity="0.88"/>
+      </svg>
+    `);
+
+    const DEFAULT_EVENT_LOGO_SVG = `
+      <svg viewBox="0 0 80 96" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="48" r="34" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <path d="M40,20 L46,35 L62,36 L49,46 L53,62 L40,53 L27,62 L31,46 L18,36 L34,35 Z" fill="#f59e0b"/>
+        <text x="40" y="79" font-size="9" font-weight="800" fill="#92400e" text-anchor="middle">FESTIVAL</text>
+      </svg>`;
+
+    const DEFAULT_STUDENT_SVG_DATAURI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+      <svg viewBox="0 0 320 390" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="390" fill="#1e293b"/>
+        <circle cx="160" cy="145" r="68" fill="#f3c6a5"/>
+        <path d="M90,145 C90,72 230,72 230,145 C212,110 108,110 90,145 Z" fill="#0f172a"/>
+        <circle cx="136" cy="142" r="5.5" fill="#111827"/><circle cx="184" cy="142" r="5.5" fill="#111827"/>
+        <path d="M138,172 Q160,192 182,172" stroke="#9a3412" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M55,390 C65,270 105,245 160,245 C215,245 255,270 265,390 Z" fill="#fde68a"/>
+        <text x="160" y="335" font-family="sans-serif" font-size="15" font-weight="700" fill="#78350f" text-anchor="middle">Upload Student Photo</text>
+      </svg>
+    `);
+
+    const LOGO_PALETTES = {
+      gold:    { bg: '#1e1b18', ring: '#f59e0b', fg: '#fef08a', sub: '#fcd34d' },
+      navy:    { bg: '#0f2c59', ring: '#fbbf24', fg: '#ffffff', sub: '#fde68a' },
+      emerald: { bg: '#064e3b', ring: '#34d399', fg: '#ffffff', sub: '#a7f3d0' },
+      crimson: { bg: '#7f1d1d', ring: '#fde047', fg: '#ffffff', sub: '#fecaca' },
+      purple:  { bg: '#4c1d95', ring: '#f472b6', fg: '#ffffff', sub: '#fbcfe8' },
+      teal:    { bg: '#134e4a', ring: '#2dd4bf', fg: '#ffffff', sub: '#99f6e4' },
+      sunset:  { bg: '#7c2d12', ring: '#fb923c', fg: '#fffbeb', sub: '#fed7aa' },
+      rose:    { bg: '#881337', ring: '#fda4af', fg: '#fff1f2', sub: '#fecdd3' }
+    };
+
+    const LOGO_ICONS = {
+      lamp:    `<path d="M100,82 C92,70 90,58 97,48 C101,42 101,37 100,32 C108,42 110,55 103,66 C99,72 99,77 100,82 Z" fill="CURRENT"/><path d="M68,94 C82,92 92,86 100,77 C108,86 118,92 132,94 C124,108 113,113 100,113 C87,113 76,108 68,94 Z" fill="CURRENT"/>`,
+      trophy:  `<path d="M74,42 L126,42 L119,74 C116,88 107,94 100,94 C93,94 84,88 81,74 Z" fill="CURRENT"/><rect x="95" y="93" width="10" height="14" fill="CURRENT"/><rect x="82" y="106" width="36" height="8" rx="3" fill="CURRENT"/>`,
+      star:    `<polygon points="100,32 111,62 142,63 117,82 126,112 100,94 74,112 83,82 58,63 89,62" fill="CURRENT"/>`,
+      music:   `<path d="M84,96 L84,48 L124,40 L124,88" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><circle cx="76" cy="96" r="11" fill="CURRENT"/><circle cx="116" cy="88" r="11" fill="CURRENT"/>`,
+      book:    `<path d="M58,50 Q80,44 100,56 Q120,44 142,50 L142,102 Q120,96 100,108 Q80,96 58,102 Z" fill="CURRENT"/>`,
+      flame:   `<path d="M100,30 C118,48 128,68 122,88 C118,103 110,112 100,112 C90,112 80,102 78,86 C76,72 86,60 92,50 C96,43 99,36 100,30 Z" fill="CURRENT"/>`,
+      crown:   `<path d="M62,98 L56,54 L80,72 L100,42 L120,72 L144,54 L138,98 Z" fill="CURRENT"/><rect x="62" y="102" width="76" height="9" rx="3" fill="CURRENT"/>`,
+      cap:     `<polygon points="100,42 150,64 100,86 50,64" fill="CURRENT"/><path d="M72,76 L72,98 Q100,112 128,98 L128,76" fill="none" stroke="CURRENT" stroke-width="6"/>`,
+      lotus:   `<path d="M100,36 C112,56 112,84 100,104 C88,84 88,56 100,36 Z" fill="CURRENT"/><path d="M70,58 C86,66 94,86 94,104 C76,98 66,80 70,58 Z" fill="CURRENT" opacity="0.85"/><path d="M130,58 C114,66 106,86 106,104 C124,98 134,80 130,58 Z" fill="CURRENT" opacity="0.85"/>`,
+      medal:   `<circle cx="100" cy="84" r="24" fill="none" stroke="CURRENT" stroke-width="6"/><polygon points="80,38 94,38 100,58 86,58" fill="CURRENT"/><polygon points="120,38 106,38 100,58 114,58" fill="CURRENT"/>`,
+      palette: `<path d="M100,40 C70,40 54,62 58,86 C62,108 88,112 96,100 C102,92 98,82 108,82 C122,82 140,74 140,60 C140,46 122,40 100,40 Z" fill="CURRENT"/>`,
+      wreath:  `<path d="M76,106 C58,88 58,58 80,40" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><path d="M124,106 C142,88 142,58 120,40" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><polygon points="100,50 105,64 120,64 108,73 112,88 100,79 88,88 92,73 80,64 95,64" fill="CURRENT"/>`
+    };
+
+    const state = {
+      mode: 'congrats',
+      activeTab: 'layouts',
+      cgLayout: 'cg-1',
+      evLayout: 'ev-1',
+      bgVis: 58,
+      lgPalette: 'gold',
+      schoolLogo: localStorage.getItem('tdtti_school_logo') || null,
+      schoolPhoto: localStorage.getItem('tdtti_school_photo') || null,
+      cgEventMedia: null,
+      evEventMedia: null,
+      studentPhoto: null,
+      featheredCacheKey: '',
+      featheredUrl: ''
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('topbar-logo').innerHTML = DEFAULT_SCHOOL_LOGO_SVG;
+      buildLayoutCards();
+      buildLogoPalettes();
+
+      document.querySelectorAll('.seg-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          state.mode = b.dataset.mode;
+          syncVisibility();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.insp-tab').forEach(t => {
+        t.addEventListener('click', () => {
+          document.querySelectorAll('.insp-tab').forEach(x => x.classList.remove('active'));
+          t.classList.add('active');
+          state.activeTab = t.dataset.tab;
+          syncVisibility();
+        });
+      });
+
+      ['inp-bg-opacity', 'inp-bg-opacity-ev'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.bgVis = Number(e.target.value);
+          document.getElementById('inp-bg-opacity').value = state.bgVis;
+          document.getElementById('inp-bg-opacity-ev').value = state.bgVis;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.type === 'file' || el.id === 'preview-zoom' || el.id.startsWith('inp-bg-opacity') || el.id.startsWith('lg-')) return;
+        el.addEventListener('input', renderAll);
+        el.addEventListener('change', renderAll);
+      });
+
+      ['lg-title', 'lg-sub', 'lg-icon', 'lg-shape'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderLogoGenerator);
+        document.getElementById(id).addEventListener('change', renderLogoGenerator);
+      });
+
+      document.getElementById('preview-zoom').addEventListener('input', (e) => setPreviewScale(e.target.value / 100));
+
+      const onPhotoLoad = (url) => {
+        state.schoolPhoto = url;
+        try { localStorage.setItem('tdtti_school_photo', url); } catch (e) {}
+        renderAll();
+      };
+      bindUpload('file-school-photo', onPhotoLoad);
+      bindUpload('file-school-photo-quick', onPhotoLoad);
+      bindUpload('file-school-logo', (url) => {
+        state.schoolLogo = url;
+        try { localStorage.setItem('tdtti_school_logo', url); } catch (e) {}
+        renderAll();
+      });
+      bindUpload('file-cg-event-logo', (url) => { state.cgEventMedia = url; renderAll(); });
+      bindUpload('file-ev-event-logo', (url) => { state.evEventMedia = url; renderAll(); });
+      bindUpload('file-cg-student', (url) => {
+        state.studentPhoto = url;
+        state.featheredCacheKey = '';
+        document.getElementById('student-status').textContent = 'Custom uploaded';
+        renderAll();
+      });
+
+      window.addEventListener('resize', fitPreview);
+      syncVisibility();
+      fitPreview();
+      renderLogoGenerator();
+      renderAll();
+    });
+
+    function buildLogoPalettes() {
+      const row = document.getElementById('lg-swatch-row');
+      row.innerHTML = Object.entries(LOGO_PALETTES).map(([k, v]) => `
+        <button type="button" class="pal-dot ${k === state.lgPalette ? 'active' : ''}" data-pal="${k}"
+          style="background:linear-gradient(135deg, ${v.bg} 55%, ${v.ring} 55%);" title="${k}"></button>
+      `).join('');
+      row.querySelectorAll('.pal-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lgPalette = btn.dataset.pal;
+          row.querySelectorAll('.pal-dot').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderLogoGenerator();
+        });
+      });
+    }
+
+    function buildLayoutCards() {
+      const cgGrid = document.getElementById('cg-layout-grid');
+      cgGrid.innerHTML = CG_LAYOUTS.map(l => `
+        <button type="button" class="layout-card ${l.id === state.cgLayout ? 'active' : ''}" data-cgl="${l.id}">
+          <div class="wireframe" style="background:${l.wf[0]}; grid-template-columns:1fr 1fr;">
+            <span class="wf-blk" style="background:${l.wf[1]}; grid-column:span 2; height:6px;"></span>
+            <span class="wf-blk" style="background:${l.wf[2]}; height:16px;"></span>
+            <span class="wf-blk" style="background:${l.wf[1]}; height:16px; border-radius:7px;"></span>
+          </div>
+          <span class="layout-name">${l.name}</span>
+          <span class="layout-sub">${l.sub}</span>
+        </button>
+      `).join('');
+
+      cgGrid.querySelectorAll('.layout-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cgLayout = btn.dataset.cgl;
+          if (['cg-5','cg-13','cg-17','cg-20','cg-24'].includes(state.cgLayout)) {
+            document.getElementById('cg-soft-blend').checked = true;
+          }
+          cgGrid.querySelectorAll('.layout-card').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderAll();
+        });
+      });
+
+      const evGrid = document.getElementById('ev-layout-grid');
+      evGrid.innerHTML = EV_LAYOUTS.map(l => `
+        <button type="button" class="layout-card ${l.id === state.evLayout ? 'active' : ''}" data-evl="${l.id}">
+          <div class="wireframe" style="background:${l.wf[0]}; grid-template-columns:1fr 1fr;">
+            <span class="wf-blk" style="background:${l.wf[1]}; grid-column:span 2; height:6px;"></span>
+            <span class="wf-blk" style="background:${l.wf[2]}; height:16px;"></span>
+            <span class="wf-blk" style="background:${l.wf[1]}; height:16px;"></span>
+          </div>
+          <span class="layout-name">${l.name}</span>
+          <span class="layout-sub">${l.sub}</span>
+        </button>
+      `).join('');
+
+      evGrid.querySelectorAll('.layout-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.evLayout = btn.dataset.evl;
+          evGrid.querySelectorAll('.layout-card').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderAll();
+        });
+      });
+    }
+
+    function bindUpload(id, cb) {
+      document.getElementById(id).addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = (ev) => cb(ev.target.result); r.readAsDataURL(f);
+      });
+    }
+
+    function resetAsset(kind) {
+      if (kind === 'schoolPhoto') {
+        state.schoolPhoto = null; localStorage.removeItem('tdtti_school_photo');
+        document.getElementById('file-school-photo').value = '';
+        document.getElementById('file-school-photo-quick').value = '';
+      } else {
+        state.schoolLogo = null; localStorage.removeItem('tdtti_school_logo');
+        document.getElementById('file-school-logo').value = '';
+      }
+      renderAll();
+    }
+    function clearEventLogo(which) {
+      if (which === 'cg' || which === 'both') { state.cgEventMedia = null; document.getElementById('file-cg-event-logo').value = ''; }
+      if (which === 'ev' || which === 'both') { state.evEventMedia = null; document.getElementById('file-ev-event-logo').value = ''; }
+      renderAll();
+    }
+    function resetStudentPhoto() {
+      state.studentPhoto = null; state.featheredCacheKey = '';
+      document.getElementById('file-cg-student').value = '';
+      document.getElementById('student-status').textContent = 'Placeholder';
+      renderAll();
+    }
+
+    function syncVisibility() {
+      const isCg = state.mode === 'congrats';
+      document.getElementById('tpl-congrats').classList.toggle('hidden', !isCg);
+      document.getElementById('tpl-event').classList.toggle('hidden', isCg);
+      document.getElementById('tab-layouts').classList.toggle('hidden', state.activeTab !== 'layouts');
+      document.getElementById('tab-content').classList.toggle('hidden', state.activeTab !== 'content');
+      document.getElementById('tab-logo').classList.toggle('hidden', state.activeTab !== 'logo');
+      document.getElementById('tab-school').classList.toggle('hidden', state.activeTab !== 'school');
+      document.getElementById('layouts-cg-wrap').classList.toggle('hidden', !isCg);
+      document.getElementById('layouts-ev-wrap').classList.toggle('hidden', isCg);
+      document.getElementById('content-congrats').classList.toggle('hidden', !isCg);
+      document.getElementById('content-event').classList.toggle('hidden', isCg);
+    }
+
+    function setPreviewScale(scale) {
+      document.documentElement.style.setProperty('--preview-scale', scale);
+      const pct = Math.round(scale * 100);
+      document.getElementById('preview-zoom').value = pct;
+      document.getElementById('preview-zoom-lbl').textContent = pct + '%';
+    }
+
+    function fitPreview() {
+      const w = window.innerWidth, h = window.innerHeight;
+      let scale = w <= 960
+        ? Math.min((w - 24) / 640, Math.max(185, h * 0.35) / 854, 0.56)
+        : Math.min((w - 425) / 640, (h - 135) / 854, 0.88);
+      setPreviewScale(Math.max(0.28, Number(scale.toFixed(2))));
+    }
+
+    function fitImageCover(imgEl, src, boxW, boxH, zoom = 1, offsetY = 0) {
+      if (imgEl.dataset.lastSrc !== src) {
+        imgEl.dataset.lastSrc = src;
+        imgEl.onload = () => applyCoverMath(imgEl, boxW, boxH, zoom, offsetY);
+        imgEl.src = src;
+      } else {
+        applyCoverMath(imgEl, boxW, boxH, zoom, offsetY);
+      }
+    }
+
+    function applyCoverMath(imgEl, boxW, boxH, zoom, offsetY) {
+      const nw = imgEl.naturalWidth || boxW || 300;
+      const nh = imgEl.naturalHeight || boxH || 300;
+      const w = boxW || 300, h = boxH || 300;
+      const rImg = nw / nh, rBox = w / h;
+      if (rImg > rBox) { imgEl.style.height = h + 'px'; imgEl.style.width = (h * rImg) + 'px'; }
+      else { imgEl.style.width = w + 'px'; imgEl.style.height = (w / rImg) + 'px'; }
+      imgEl.style.transform = `translate(-50%, calc(-50% + ${offsetY}px)) scale(${zoom})`;
+    }
+
+    function renderFeatheredPortrait(imgEl, src, boxW, boxH, zoom, offsetY) {
+      const key = `${src.slice(0, 60)}_${src.length}_${boxW}x${boxH}_${zoom}_${offsetY}`;
+      if (state.featheredCacheKey === key && state.featheredUrl) {
+        imgEl.style.width = '100%'; imgEl.style.height = '100%';
+        imgEl.style.transform = 'translate(-50%, -50%)';
+        if (imgEl.src !== state.featheredUrl) imgEl.src = state.featheredUrl;
+        return;
+      }
+      const tmp = new Image();
+      tmp.onload = () => {
+        const W = Math.max(220, Math.round(boxW * 2)), H = Math.max(220, Math.round(boxH * 2));
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        const nw = tmp.naturalWidth || W, nh = tmp.naturalHeight || H;
+        const rImg = nw / nh, rBox = W / H;
+        let dw, dh;
+        if (rImg > rBox) { dh = H * zoom; dw = dh * rImg; }
+        else { dw = W * zoom; dh = dw / rImg; }
+        ctx.drawImage(tmp, (W - dw) / 2, (H - dh) / 2 + (offsetY * 2), dw, dh);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(1, H / W);
+        const r = W / 2;
+        const g = ctx.createRadialGradient(0, 0, r * 0.22, 0, 0, r * 0.92);
+        g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.40, 'rgba(0,0,0,0.92)');
+        g.addColorStop(0.65, 'rgba(0,0,0,0.55)'); g.addColorStop(0.84, 'rgba(0,0,0,0.18)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        const feathered = c.toDataURL('image/png');
+        state.featheredCacheKey = key; state.featheredUrl = feathered;
+        imgEl.dataset.lastSrc = '';
+        imgEl.style.width = '100%'; imgEl.style.height = '100%';
+        imgEl.style.transform = 'translate(-50%, -50%)';
+        imgEl.src = feathered;
+      };
+      tmp.src = src;
+    }
+
+    function hexToRgba(hex, a) {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    }
+
+    function buildSchoolHeaderHTML(bg, txColor, subColor, isLight, showLogo, showPhone) {
+      const main = escapeHTML(document.getElementById('inp-school-main').value);
+      const sub = escapeHTML(document.getElementById('inp-school-sub').value);
+      const place = escapeHTML(document.getElementById('inp-school-place').value);
+      const phone = escapeHTML(document.getElementById('inp-school-phone').value);
+      const logo = state.schoolLogo ? `<img src="${state.schoolLogo}" alt="Logo" />` : DEFAULT_SCHOOL_LOGO_SVG;
+      const phoneBg = isLight ? 'rgba(15,44,89,0.08)' : 'rgba(255,255,255,0.14)';
+      const border = isLight ? '1px solid rgba(15,44,89,0.15)' : '1px solid rgba(255,255,255,0.22)';
+
+      return `
+        <div class="school-header" style="background:${bg}; border:${border};">
+          ${showLogo ? `<div class="school-logo-box">${logo}</div>` : ''}
+          <div class="school-meta">
+            ${(showPhone && phone) ? `<div class="school-phone-row"><span class="school-phone-pill" style="background:${phoneBg}; color:${subColor};">📞 ${phone}</span></div>` : ''}
+            <div class="school-main" style="color:${txColor};">${main}</div>
+            <div class="school-sub" style="color:${subColor};">${sub}</div>
+            <div class="school-place" style="color:${txColor};">${place}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderAll() {
+      const photoLbl = state.schoolPhoto ? 'Custom Saved' : 'Default Campus View';
+      document.getElementById('photo-status').textContent = photoLbl;
+      document.getElementById('photo-status-quick').textContent = photoLbl;
+      document.getElementById('logo-status').textContent = state.schoolLogo ? 'Custom Saved' : 'Built-in SVG';
+      document.getElementById('ev-logo-status').textContent = (state.cgEventMedia || state.evEventMedia) ? 'Custom / Generated' : 'Default Emblem';
+
+      document.getElementById('lbl-bg-opacity').textContent = state.bgVis + '%';
+      document.getElementById('lbl-bg-opacity-ev').textContent = state.bgVis + '%';
+
+      const bgPhoto = state.schoolPhoto || DEFAULT_SCHOOL_PHOTO_SVG_URI;
+      const veilAlpha = Math.max(0.08, 1 - (state.bgVis / 100));
+
+      /* Independent Logo & Head ON/OFF Controls */
+      const showEventLogo = document.getElementById('tog-event-logo').checked;
+      const showSchoolLogo = document.getElementById('tog-school-logo').checked;
+      const showSchoolHead = document.getElementById('tog-school-head').checked;
+      const showSchoolPhone = document.getElementById('tog-school-phone').checked;
+      const showEventHead = document.getElementById('tog-event-head').checked;
+
+      const logoSize = Number(document.getElementById('inp-logo-size').value);
+      const logoStyle = document.getElementById('ev-logo-style').value;
+      document.getElementById('lbl-logo-size').textContent = logoSize + 'px';
+
+      /* -------- 1. CONGRATULATION POSTER -------- */
+      const cgEl = document.getElementById('tpl-congrats');
+      cgEl.setAttribute('data-layout', state.cgLayout);
+      const lCg = CG_LAYOUTS.find(l => l.id === state.cgLayout) || CG_LAYOUTS[0];
+
+      fitImageCover(document.getElementById('cg-bg-img'), bgPhoto, 640, 854, 1, 0);
+      document.getElementById('cg-bg-overlay').style.background = hexToRgba(lCg.veil, veilAlpha);
+
+      const cgSchoolSlot = document.getElementById('cg-school-slot');
+      cgSchoolSlot.classList.toggle('hidden', !showSchoolHead);
+      cgSchoolSlot.innerHTML = showSchoolHead
+        ? buildSchoolHeaderHTML(lCg.hdrBg, lCg.hdrTx, lCg.hdrSub, lCg.light, showSchoolLogo, showSchoolPhone)
+        : '';
+
+      // Independent Event Logo & Event Head in Poster 1
+      const cgTopEvent = document.getElementById('cg-top-event');
+      const cgEvLogoBox = document.getElementById('cg-ev-logo-box');
+      const cgEvHeadText = document.getElementById('cg-ev-head-text');
+
+      cgTopEvent.classList.toggle('hidden', !showEventLogo && !showEventHead);
+      cgEvLogoBox.classList.toggle('hidden', !showEventLogo);
+      cgEvHeadText.classList.toggle('hidden', !showEventHead);
+
+      cgEvLogoBox.className = 'cg-ev-logo' + (logoStyle === 'photo' ? ' photo-mode' : '') + (showEventLogo ? '' : ' hidden');
+      cgEvLogoBox.style.width = (logoStyle === 'photo' ? Math.round(logoSize * 1.35) : logoSize) + 'px';
+      cgEvLogoBox.style.height = logoSize + 'px';
+      cgEvLogoBox.style.borderRadius = logoStyle === 'circle' ? '50%' : '9px';
+      cgEvLogoBox.innerHTML = state.cgEventMedia ? `<img src="${state.cgEventMedia}" alt="Event" />` : DEFAULT_EVENT_LOGO_SVG;
+
+      document.getElementById('out-cg-event-super').textContent = document.getElementById('cg-event-super').value;
+      document.getElementById('out-cg-event-title').textContent = document.getElementById('cg-event-title').value;
+      document.getElementById('out-cg-event-meta').textContent = document.getElementById('cg-event-meta').value;
+
+      document.getElementById('out-cg-headline').innerHTML = nl2br(document.getElementById('cg-headline').value);
+      document.getElementById('out-cg-category').textContent = document.getElementById('cg-category').value;
+      document.getElementById('out-cg-rank-num').textContent = document.getElementById('cg-rank-num').value;
+      document.getElementById('out-cg-rank-suffix').textContent = document.getElementById('cg-rank-suffix').value;
+      document.getElementById('out-cg-with').textContent = document.getElementById('cg-with').value;
+      document.getElementById('out-cg-grade').textContent = document.getElementById('cg-grade').value;
+      document.getElementById('out-cg-student-name').innerHTML = nl2br(document.getElementById('cg-student-name').value);
+      document.getElementById('out-cg-wish').textContent = document.getElementById('cg-wish').value;
+      document.getElementById('cg-trophy-svg').classList.toggle('hidden', document.getElementById('cg-show-trophy').value !== '1');
+
+      const zoom = Number(document.getElementById('cg-photo-zoom').value) / 100;
+      const posY = Number(document.getElementById('cg-photo-posy').value);
+      document.getElementById('lbl-cg-zoom').textContent = Math.round(zoom * 100) + '%';
+      document.getElementById('lbl-cg-posy').textContent = posY + 'px';
+
+      const pBox = document.getElementById('cg-portrait-box');
+      const isBlended = ['cg-5','cg-13','cg-17','cg-20','cg-24'].includes(state.cgLayout) || document.getElementById('cg-soft-blend').checked;
+      pBox.classList.toggle('blended-edges', isBlended);
+      const stSrc = state.studentPhoto || DEFAULT_STUDENT_SVG_DATAURI;
+      const stImg = document.getElementById('out-cg-student-img');
+      if (isBlended) renderFeatheredPortrait(stImg, stSrc, pBox.offsetWidth || 300, pBox.offsetHeight || 340, zoom, posY);
+      else fitImageCover(stImg, stSrc, pBox.offsetWidth || 280, pBox.offsetHeight || 340, zoom, posY);
+
+      /* -------- 2. EVENT POSTER -------- */
+      const evEl = document.getElementById('tpl-event');
+      evEl.setAttribute('data-layout', state.evLayout);
+      const lEv = EV_LAYOUTS.find(l => l.id === state.evLayout) || EV_LAYOUTS[0];
+
+      fitImageCover(document.getElementById('ev-bg-img'), bgPhoto, 640, 854, 1, 0);
+      document.getElementById('ev-bg-overlay').style.background = hexToRgba(lEv.veil, veilAlpha);
+
+      const evSchoolSlot = document.getElementById('ev-school-slot');
+      evSchoolSlot.classList.toggle('hidden', !showSchoolHead);
+      evSchoolSlot.innerHTML = showSchoolHead
+        ? buildSchoolHeaderHTML(lEv.hdrBg, lEv.hdrTx, lEv.hdrSub, lEv.light, showSchoolLogo, showSchoolPhone)
+        : '';
+
+      // Independent Event Logo & Event Head in Poster 2
+      const evLogoBox = document.getElementById('ev-logo-box');
+      evLogoBox.className = 'ev-logo-slot' + (logoStyle === 'photo' ? ' photo-mode' : '') + (showEventLogo ? '' : ' hidden');
+      evLogoBox.style.width = (logoStyle === 'photo' ? Math.round(logoSize * 1.4) : logoSize) + 'px';
+      evLogoBox.style.height = logoSize + 'px';
+      evLogoBox.style.borderRadius = logoStyle === 'circle' ? '50%' : '12px';
+      evLogoBox.innerHTML = state.evEventMedia ? `<img src="${state.evEventMedia}" alt="Event" />` : DEFAULT_EVENT_LOGO_SVG;
+
+      document.getElementById('ev-hero-head-block').classList.toggle('hidden', !showEventHead);
+      document.getElementById('out-ev-tagline').textContent = document.getElementById('ev-tagline').value;
+      document.getElementById('out-ev-main-title').innerHTML = nl2br(document.getElementById('ev-main-title').value);
+      document.getElementById('out-ev-sub-title').textContent = document.getElementById('ev-sub-title').value;
+      document.getElementById('out-ev-desc').innerHTML = nl2br(document.getElementById('ev-desc').value);
+
+      const cBox = document.getElementById('ev-campus-box');
+      fitImageCover(document.getElementById('ev-strip-img'), bgPhoto, cBox.offsetWidth || 580, cBox.offsetHeight || 130, 1, 0);
+
+      ['date', 'loc', 'rsvp', 'high'].forEach(k => {
+        document.getElementById(`out-ev-${k}-label`).textContent = document.getElementById(`ev-${k}-label`).value;
+        document.getElementById(`out-ev-${k}-val`).textContent = document.getElementById(`ev-${k}-val`).value;
+      });
+    }
+
+    function escapeHTML(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function nl2br(s) { return escapeHTML(s).replace(/\n/g, '<br>'); }
+
+    /* ============================================================
+       EVENT LOGO MAKER
+       ============================================================ */
+    function buildGeneratedLogoSVG() {
+      const title = escapeHTML(document.getElementById('lg-title').value || 'EVENT');
+      const sub = escapeHTML(document.getElementById('lg-sub').value || '2026');
+      const iconKey = document.getElementById('lg-icon').value;
+      const shape = document.getElementById('lg-shape').value;
+      const pal = LOGO_PALETTES[state.lgPalette] || LOGO_PALETTES.gold;
+      const iconMarkup = (LOGO_ICONS[iconKey] || LOGO_ICONS.lamp).replace(/CURRENT/g, pal.ring);
+
+      let bgShape = `<circle cx="100" cy="100" r="93" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/>`;
+      if (shape === 'ring') bgShape = `<circle cx="100" cy="100" r="93" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/><circle cx="100" cy="100" r="81" fill="none" stroke="${pal.ring}" stroke-width="2" stroke-dasharray="5 4"/>`;
+      if (shape === 'shield') bgShape = `<path d="M22,26 L178,26 L178,104 C178,150 100,186 100,186 C100,186 22,150 22,104 Z" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/>`;
+      if (shape === 'hex') bgShape = `<polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/>`;
+      if (shape === 'diamond') bgShape = `<polygon points="100,8 190,100 100,192 10,100" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/>`;
+      if (shape === 'square') bgShape = `<rect x="14" y="14" width="172" height="172" rx="28" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/>`;
+      if (shape === 'badge') bgShape = `<circle cx="100" cy="100" r="86" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6" stroke-dasharray="14 6"/>`;
+      if (shape === 'ribbon') bgShape = `<circle cx="100" cy="96" r="86" fill="${pal.bg}" stroke="${pal.ring}" stroke-width="6"/><rect x="16" y="122" width="168" height="44" rx="10" fill="${pal.ring}"/>`;
+
+      const titleColor = shape === 'ribbon' ? pal.bg : pal.fg;
+      const subColor = shape === 'ribbon' ? pal.bg : pal.sub;
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="240" height="240">
+        ${bgShape}${iconMarkup}
+        <text x="100" y="142" font-family="sans-serif" font-size="19" font-weight="800" fill="${titleColor}" text-anchor="middle">${title}</text>
+        <text x="100" y="160" font-family="sans-serif" font-size="11" font-weight="700" fill="${subColor}" text-anchor="middle" letter-spacing="1">${sub}</text>
+      </svg>`;
+    }
+
+    function renderLogoGenerator() { document.getElementById('logo-gen-preview').innerHTML = buildGeneratedLogoSVG(); }
+
+    function logoSvgToPngDataUrl() {
+      return new Promise((resolve) => {
+        const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildGeneratedLogoSVG());
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 400; c.height = 400;
+          c.getContext('2d').drawImage(img, 0, 0, 400, 400);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function applyGeneratedLogo(target) {
+      const pngUrl = await logoSvgToPngDataUrl();
+      document.getElementById('tog-event-logo').checked = true;
+      if (target === 'cg' || target === 'both') state.cgEventMedia = pngUrl;
+      if (target === 'ev' || target === 'both') state.evEventMedia = pngUrl;
+      renderAll();
+    }
+
+    async function copyGeneratedLogoPNG() {
+      const pngUrl = await logoSvgToPngDataUrl();
+      const blob = await (await fetch(pngUrl)).blob();
+      if (navigator.clipboard && window.ClipboardItem) {
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); alert('Event Logo PNG copied!'); return; } catch (e) {}
+      }
+      downloadGeneratedLogoPNG();
+    }
+
+    async function downloadGeneratedLogoPNG() {
+      const pngUrl = await logoSvgToPngDataUrl();
+      const a = document.createElement('a'); a.download = 'TDTTI_Event_Logo.png'; a.href = pngUrl; a.click();
+    }
+
+    /* ============================================================
+       EXPORT & DIRECT IMAGE SHARING (NO LINK)
+       ============================================================ */
+    async function capturePoster(mime = 'image/png') {
+      if (typeof html2canvas === 'undefined') throw new Error('OFFLINE');
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await html2canvas(document.getElementById('poster-canvas'), {
+        scale: 2.5, useCORS: true, backgroundColor: null,
+        onclone: (doc) => { doc.getElementById('poster-canvas').style.transform = 'none'; }
+      });
+      const blob = await new Promise(res => canvas.toBlob(res, mime, 0.95));
+      return { blob, dataUrl: canvas.toDataURL(mime, 0.95) };
+    }
+
+    function baseName() { return state.mode === 'congrats' ? 'TDTTI_Congratulation_Poster' : 'TDTTI_Event_Poster'; }
+
+    async function exportPoster(fmt) {
+      try {
+        const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+        const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+        const { dataUrl } = await capturePoster(mime);
+        const a = document.createElement('a'); a.download = `${baseName()}.${ext}`; a.href = dataUrl; a.click();
+      } catch (e) { alert('Could not export image directly (offline). Please use PDF / Print.'); }
+    }
+
+    async function sharePosterDirect(platform) {
+      const filename = `${baseName()}.png`;
+      const title = `${document.getElementById('inp-school-main').value} - ${document.getElementById('inp-school-sub').value}`;
+      try {
+        const { blob, dataUrl } = await capturePoster('image/png');
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title });
+          return;
+        }
+        let copied = false;
+        if (navigator.clipboard && window.ClipboardItem) {
+          try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch (e) {}
+        }
+        const dl = document.createElement('a'); dl.download = filename; dl.href = dataUrl; dl.click();
+        openShareModal(platform, copied, filename);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        alert('Unable to capture poster image. Please try Print / PDF.');
+      }
+    }
+
+    async function copyPosterImage() {
+      try {
+        const { blob } = await capturePoster('image/png');
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          alert('Poster image copied! Paste (Ctrl+V) in WhatsApp, Facebook, or Instagram.');
+        } else { alert('Clipboard copy not supported here. Use PNG download.'); }
+      } catch (e) { alert('Could not copy image. Use PNG download.'); }
+    }
+
+    function openShareModal(platform, copied, filename) {
+      const map = {
+        whatsapp: { name: 'WhatsApp', url: 'https://web.whatsapp.com/', cls: 'icon-btn wa' },
+        facebook: { name: 'Facebook', url: 'https://www.facebook.com/', cls: 'icon-btn fb' },
+        instagram: { name: 'Instagram', url: 'https://www.instagram.com/', cls: 'icon-btn ig' }
+      };
+      const cfg = map[platform];
+      document.getElementById('share-modal-title').textContent = `Share Image to ${cfg.name}`;
+      document.getElementById('share-modal-body').innerHTML = copied
+        ? `<strong>Poster image copied to clipboard</strong> and saved as <code>${filename}</code>.<br><br>Click <strong>Open ${cfg.name}</strong> and press <strong>Ctrl + V</strong> to share the actual image directly (no link).`
+        : `Poster saved as <code>${filename}</code>.<br><br>Click <strong>Open ${cfg.name}</strong> and upload <code>${filename}</code> directly (no link needed).`;
+      const btn = document.getElementById('share-modal-app-link');
+      btn.textContent = `Open ${cfg.name}`; btn.href = cfg.url; btn.className = cfg.cls;
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+    function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
+  </script>
+</body>
+</html>
