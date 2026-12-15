@@ -347,6 +347,20 @@
             min-width: 28px;
             text-align: right;
         }
+
+        @media (max-width: 520px) {
+            .cover-photo { height: 200px; }
+            .cover-overlay-top { top: 12px; left: 12px; right: 12px; }
+            .cover-school-name { font-size: 0.85rem; padding: 6px 10px; }
+            .live-viewers-badge { padding: 5px 10px; gap: 5px; }
+            .visitors-label { font-size: 0.6rem; }
+            #live-viewer-count { font-size: 0.88rem; min-width: 22px; }
+            .cover-editorial-btn { font-size: 0.72rem; padding: 6px 10px; gap: 4px; }
+            .cover-logo-login img { width: 34px; height: 34px; }
+            .profile-pic-container { flex-direction: column; align-items: center; text-align: center; margin-top: -65px; }
+            .profile-pic { width: 110px; height: 110px; }
+            .school-slogan { margin-left: 0; margin-top: 8px; margin-bottom: 0; font-size: 1.1rem; }
+        }
             .cover-editorial-btn { font-size: 0.72rem; padding: 6px 10px; gap: 4px; }
             .cover-logo-login img { width: 34px; height: 34px; }
             .profile-pic-container { flex-direction: column; align-items: center; text-align: center; margin-top: -65px; }
@@ -1443,6 +1457,58 @@
             border: 1px solid #fde68a;
             padding: 2px 8px;
             border-radius: 999px;
+        }
+        /* Creative Corner Section */
+        .creative-corner-wrapper {
+            width: 100%;
+            background: #ffffff;
+            border-radius: var(--radius-large);
+            padding: 14px;
+            border: var(--border-subtle);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .creative-corner-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 6px;
+        }
+        .creative-corner-header h3 {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .creative-corner-card {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000000;
+            border: 1px solid #e2e8f0;
+        }
+        #CreativeCorner .yt-clean-player.is-playing .yt-only-playpause-btn,
+        #previewCreativeCornerCard .yt-clean-player.is-playing .yt-only-playpause-btn {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #CreativeCorner .multi-media-item.is-fb-video iframe,
+        #previewCreativeCornerCard .multi-media-item.is-fb-video iframe {
+            height: calc(100% + 165px);
+        }
+        #CreativeCorner .embed-edge-guard-top,
+        #previewCreativeCornerCard .embed-edge-guard-top {
+            height: 64px;
+        }
+        #CreativeCorner .embed-edge-guard-bottom,
+        #previewCreativeCornerCard .embed-edge-guard-bottom {
+            height: 80px;
         }
 
         /* Media Add Buttons */
@@ -3304,6 +3370,12 @@
 
                     </div>
                 </div>
+                <!-- Creative Corner Live Preview -->
+                        <div id="previewCreativeCornerCard" class="creative-corner-card preview-post-card" style="display: none;">
+                            <div id="previewCreativeCornerMedia" style="padding: 18px; text-align: center; color: #94a3b8; font-size: 0.82rem; background: #0f172a;">
+                                Paste a YouTube, Facebook, or Instagram video link to preview...
+                            </div>
+                        </div>
 
                 <!-- RIGHT SIDE: LOGGED IN SECTION -->
                 <div class="admin-action-pane" id="adminControlsContainer">
@@ -3332,6 +3404,10 @@
                         <div class="admin-app-icon" onclick="openAdminSection('prodigies')">
                             <div class="app-icon-box bg-amber" style="background: linear-gradient(135deg, #f59e0b, #ea580c);">🌟</div>
                             <span>Prodigies</span>
+                        </div>
+                        <div class="admin-app-icon" onclick="openAdminSection('creative_corner')">
+                            <div class="app-icon-box" style="background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white;">🎬</div>
+                            <span>Creative Corner</span>
                         </div>
                         <div class="admin-app-icon" onclick="openAdminSection('settings')">
                             <div class="app-icon-box bg-amber">🖼️</div>
@@ -4021,7 +4097,30 @@
                         <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Published Prodigies:</strong>
                         <div id="adminProdigyList" style="display: flex; flex-direction: column; gap: 8px;">Loading prodigies...</div>
                     </div>
+                    
+                    <!-- Creative Corner Management Section (Admin & Super Admin) -->
+                    <div id="creativeCornerAdminSection" style="display: none; width: 100%; max-width: 100%; box-sizing: border-box; margin-bottom: 15px;">
+                        <div style="background: #fdf2f8; border: 1px solid #fbcfe8; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+                            <strong style="color: #9d174d; font-size: 0.95rem; display: block; margin-bottom: 12px;" id="creativeCornerFormTitle">🎬 Add Creative Corner Video</strong>
+                            <input type="hidden" id="editCreativeCornerDocId">
 
+                            <div class="form-group">
+                                <label>🎥 Video Link (YouTube / Facebook / Instagram) <span style="color: var(--accent-red);">*</span></label>
+                                <input type="url" id="creativeCornerUrl" class="form-control" placeholder="Paste YouTube, Facebook, or Instagram video/reel URL" oninput="updateLivePreview()">
+                                <span style="font-size: 0.74rem; color: #831843; display: block; margin-top: 5px;">
+                                    ℹ️ Displays cleanly without player controls, social bars, or author profiles.
+                                </span>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="btn-submit" style="background: #db2777; margin: 0; flex: 1;" id="btnSaveCreativeCorner" onclick="saveCreativeCornerEntry()">📤 Publish Video</button>
+                                <button type="button" class="btn-submit" style="background: #6b7280; margin: 0; flex: 1; display: none;" id="btnCancelCreativeCornerEdit" onclick="resetCreativeCornerForm()">Cancel Edit</button>
+                            </div>
+                        </div>
+
+                        <strong style="display: block; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-dark);">Published Creative Corner Videos:</strong>
+                        <div id="adminCreativeCornerList" style="display: flex; flex-direction: column; gap: 8px;">Loading videos...</div>
+                    </div>
                     <!-- Main Post & Settings Form -->
                     <form id="uploadForm" style="display: none; width: 100%;">
                         <div class="form-group" id="settingsSelectGroup" style="display: none;">
@@ -4820,7 +4919,7 @@
         }
     }
 
-    const PREVIEW_ALLOWED_MODES = ['create', 'edit', 'settings', 'prodigies', 'bulk_birthdays', 'bulk_today'];
+    const PREVIEW_ALLOWED_MODES = ['create', 'edit', 'settings', 'prodigies', 'creative_corner', 'bulk_birthdays', 'bulk_today'];
 
     function syncAdminPreviewVisibility() {
         const splitEl = document.querySelector('.admin-split-container');
@@ -4843,9 +4942,11 @@
         const bdayCard = document.getElementById('previewBirthdayCard');
         const setCard = document.getElementById('previewSettingsCard');
         const prodCard = document.getElementById('previewProdigyCard');
+        const ccCard = document.getElementById('previewCreativeCornerCard');
 
         if (!postCard || !bdayCard || !setCard) return;
         if (prodCard) prodCard.style.display = 'none';
+        
 
         if (currentAdminMode === 'prodigies') {
             if (badgeEl) badgeEl.innerText = "PRODIGIES";
@@ -4880,6 +4981,31 @@
             document.getElementById('prevProdigyImg').src = prodigyDraftPhoto || DEFAULT_PERSON_AVATAR;
             return;
         }
+        if (currentAdminMode === 'creative_corner') {
+       if (badgeEl) badgeEl.innerText = "CREATIVE CORNER";
+       postCard.style.display = 'none';
+       bdayCard.style.display = 'none';
+       setCard.style.display = 'none';
+       if (ccCard) ccCard.style.display = 'block';
+
+       const mediaWrap = document.getElementById('previewCreativeCornerMedia');
+       const rawUrl = document.getElementById('creativeCornerUrl')?.value.trim() || "";
+       const validUrl = validateCreativeCornerVideoUrl(rawUrl);
+
+       if (mediaWrap) {
+           if (validUrl) {
+               mediaWrap.style.padding = '0';
+               mediaWrap.innerHTML = renderMedia([validUrl]);
+               if (typeof syncFbVideoEmbedSizes === 'function') setTimeout(syncFbVideoEmbedSizes, 80);
+           } else {
+               mediaWrap.style.padding = '18px';
+               mediaWrap.innerHTML = rawUrl
+                   ? '<span style="color:#f87171;">⚠️ Please enter a valid YouTube, Facebook, or Instagram video link.</span>'
+                   : 'Paste a YouTube, Facebook, or Instagram video link to preview...';
+           }
+       }
+       return;
+   }
 
         if (currentAdminMode === 'bulk_birthdays') {
             postCard.style.display = 'none';
@@ -5180,6 +5306,7 @@
     let globalPosts = [];
     let globalBirthdays = [];
     let globalProdigies = [];
+    let globalCreativeCorner = [];
     let globalSettings = {};
     let currentBdayViewStr = ""; 
     let currentTodayViewStr = "";
@@ -5509,6 +5636,21 @@
             }
         }, (error) => {
             console.error("Firestore Prodigies Error:", error);
+        });
+        db.collection('creative_corner').onSnapshot((snapshot) => {
+            globalCreativeCorner = [];
+            snapshot.forEach((doc) => {
+                globalCreativeCorner.push({ id: doc.id, ...doc.data() });
+            });
+            globalCreativeCorner.sort((a, b) => {
+                let ca = (a.createdAt && a.createdAt.seconds) ? a.createdAt.seconds * 1000 : (a.uploadedAtMs || 0);
+                let cb = (b.createdAt && b.createdAt.seconds) ? b.createdAt.seconds * 1000 : (b.uploadedAtMs || 0);
+                return cb - ca;
+            });
+            renderAll(globalPosts, globalSettings);
+            renderAdminCreativeCornerList();
+        }, (error) => {
+            console.error("Firestore Creative Corner Error:", error);
         });
     }
 
@@ -6207,6 +6349,7 @@
             filterHtml += `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`;
         });
         filterHtml += '<option value="Prodigies">Prodigies</option>';
+        filterHtml += '<option value="Creative Corner">Creative Corner</option>';
         if (secFilterEl) {
             secFilterEl.innerHTML = filterHtml;
             if ([...secFilterEl.options].some(o => o.value === prevSelectedSec)) {
@@ -6280,6 +6423,24 @@
                     }).join('');
                 })()}
             </div>
+            <!-- 1.6: CREATIVE CORNER -->
+        <div class="section-wrapper" id="CreativeCorner">
+            <div class="creative-corner-wrapper">
+                <div class="creative-corner-header">
+                    <h3>🎬 CREATIVE CORNER</h3>
+                </div>
+                ${globalCreativeCorner.length === 0 ? `
+                    <div style="text-align: center; padding: 14px 10px; color: var(--text-gray); font-size: 0.82rem; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                        🎬 Creative Corner videos uploaded by Admin will appear here.
+                    </div>
+                ` : globalCreativeCorner.map(item => `
+                    <div class="creative-corner-card">
+                        ${renderMedia([item.videoUrl])}
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        
         </div>`;
 
         // 2. SECOND: HAPPY BIRTHDAY (HEADING NEAR LEFT ARROW, SHORT DATE NEAR RIGHT ARROW)
@@ -6697,7 +6858,7 @@
                 if (!isBalancingFeatured) scheduleFeaturedBalance(150);
             });
             featuredResizeObserver.observe(mainFeed);
-            ['Prodigies', 'schoolAboutWidget', 'Gallery', 'Birthdays', 'Today'].forEach(id => {
+            ['Prodigies', 'CreativeCorner', 'schoolAboutWidget', 'Gallery', 'Birthdays', 'Today'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) featuredResizeObserver.observe(el);
             });
@@ -8418,6 +8579,7 @@
         const superDateNavSec = document.getElementById('superDateNavSection');
         const radioSec = document.getElementById('schoolRadioSection');
         const prodSec = document.getElementById('prodigiesAdminSection');
+        const ccSec = document.getElementById('creativeCornerAdminSection');
         const uploadForm = document.getElementById('uploadForm');
         const postDateField = document.getElementById('fg-postdate');
         
@@ -8432,6 +8594,7 @@
         if (superDateNavSec) superDateNavSec.style.display = 'none';
         if (radioSec) radioSec.style.display = 'none';
         if (prodSec) prodSec.style.display = 'none';
+        if (ccSec) ccSec.style.display = 'none';
 
         if (currentAdminMode === 'super_users') {
             uploadForm.style.display = 'none';
@@ -8451,6 +8614,11 @@
             if (prodSec) prodSec.style.display = 'block';
             renderAdminProdigyList();
             updateProdigySentenceUi();
+        }
+        else if (currentAdminMode === 'creative_corner') {
+       uploadForm.style.display = 'none';
+       if (ccSec) ccSec.style.display = 'block';
+       renderAdminCreativeCornerList();
         }
         else if (currentAdminMode === 'super_activity') {
             uploadForm.style.display = 'none';
@@ -11443,87 +11611,6 @@
 
         const isSuper = (currentAdminRole === 'superadmin');
         const q = (document.getElementById('adminTodaySearchFilter')?.value || '').toLowerCase().trim().replace(/[-/]/g, ':');
-        const todayEntries = globalPosts.filter(p => (p.Section || '').trim().toLowerCase() === "today");
-
-        todayEntries.sort((a, b) => {
-            const dA = extractTodayDateInputStr(a.Timestamp, a.createdAt).split(':');
-            const dB = extractTodayDateInputStr(b.Timestamp, b.createdAt).split(':');
-            const keyA = (dA.length === 3) ? (Number(dA[1]) * 1000000 + Number(dA[0]) * 10000 + Number(dA[2])) : 99999999;
-            const keyB = (dB.length === 3) ? (Number(dB[1]) * 1000000 + Number(dB[0]) * 10000 + Number(dB[2])) : 99999999;
-            if (keyA !== keyB) return keyA - keyB;
-            const tA = (a.Title || a.Content || '').trim();
-            const tB = (b.Title || b.Content || '').trim();
-            return tA.localeCompare(tB, undefined, { sensitivity: 'base' });
-        });
-
-        const filtered = q
-            ? todayEntries.filter(p => {
-                const dateStr = extractTodayDateInputStr(p.Timestamp, p.createdAt);
-                const hay = `${p.Title || ''} ${p.Content || ''} ${dateStr}`.toLowerCase();
-                return hay.includes(q);
-            })
-            : todayEntries;
-
-        lastFilteredTodayIds = filtered.map(p => p.id);
-        updateTodayBulkBarUi();
-
-        if (badge) {
-            badge.innerText = q
-                ? `${filtered.length} / ${todayEntries.length} Entries`
-                : `${todayEntries.length} Entr${todayEntries.length === 1 ? 'y' : 'ies'}`;
-        }
-
-        if (filtered.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:16px; font-size:0.84rem;">${todayEntries.length === 0 ? 'No Today in History entries added yet.' : 'No matching entries found.'}</p>`;
-            return;
-        }
-
-        container.innerHTML = filtered.map(p => {
-            const safeId = escapeHtml(p.id);
-            const pDate = extractTodayDateInputStr(p.Timestamp, p.createdAt).replace(/:/g, '/');
-            const pTitle = (p.Title || '').trim() || (p.Content || 'Today in History').trim();
-            const pSnippet = (p.Content || '').trim();
-            const mediaList = getMediaItems(p);
-            const firstMedia = mediaList[0] || "";
-            const ytId = extractYtVideoId(firstMedia);
-            const isChecked = isSuper && selectedTodayIds.has(p.id);
-
-            let thumbHtml = `<div class="today-admin-thumb-fallback" title="No Image">📜</div>`;
-            if (ytId) {
-                thumbHtml = `<img class="today-admin-thumb-img" src="https://img.youtube.com/vi/${escapeHtml(ytId)}/hqdefault.jpg" alt="" onerror="this.outerHTML='<div class=\\'today-admin-thumb-fallback\\'>🎬</div>'">`;
-            } else if (firstMedia && isGalleryVideoUrl(firstMedia)) {
-                thumbHtml = `<div class="today-admin-thumb-fallback" title="Video Attached">🎬</div>`;
-            } else if (firstMedia && isSafeMediaUrl(firstMedia)) {
-                thumbHtml = `<img class="today-admin-thumb-img" src="${escapeHtml(firstMedia)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'today-admin-thumb-fallback\\'>📜</div>'">`;
-            }
-
-            return `
-            <div class="super-user-card">
-                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-                    ${isSuper ? `<input type="checkbox" class="super-bulk-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTodayBulkSelect('${safeId}', this.checked)" aria-label="Select ${escapeHtml(pTitle)}">` : ''}
-                    ${thumbHtml}
-                    <div style="font-size:0.8rem; min-width:0; flex:1;">
-                        <strong style="display:block; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(pTitle)}</strong>
-                        <div style="color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
-                            <span class="today-admin-date-pill">${escapeHtml(pDate)}</span>${pSnippet ? escapeHtml(pSnippet) : 'No description'}
-                        </div>
-                    </div>
-                </div>
-                <div class="admin-actions-group">
-                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Modify Entry / Image" onclick="editSingleToday('${safeId}')">✏️</button>
-                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Entry" onclick="deleteSingleToday('${safeId}')">🗑️</button>
-                </div>
-            </div>`;
-        }).join('');
-    }
-
-    function renderAdminTodayList() {
-        const container = document.getElementById('adminAllTodayList');
-        const badge = document.getElementById('adminTodayTotalBadge');
-        if (!container) return;
-
-        const isSuper = (currentAdminRole === 'superadmin');
-        const q = (document.getElementById('adminTodaySearchFilter')?.value || '').toLowerCase().trim().replace(/[-/]/g, ':');
         const todayEntries = globalPosts.filter(p => p.Section === "Today");
 
         todayEntries.sort((a, b) => {
@@ -11956,6 +12043,10 @@
         let showProdigies = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Prodigies"));
         if (prodigiesSec) prodigiesSec.style.display = showProdigies ? 'flex' : 'none';
 
+        let creativeSec = document.getElementById('CreativeCorner');
+        let showCreative = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Creative Corner"));
+        if (creativeSec) creativeSec.style.display = showCreative ? 'flex' : 'none';
+
         let bdaySec = document.getElementById('Birthdays');
         let showBday = !(isSearchingText || (selectedSection !== "All" && selectedSection !== "Birthdays"));
         if (bdaySec) bdaySec.style.display = showBday ? 'block' : 'none';
@@ -11965,7 +12056,7 @@
         if (todaySec) todaySec.style.display = showToday ? 'block' : 'none';
 
         let mainFeed = document.getElementById('mainUnifiedFeed');
-        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery" || selectedSection === "Prodigies") && !isSearchingText);
+        let showMainFeed = !((selectedSection === "Birthdays" || selectedSection === "Today" || selectedSection === "Gallery" || selectedSection === "Prodigies" || selectedSection === "Creative Corner") && !isSearchingText);
         if (mainFeed) mainFeed.style.display = showMainFeed ? 'flex' : 'none';
 
         let gallerySec = document.getElementById('Gallery');
@@ -11973,7 +12064,7 @@
         if (gallerySec) gallerySec.style.display = showGallery ? 'block' : 'none';
 
         let sidebarArea = document.getElementById('sidebarWidgetsArea');
-        let hasVisibleSidebar = showQl || showProdigies || showBday || showToday || showGallery;
+        let hasVisibleSidebar = showQl || showProdigies || showCreative || showBday || showToday || showGallery;
         if (sidebarArea) sidebarArea.style.display = hasVisibleSidebar ? '' : 'none';
 
         let layoutContainer = document.getElementById('main-content');
@@ -13765,6 +13856,125 @@
                 <div class="admin-actions-group">
                     <button type="button" class="admin-icon-btn btn-icon-edit" title="Edit Prodigy" onclick="editProdigyEntry('${safeId}')">✏️</button>
                     <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Prodigy" onclick="deleteProdigyEntry('${safeId}')">🗑️</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // =========================================================================
+    // 🎬 CREATIVE CORNER MANAGER (ADMIN & SUPER ADMIN)
+    // =========================================================================
+    function validateCreativeCornerVideoUrl(rawUrl) {
+        const clean = normalizeImageUrl(rawUrl);
+        if (!clean) return "";
+        const isYt = Boolean(extractYtVideoId(clean));
+        const fbInfo = getFacebookEmbedInfo(clean);
+        const isFbVideo = Boolean(fbInfo && fbInfo.type === 'video');
+        const isIg = Boolean(getInstagramEmbedInfo(clean));
+        return (isYt || isFbVideo || isIg) ? clean : "";
+    }
+
+    async function saveCreativeCornerEntry() {
+        const editId = document.getElementById('editCreativeCornerDocId').value.trim();
+        const rawUrl = document.getElementById('creativeCornerUrl').value.trim();
+        const validUrl = validateCreativeCornerVideoUrl(rawUrl);
+
+        if (!validUrl) {
+            showCustomAlert("⚠️ Please enter a valid YouTube, Facebook Video/Reel, or Instagram Video/Reel link.");
+            return;
+        }
+
+        startYtLoader(35);
+        try {
+            if (editId) {
+                await db.collection('creative_corner').doc(editId).update({
+                    videoUrl: validUrl,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                recordAdminActivity(currentAdminName, "Updated Creative Corner video");
+                showCustomAlert("✅ Creative Corner video updated successfully!");
+            } else {
+                await db.collection('creative_corner').add({
+                    videoUrl: validUrl,
+                    uploadedAtMs: Date.now(),
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                recordAdminActivity(currentAdminName, "Added Creative Corner video");
+                showCustomAlert("✅ Creative Corner video published successfully!");
+            }
+            resetCreativeCornerForm();
+            finishYtLoader();
+        } catch (err) {
+            finishYtLoader();
+            showCustomAlert("❌ Error saving video: " + err.message);
+        }
+    }
+
+    function editCreativeCornerEntry(docId) {
+        const item = globalCreativeCorner.find(c => c.id === docId);
+        if (!item) return;
+
+        document.getElementById('editCreativeCornerDocId').value = docId;
+        document.getElementById('creativeCornerUrl').value = item.videoUrl || "";
+        document.getElementById('creativeCornerFormTitle').innerText = "✏️ Edit Creative Corner Video";
+        document.getElementById('btnSaveCreativeCorner').innerText = "💾 Update Video";
+        document.getElementById('btnCancelCreativeCornerEdit').style.display = 'block';
+        updateLivePreview();
+        document.getElementById('creativeCornerAdminSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetCreativeCornerForm() {
+        document.getElementById('editCreativeCornerDocId').value = "";
+        document.getElementById('creativeCornerUrl').value = "";
+        document.getElementById('creativeCornerFormTitle').innerText = "🎬 Add Creative Corner Video";
+        document.getElementById('btnSaveCreativeCorner').innerText = "📤 Publish Video";
+        document.getElementById('btnCancelCreativeCornerEdit').style.display = 'none';
+        updateLivePreview();
+    }
+
+    function deleteCreativeCornerEntry(docId) {
+        showCustomConfirm("Delete this video from Creative Corner?", async () => {
+            startYtLoader(40);
+            try {
+                await db.collection('creative_corner').doc(docId).delete();
+                recordAdminActivity(currentAdminName, "Deleted Creative Corner video");
+                if (document.getElementById('editCreativeCornerDocId').value === docId) {
+                    resetCreativeCornerForm();
+                }
+                finishYtLoader();
+                showCustomAlert("✅ Creative Corner video deleted.");
+            } catch (err) {
+                finishYtLoader();
+                showCustomAlert("Error deleting video: " + err.message);
+            }
+        });
+    }
+
+    function renderAdminCreativeCornerList() {
+        const container = document.getElementById('adminCreativeCornerList');
+        if (!container) return;
+
+        if (globalCreativeCorner.length === 0) {
+            container.innerHTML = `<p style="font-size:0.82rem; color:#64748b;">No Creative Corner videos uploaded yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = globalCreativeCorner.map((item, idx) => {
+            const safeId = escapeHtml(item.id);
+            const url = item.videoUrl || "";
+            const platform = extractYtVideoId(url)
+                ? "▶️ YouTube"
+                : (getFacebookEmbedInfo(url) ? "📘 Facebook" : "📸 Instagram");
+
+            return `
+            <div class="super-user-card">
+                <div style="font-size:0.8rem; min-width:0; flex:1;">
+                    <strong>${platform} Video #${idx + 1}</strong>
+                    <div style="color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(url)}</div>
+                </div>
+                <div class="admin-actions-group">
+                    <button type="button" class="admin-icon-btn btn-icon-edit" title="Edit Video" onclick="editCreativeCornerEntry('${safeId}')">✏️</button>
+                    <button type="button" class="admin-icon-btn btn-icon-delete" title="Delete Video" onclick="deleteCreativeCornerEntry('${safeId}')">🗑️</button>
                 </div>
             </div>`;
         }).join('');
