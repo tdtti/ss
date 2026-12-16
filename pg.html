@@ -44,7 +44,7 @@
     .insp-body { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:11px 12px 28px; display:flex; flex-direction:column; gap:10px; }
 
     .ui-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px; display:flex; flex-direction:column; gap:9px; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
-    .ui-card-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:6px; border-bottom:1px solid #f1f5f9; }
+    .ui-card-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:6px; border-bottom:1px solid #f1f5f9; gap:6px; flex-wrap:wrap; }
     .ui-card-title { display:flex; align-items:center; gap:6px; font-size:0.77rem; font-weight:700; color:var(--accent); }
     .switch-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 0; }
     .switch-meta { display:flex; flex-direction:column; }
@@ -60,11 +60,12 @@
     .group-label { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); display:flex; align-items:center; justify-content:space-between; }
     .field { display:flex; flex-direction:column; gap:4px; }
     .field label { font-size:0.7rem; font-weight:600; color:#374151; display:flex; justify-content:space-between; align-items:center; }
-    .field input[type="text"], .field input[type="url"], .field textarea, .field select { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:8px; font-family:'Inter','Noto Sans Malayalam',sans-serif; font-size:0.79rem; color:var(--text-main); background:#fff; }
+    .field input[type="text"], .field input[type="url"], .field input[type="number"], .field textarea, .field select { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:8px; font-family:'Inter','Noto Sans Malayalam',sans-serif; font-size:0.79rem; color:var(--text-main); background:#fff; }
     .field input[type="color"] { width:100%; height:30px; border:1px solid var(--border); border-radius:7px; padding:2px; background:#fff; cursor:pointer; }
     .field textarea { resize:vertical; min-height:42px; }
     .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+    .row-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
 
     .file-row { display:flex; align-items:center; justify-content:space-between; padding:8px 9px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; gap:7px; flex-wrap:wrap; }
     .file-row-info { display:flex; align-items:center; gap:7px; min-width:0; }
@@ -76,11 +77,13 @@
     .photo-source-grid { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:5px; width:100%; }
     .photo-action-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; }
 
-    .mini-pill { border:1px solid var(--border); background:#fff; color:var(--text-main); padding:5px 8px; border-radius:7px; font-size:0.68rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
+    .mini-pill { border:1px solid var(--border); background:#fff; color:var(--text-main); padding:5px 8px; border-radius:7px; font-size:0.68rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; font-family:inherit; }
     .mini-pill:hover { background:#f3f4f6; }
     .mini-pill.dark, .mini-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
     .mini-pill.gold { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
     .mini-pill.purple { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; }
+    .mini-pill.danger { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
+    .mini-pill.danger:hover { background:#fecaca; }
 
     .url-drawer { display:flex; gap:6px; width:100%; padding-top:3px; }
     .url-drawer input { flex:1; padding:6px 8px; border:1px solid var(--border); border-radius:7px; font-size:0.74rem; }
@@ -108,32 +111,64 @@
     .layout-name { font-size:0.62rem; font-weight:700; color:#1f2937; line-height:1.15; }
     .layout-sub { font-size:0.55rem; color:#6b7280; line-height:1.1; }
 
+    /* INSERT STUDIO & DYNAMIC DETAIL CARDS */
+    .insert-btn-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+    .insert-btn { border:1px solid var(--border); background:#f8fafc; color:#1e293b; border-radius:8px; padding:6px 3px; font-family:inherit; font-size:0.64rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:0.12s; }
+    .insert-btn:hover { background:#eff6ff; border-color:#93c5fd; color:var(--accent); }
+    .insert-btn span.ico { font-size:0.95rem; line-height:1; }
+    .insert-list { display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto; }
+    .insert-row { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 8px; border:1.5px solid var(--border); border-radius:8px; background:#f8fafc; cursor:pointer; font-size:0.72rem; }
+    .insert-row.active { border-color:#2563eb; background:#eff6ff; }
+    .insert-row-main { display:flex; align-items:center; gap:6px; min-width:0; flex:1; }
+    .insert-row-lbl { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .insert-row-meta { font-size:0.62rem; color:var(--text-muted); flex-shrink:0; }
+    .insert-row-acts { display:flex; gap:3px; flex-shrink:0; }
+    .tiny-act { border:1px solid var(--border); background:#fff; color:#334155; width:22px; height:22px; border-radius:5px; font-size:11px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .tiny-act:hover { background:#e2e8f0; }
+    .tiny-act.del { color:#b91c1c; border-color:#fecaca; background:#fef2f2; }
+    .tiny-act.del:hover { background:#fee2e2; }
+    .modify-box { border:1.5px solid #bfdbfe; background:#f8fbff; border-radius:10px; padding:9px; display:flex; flex-direction:column; gap:8px; }
+    .ev-det-item { border:1px solid var(--border); background:#f8fafc; border-radius:9px; padding:7px; display:flex; flex-direction:column; gap:5px; }
+    .ev-det-top { display:flex; align-items:center; gap:5px; }
+    .ev-det-top input { flex:1; }
+
     /* PINNED STAGE */
     .stage-panel { height:100%; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 14px; gap:8px; background:var(--bg-app); overflow:hidden; }
     .poster-frame-outer { width:calc(640px * var(--preview-scale)); height:calc(854px * var(--preview-scale)); position:relative; flex-shrink:0; }
     #poster-canvas { width:640px; height:854px; transform:scale(var(--preview-scale)); transform-origin:top left; position:relative; overflow:hidden; border-radius:4px; box-shadow:0 16px 40px rgba(15,23,42,0.18); user-select:none; }
     .floating-bar { flex-shrink:0; display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:6px; background:var(--bg-surface); border:1px solid var(--border); padding:5px 10px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,0.06); max-width:100%; overflow-x:auto; }
+    .canvas-sel-bar { flex-shrink:0; display:flex; align-items:center; gap:5px; background:#0f172a; color:#fff; padding:4px 10px; border-radius:999px; box-shadow:0 4px 14px rgba(15,23,42,0.22); font-size:0.68rem; font-weight:600; max-width:100%; overflow-x:auto; }
+    .sel-bar-lbl { color:#fde047; font-weight:700; white-space:nowrap; margin-right:2px; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
+    .sel-bar-btn { border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; padding:3px 7px; border-radius:999px; font-family:inherit; font-size:0.65rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .sel-bar-btn:hover { background:rgba(255,255,255,0.22); }
+    .sel-bar-btn.add { background:#1d4ed8; border-color:#60a5fa; }
+    .sel-bar-btn.del { background:#dc2626; border-color:#ef4444; }
     .bar-sep { width:1px; height:16px; background:var(--border); flex-shrink:0; }
     .zoom-ctrl { display:flex; align-items:center; gap:5px; font-size:0.7rem; font-weight:600; color:var(--text-muted); flex-shrink:0; }
     .hidden { display:none !important; }
 
-    /* FREE DRAG & FREE RESIZE HANDLES */
+    /* FREE DRAG & 3-HANDLE FREE RESIZE HANDLES */
     .drag-enabled [data-drag] { cursor:move; touch-action:none; }
     .drag-enabled [data-drag]:hover { outline:1.5px dashed rgba(37,99,235,0.65); outline-offset:2px; }
-    .drag-enabled [data-drag].box-selected { outline:2px solid #2563eb !important; outline-offset:2px; z-index:22 !important; }
-    .rs-handle {
-      display:none; position:absolute; right:-7px; bottom:-7px; width:16px; height:16px;
-      border-radius:50%; background:#2563eb; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.4);
-      cursor:nwse-resize; z-index:40; touch-action:none;
-    }
+    .drag-enabled [data-drag].box-selected { outline:2px solid #2563eb !important; outline-offset:2px; z-index:26 !important; }
+    .rs-handle { display:none; position:absolute; background:#2563eb; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.4); z-index:45; touch-action:none; }
+    .rs-handle.rs-br { right:-7px; bottom:-7px; width:16px; height:16px; border-radius:50%; cursor:nwse-resize; }
+    .rs-handle.rs-r  { right:-6px; top:50%; transform:translateY(-50%); width:10px; height:22px; border-radius:999px; cursor:ew-resize; }
+    .rs-handle.rs-b  { bottom:-6px; left:50%; transform:translateX(-50%); width:22px; height:10px; border-radius:999px; cursor:ns-resize; }
     .drag-enabled [data-drag].box-selected > .rs-handle { display:block; }
-    .poster-outer-border { position:absolute; inset:0; z-index:20; pointer-events:none; }
+    .poster-outer-border { position:absolute; inset:0; z-index:24; pointer-events:none; }
+
+    /* FREE-SIZE INSERTED ELEMENTS LAYER */
+    .free-layer { position:absolute; inset:0; z-index:18; pointer-events:none; overflow:hidden; }
+    .free-item { position:absolute; left:0; top:0; pointer-events:auto; transform-origin:center center; box-sizing:border-box; }
+    .free-item-body { width:100%; height:100%; overflow:hidden; display:flex; align-items:center; justify-content:center; position:relative; }
+    .free-item-text { width:100%; height:100%; display:flex; align-items:center; white-space:pre-wrap; word-break:break-word; line-height:1.22; }
+    .free-item-img { position:absolute; top:50%; left:50%; max-width:none; pointer-events:none; image-rendering:high-quality; }
 
     /* SCHOOL HEADER */
     .bg-layer { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
     .bg-layer img { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); max-width:none; }
     .bg-overlay { position:absolute; inset:0; z-index:1; pointer-events:none; }
-
     .school-header { display:flex; align-items:center; justify-content:center; gap:14px; width:100%; min-height:96px; padding:10px 16px; border-radius:14px; }
     .school-logo-box { width:74px; height:74px; border-radius:13px; background:#fff; padding:5px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.16); }
     .school-logo-box img, .school-logo-box svg { width:100%; height:100%; object-fit:contain; }
@@ -175,7 +210,6 @@
     .cg-portrait-box { width:100%; height:100%; min-height:180px; position:relative; overflow:visible; }
     .cg-portrait-inner { width:100%; height:100%; position:relative; overflow:hidden; border-radius:150px 150px 18px 18px; border:3px solid var(--cg-accent); box-shadow:0 12px 32px rgba(0,0,0,0.35); background:rgba(0,0,0,0.16); }
     .cg-portrait-inner img { position:absolute; top:50%; left:50%; max-width:none; image-rendering:high-quality; pointer-events:none; }
-    /* NOTE: NO transform:none !important here so dragging & resizing works on blended portraits too! */
     .cg-portrait-box.blended-edges .cg-portrait-inner { border:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important; }
     .cg-trophy-right { position:absolute; right:2px; bottom:4px; width:82px; height:90px; z-index:16; filter:drop-shadow(0 8px 14px rgba(0,0,0,0.5)); }
 
@@ -183,93 +217,70 @@
     .poster-congrats[data-layout="cg-1"] .cg-grid { grid-template-columns:1.05fr 0.95fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"event event" "head head" "details portrait" "school school"; }
     .poster-congrats[data-layout="cg-2"] { --cg-accent:#fde047; --cg-card:rgba(13,35,74,0.78); --cg-pill-bg:#38bdf8; --cg-pill-tx:#082f49; }
     .poster-congrats[data-layout="cg-2"] .cg-grid { grid-template-columns:1fr; grid-template-rows:auto auto 235px 1fr auto; grid-template-areas:"school" "head" "portrait" "details" "event"; gap:8px; }
-    .poster-congrats[data-layout="cg-2"] .cg-portrait-box { width:230px; height:230px; }
-    .poster-congrats[data-layout="cg-2"] .cg-portrait-inner { border-radius:50%; border-width:5px; }
-    .poster-congrats[data-layout="cg-2"] .cg-area-details { align-items:center; text-align:center; padding:10px 16px; }
-    .poster-congrats[data-layout="cg-2"] .cg-headline { font-size:31px; }
+    .poster-congrats[data-layout="cg-2"] .cg-portrait-box { width:230px; height:230px; } .poster-congrats[data-layout="cg-2"] .cg-portrait-inner { border-radius:50%; border-width:5px; }
+    .poster-congrats[data-layout="cg-2"] .cg-area-details { align-items:center; text-align:center; padding:10px 16px; } .poster-congrats[data-layout="cg-2"] .cg-headline { font-size:31px; }
     .poster-congrats[data-layout="cg-3"] { --cg-accent:#fcd34d; --cg-card:rgba(68,10,22,0.88); --cg-pill-bg:#fef08a; --cg-pill-tx:#450a0a; }
     .poster-congrats[data-layout="cg-3"] .cg-grid { padding:18px 20px; gap:10px; grid-template-columns:235px 1fr; grid-template-rows:auto auto 1fr; grid-template-areas:"school school" "event head" "details portrait"; }
-    .poster-congrats[data-layout="cg-3"] .cg-area-event { flex-direction:column; padding:12px; background:rgba(45,6,14,0.92); }
-    .poster-congrats[data-layout="cg-3"] .cg-ev-title { font-size:18px; }
+    .poster-congrats[data-layout="cg-3"] .cg-area-event { flex-direction:column; padding:12px; background:rgba(45,6,14,0.92); } .poster-congrats[data-layout="cg-3"] .cg-ev-title { font-size:18px; }
     .poster-congrats[data-layout="cg-3"] .cg-area-details { padding:16px; justify-content:center; gap:10px; border-left:4px solid var(--cg-accent); }
     .poster-congrats[data-layout="cg-3"] .cg-area-head { padding:8px 12px; border-radius:12px; background:rgba(252,211,77,0.18); border:1px solid rgba(252,211,77,0.4); }
-    .poster-congrats[data-layout="cg-3"] .cg-headline { font-size:28px; }
-    .poster-congrats[data-layout="cg-3"] .cg-portrait-inner { border-radius:20px; }
+    .poster-congrats[data-layout="cg-3"] .cg-headline { font-size:28px; } .poster-congrats[data-layout="cg-3"] .cg-portrait-inner { border-radius:20px; }
     .poster-congrats[data-layout="cg-4"] { --cg-accent:#0f2c59; --cg-text:#0f172a; --cg-card:rgba(255,255,255,0.88); --cg-card-border:1.5px solid #cbd5e1; --cg-pill-bg:#b45309; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-4"] .cg-grid { grid-template-columns:1fr 1.05fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "details portrait" "event event"; }
     .poster-congrats[data-layout="cg-4"] .cg-headline { font-family:'Playfair Display','Anek Malayalam',serif; font-size:40px; text-shadow:none; }
-    .poster-congrats[data-layout="cg-4"] .cg-portrait-inner { border-radius:8px; border:5px solid #fff; }
-    .poster-congrats[data-layout="cg-4"] .cg-area-details { border-left:5px solid #b45309; border-radius:8px; }
+    .poster-congrats[data-layout="cg-4"] .cg-portrait-inner { border-radius:8px; border:5px solid #fff; } .poster-congrats[data-layout="cg-4"] .cg-area-details { border-left:5px solid #b45309; border-radius:8px; }
     .poster-congrats[data-layout="cg-5"] { --cg-accent:#a3e635; --cg-text:#fff; --cg-card:transparent; --cg-card-border:none; --cg-pill-bg:#a3e635; --cg-pill-tx:#0f172a; }
     .poster-congrats[data-layout="cg-5"] .cg-grid { padding:18px 20px; gap:8px; grid-template-columns:1fr; grid-template-rows:auto auto 270px 1fr auto; grid-template-areas:"school" "head" "portrait" "details" "event"; }
-    .poster-congrats[data-layout="cg-5"] .cg-area-head { background:rgba(163,230,53,0.95); padding:7px 16px; border-radius:12px; }
-    .poster-congrats[data-layout="cg-5"] .cg-headline { color:#0f172a; text-shadow:none; font-size:31px; }
-    .poster-congrats[data-layout="cg-5"] .cg-portrait-box { width:265px; height:265px; }
-    .poster-congrats[data-layout="cg-5"] .cg-area-details { background:rgba(15,23,42,0.58); border:1px solid rgba(163,230,53,0.35); align-items:center; text-align:center; padding:10px 16px; }
+    .poster-congrats[data-layout="cg-5"] .cg-area-head { background:rgba(163,230,53,0.95); padding:7px 16px; border-radius:12px; } .poster-congrats[data-layout="cg-5"] .cg-headline { color:#0f172a; text-shadow:none; font-size:31px; }
+    .poster-congrats[data-layout="cg-5"] .cg-portrait-box { width:265px; height:265px; } .poster-congrats[data-layout="cg-5"] .cg-area-details { background:rgba(15,23,42,0.58); border:1px solid rgba(163,230,53,0.35); align-items:center; text-align:center; padding:10px 16px; }
     .poster-congrats[data-layout="cg-5"] .cg-area-event { background:rgba(15,23,42,0.74); border:1px solid rgba(255,255,255,0.16); }
     .poster-congrats[data-layout="cg-6"] { --cg-accent:#9f1239; --cg-text:#1f2937; --cg-card:rgba(255,251,247,0.92); --cg-card-border:1px solid #fecdd3; --cg-pill-bg:#9f1239; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-6"] .cg-grid { padding:24px; grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head portrait" "details portrait" "event event"; }
-    .poster-congrats[data-layout="cg-6"] .cg-portrait-box { width:260px; height:320px; }
-    .poster-congrats[data-layout="cg-6"] .cg-portrait-inner { border-radius:6px; border:9px solid #fff; border-bottom-width:26px; }
+    .poster-congrats[data-layout="cg-6"] .cg-portrait-box { width:260px; height:320px; } .poster-congrats[data-layout="cg-6"] .cg-portrait-inner { border-radius:6px; border:9px solid #fff; border-bottom-width:26px; }
     .poster-congrats[data-layout="cg-6"] .cg-headline { font-family:'Playfair Display','Anek Malayalam',serif; font-size:32px; text-align:left; text-shadow:none; }
     .poster-congrats[data-layout="cg-7"] { --cg-accent:#facc15; --cg-card:rgba(24,24,27,0.82); --cg-card-border:1.5px solid rgba(250,204,21,0.45); --cg-pill-bg:#facc15; --cg-pill-tx:#18181b; }
     .poster-congrats[data-layout="cg-7"] .cg-grid { padding:22px; grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "portrait details" "event event"; }
-    .poster-congrats[data-layout="cg-7"] .cg-portrait-inner { border-radius:140px 140px 12px 12px; border-width:4px; }
-    .poster-congrats[data-layout="cg-7"] .cg-area-details { align-items:flex-end; text-align:right; }
+    .poster-congrats[data-layout="cg-7"] .cg-portrait-inner { border-radius:140px 140px 12px 12px; border-width:4px; } .poster-congrats[data-layout="cg-7"] .cg-area-details { align-items:flex-end; text-align:right; }
     .poster-congrats[data-layout="cg-8"] { --cg-accent:#fb923c; --cg-card:rgba(255,255,255,0.92); --cg-text:#1e293b; --cg-pill-bg:#ea580c; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-8"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto 1fr; grid-template-areas:"school school" "event event" "head head" "details portrait"; }
-    .poster-congrats[data-layout="cg-8"] .cg-area-event { background:rgba(15,23,42,0.84); color:#fff; }
-    .poster-congrats[data-layout="cg-8"] .cg-area-event .cg-ev-text { color:#fff; }
-    .poster-congrats[data-layout="cg-8"] .cg-headline { color:#fff; text-shadow:0 3px 12px rgba(0,0,0,0.65); }
-    .poster-congrats[data-layout="cg-8"] .cg-portrait-inner { border-radius:22px; border:4px solid #fff; }
+    .poster-congrats[data-layout="cg-8"] .cg-area-event { background:rgba(15,23,42,0.84); color:#fff; } .poster-congrats[data-layout="cg-8"] .cg-area-event .cg-ev-text { color:#fff; }
+    .poster-congrats[data-layout="cg-8"] .cg-headline { color:#fff; text-shadow:0 3px 12px rgba(0,0,0,0.65); } .poster-congrats[data-layout="cg-8"] .cg-portrait-inner { border-radius:22px; border:4px solid #fff; }
     .poster-congrats[data-layout="cg-9"] { --cg-accent:#2dd4bf; --cg-card:rgba(4,47,46,0.82); --cg-card-border:2px solid #2dd4bf; --cg-pill-bg:#2dd4bf; --cg-pill-tx:#042f2e; }
     .poster-congrats[data-layout="cg-9"] .cg-grid { grid-template-columns:0.95fr 1.05fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"head event" "portrait details" "portrait details" "school school"; }
-    .poster-congrats[data-layout="cg-9"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-9"] .cg-headline { font-size:31px; }
-    .poster-congrats[data-layout="cg-9"] .cg-portrait-inner { border-radius:12px; border:3px solid #2dd4bf; }
+    .poster-congrats[data-layout="cg-9"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-9"] .cg-headline { font-size:31px; } .poster-congrats[data-layout="cg-9"] .cg-portrait-inner { border-radius:12px; border:3px solid #2dd4bf; }
     .poster-congrats[data-layout="cg-10"] { --cg-accent:#92400e; --cg-text:#451a03; --cg-card:rgba(255,251,235,0.90); --cg-card-border:2px double #b45309; --cg-pill-bg:#7c2d12; --cg-pill-tx:#fef3c7; }
     .poster-congrats[data-layout="cg-10"] .cg-grid { padding:22px; grid-template-columns:1fr; grid-template-rows:auto auto 235px 1fr; grid-template-areas:"school" "head" "portrait" "details"; }
-    .poster-congrats[data-layout="cg-10"] .cg-area-event { display:none; }
-    .poster-congrats[data-layout="cg-10"] .cg-portrait-box { width:220px; height:235px; }
-    .poster-congrats[data-layout="cg-10"] .cg-portrait-inner { border-radius:120px 120px 12px 12px; border:4px solid #b45309; }
-    .poster-congrats[data-layout="cg-10"] .cg-area-details { align-items:center; text-align:center; }
+    .poster-congrats[data-layout="cg-10"] .cg-area-event { display:none; } .poster-congrats[data-layout="cg-10"] .cg-portrait-box { width:220px; height:235px; }
+    .poster-congrats[data-layout="cg-10"] .cg-portrait-inner { border-radius:120px 120px 12px 12px; border:4px solid #b45309; } .poster-congrats[data-layout="cg-10"] .cg-area-details { align-items:center; text-align:center; }
     .poster-congrats[data-layout="cg-10"] .cg-headline { font-family:'Cormorant Garamond','Anek Malayalam',serif; font-size:36px; text-shadow:none; }
     .poster-congrats[data-layout="cg-11"] { --cg-accent:#1e293b; --cg-text:#111827; --cg-card:rgba(255,255,255,0.92); --cg-card-border:2px solid #111827; --cg-pill-bg:#111827; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-11"] .cg-grid { grid-template-columns:1.1fr 0.9fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "details portrait" "event portrait"; }
     .poster-congrats[data-layout="cg-11"] .cg-area-head { border-top:3px solid #111827; border-bottom:3px solid #111827; padding:8px 0; background:rgba(255,255,255,0.9); }
     .poster-congrats[data-layout="cg-11"] .cg-headline { font-family:'Playfair Display','Anek Malayalam',serif; text-shadow:none; font-size:34px; }
-    .poster-congrats[data-layout="cg-11"] .cg-portrait-inner { border-radius:4px; border:2px solid #111827; }
-    .poster-congrats[data-layout="cg-11"] .cg-area-details { border-radius:4px; }
+    .poster-congrats[data-layout="cg-11"] .cg-portrait-inner { border-radius:4px; border:2px solid #111827; } .poster-congrats[data-layout="cg-11"] .cg-area-details { border-radius:4px; }
     .poster-congrats[data-layout="cg-12"] { --cg-accent:#f472b6; --cg-card:rgba(46,16,101,0.80); --cg-card-border:1.5px solid rgba(244,114,182,0.45); --cg-pill-bg:#f472b6; --cg-pill-tx:#2e1065; }
     .poster-congrats[data-layout="cg-12"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr 1fr auto; grid-template-areas:"school school" "head portrait" "details portrait" "event event"; gap:10px; }
-    .poster-congrats[data-layout="cg-12"] .cg-area-head { background:var(--cg-card); border:var(--cg-card-border); border-radius:16px; padding:12px; text-align:left; }
-    .poster-congrats[data-layout="cg-12"] .cg-headline { font-size:30px; }
+    .poster-congrats[data-layout="cg-12"] .cg-area-head { background:var(--cg-card); border:var(--cg-card-border); border-radius:16px; padding:12px; text-align:left; } .poster-congrats[data-layout="cg-12"] .cg-headline { font-size:30px; }
     .poster-congrats[data-layout="cg-12"] .cg-portrait-inner { border-radius:18px; }
     .poster-congrats[data-layout="cg-13"] { --cg-accent:#fde047; --cg-text:#fff; --cg-card:transparent; --cg-card-border:none; --cg-pill-bg:#fde047; --cg-pill-tx:#1e293b; }
     .poster-congrats[data-layout="cg-13"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"event event" "head head" "details portrait" "school school"; }
-    .poster-congrats[data-layout="cg-13"] .cg-area-event { background:rgba(0,0,0,0.34); border:1px solid rgba(255,255,255,0.16); }
-    .poster-congrats[data-layout="cg-13"] .cg-area-details { background:transparent; border:none; padding:10px 6px; text-shadow:0 3px 14px rgba(0,0,0,0.85); }
+    .poster-congrats[data-layout="cg-13"] .cg-area-event { background:rgba(0,0,0,0.34); border:1px solid rgba(255,255,255,0.16); } .poster-congrats[data-layout="cg-13"] .cg-area-details { background:transparent; border:none; padding:10px 6px; text-shadow:0 3px 14px rgba(0,0,0,0.85); }
     .poster-congrats[data-layout="cg-13"] .cg-portrait-box { width:295px; height:370px; }
     .poster-congrats[data-layout="cg-14"] { --cg-accent:#fbbf24; --cg-card:rgba(17,24,39,0.84); --cg-pill-bg:#f59e0b; --cg-pill-tx:#111827; }
     .poster-congrats[data-layout="cg-14"] .cg-grid { grid-template-columns:0.9fr 1.1fr; grid-template-rows:auto 275px auto 1fr; grid-template-areas:"school school" "event portrait" "head head" "details details"; }
-    .poster-congrats[data-layout="cg-14"] .cg-area-event { flex-direction:column; }
-    .poster-congrats[data-layout="cg-14"] .cg-area-head { background:#f59e0b; border-radius:10px; padding:7px 14px; }
-    .poster-congrats[data-layout="cg-14"] .cg-headline { color:#111827; text-shadow:none; font-size:31px; }
-    .poster-congrats[data-layout="cg-14"] .cg-area-details { flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; }
-    .poster-congrats[data-layout="cg-14"] .cg-portrait-box { width:255px; height:270px; }
-    .poster-congrats[data-layout="cg-14"] .cg-portrait-inner { border-radius:20px; }
+    .poster-congrats[data-layout="cg-14"] .cg-area-event { flex-direction:column; } .poster-congrats[data-layout="cg-14"] .cg-area-head { background:#f59e0b; border-radius:10px; padding:7px 14px; }
+    .poster-congrats[data-layout="cg-14"] .cg-headline { color:#111827; text-shadow:none; font-size:31px; } .poster-congrats[data-layout="cg-14"] .cg-area-details { flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+    .poster-congrats[data-layout="cg-14"] .cg-portrait-box { width:255px; height:270px; } .poster-congrats[data-layout="cg-14"] .cg-portrait-inner { border-radius:20px; }
     .poster-congrats[data-layout="cg-15"] { --cg-accent:#38bdf8; --cg-card:rgba(12,74,110,0.84); --cg-pill-bg:#38bdf8; --cg-pill-tx:#082f49; }
     .poster-congrats[data-layout="cg-15"] .cg-grid { grid-template-columns:245px 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "portrait head" "portrait details" "event event"; }
-    .poster-congrats[data-layout="cg-15"] .cg-portrait-box { width:235px; height:235px; }
-    .poster-congrats[data-layout="cg-15"] .cg-portrait-inner { border-radius:50%; border-width:5px; }
+    .poster-congrats[data-layout="cg-15"] .cg-portrait-box { width:235px; height:235px; } .poster-congrats[data-layout="cg-15"] .cg-portrait-inner { border-radius:50%; border-width:5px; }
     .poster-congrats[data-layout="cg-15"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-15"] .cg-headline { font-size:30px; }
     .poster-congrats[data-layout="cg-16"] { --cg-accent:#0f2c59; --cg-text:#0f172a; --cg-card:rgba(255,255,255,0.94); --cg-card-border:1.5px solid #e2e8f0; --cg-pill-bg:#0f2c59; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-16"] .cg-grid { padding:24px; grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "portrait details" "event event"; }
-    .poster-congrats[data-layout="cg-16"] .cg-portrait-inner { border-radius:12px; border:6px solid #fff; }
-    .poster-congrats[data-layout="cg-16"] .cg-headline { font-size:34px; text-shadow:none; }
+    .poster-congrats[data-layout="cg-16"] .cg-portrait-inner { border-radius:12px; border:6px solid #fff; } .poster-congrats[data-layout="cg-16"] .cg-headline { font-size:34px; text-shadow:none; }
     .poster-congrats[data-layout="cg-17"] { --cg-accent:#fde047; --cg-card:rgba(15,23,42,0.78); --cg-pill-bg:#fde047; --cg-pill-tx:#0f172a; }
     .poster-congrats[data-layout="cg-17"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr auto auto; grid-template-areas:"school school" "head portrait" "details details" "event event"; }
-    .poster-congrats[data-layout="cg-17"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-17"] .cg-headline { font-size:32px; }
-    .poster-congrats[data-layout="cg-17"] .cg-area-details { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .poster-congrats[data-layout="cg-17"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-17"] .cg-headline { font-size:32px; } .poster-congrats[data-layout="cg-17"] .cg-area-details { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; }
     .poster-congrats[data-layout="cg-18"] { --cg-accent:#6ee7b7; --cg-card:rgba(6,78,59,0.84); --cg-pill-bg:#6ee7b7; --cg-pill-tx:#022c22; }
     .poster-congrats[data-layout="cg-18"] .cg-grid { padding:18px 20px; gap:10px; grid-template-columns:1fr 255px; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head portrait" "details portrait" "details event"; }
     .poster-congrats[data-layout="cg-18"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-18"] .cg-headline { font-size:30px; }
@@ -277,26 +288,20 @@
     .poster-congrats[data-layout="cg-19"] { --cg-accent:#b45309; --cg-text:#451a03; --cg-card:rgba(255,251,235,0.93); --cg-card-border:2px solid #d97706; --cg-pill-bg:#92400e; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-19"] .cg-grid { padding:24px; grid-template-columns:1.1fr 0.9fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "event event" "head portrait" "details portrait"; }
     .poster-congrats[data-layout="cg-19"] .cg-area-head { background:var(--cg-card); border:var(--cg-card-border); border-radius:12px; padding:10px; }
-    .poster-congrats[data-layout="cg-19"] .cg-headline { font-family:'Cormorant Garamond','Anek Malayalam',serif; font-size:32px; text-shadow:none; }
-    .poster-congrats[data-layout="cg-19"] .cg-portrait-inner { border-radius:14px; border:4px solid #b45309; }
+    .poster-congrats[data-layout="cg-19"] .cg-headline { font-family:'Cormorant Garamond','Anek Malayalam',serif; font-size:32px; text-shadow:none; } .poster-congrats[data-layout="cg-19"] .cg-portrait-inner { border-radius:14px; border:4px solid #b45309; }
     .poster-congrats[data-layout="cg-20"] { --cg-accent:#fed7aa; --cg-card:transparent; --cg-card-border:none; --cg-pill-bg:#fb923c; --cg-pill-tx:#431407; }
     .poster-congrats[data-layout="cg-20"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "details portrait" "event event"; }
-    .poster-congrats[data-layout="cg-20"] .cg-area-details { text-shadow:0 3px 12px rgba(0,0,0,0.75); }
-    .poster-congrats[data-layout="cg-20"] .cg-area-event { background:rgba(67,20,7,0.65); border:1px solid rgba(254,215,170,0.3); }
+    .poster-congrats[data-layout="cg-20"] .cg-area-details { text-shadow:0 3px 12px rgba(0,0,0,0.75); } .poster-congrats[data-layout="cg-20"] .cg-area-event { background:rgba(67,20,7,0.65); border:1px solid rgba(254,215,170,0.3); }
     .poster-congrats[data-layout="cg-21"] { --cg-accent:#f43f5e; --cg-card:rgba(15,23,42,0.88); --cg-pill-bg:#f43f5e; --cg-pill-tx:#fff; }
     .poster-congrats[data-layout="cg-21"] .cg-grid { grid-template-columns:265px 1fr; grid-template-rows:auto 1fr auto auto; grid-template-areas:"school school" "portrait head" "portrait details" "event event"; }
-    .poster-congrats[data-layout="cg-21"] .cg-portrait-box { width:255px; height:320px; }
-    .poster-congrats[data-layout="cg-21"] .cg-portrait-inner { border-radius:20px; }
+    .poster-congrats[data-layout="cg-21"] .cg-portrait-box { width:255px; height:320px; } .poster-congrats[data-layout="cg-21"] .cg-portrait-inner { border-radius:20px; }
     .poster-congrats[data-layout="cg-21"] .cg-area-head { text-align:left; } .poster-congrats[data-layout="cg-21"] .cg-headline { font-size:31px; }
     .poster-congrats[data-layout="cg-22"] { --cg-accent:#f9a8d4; --cg-card:rgba(49,46,129,0.82); --cg-pill-bg:#f9a8d4; --cg-pill-tx:#312e81; }
     .poster-congrats[data-layout="cg-22"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"event event" "school school" "details portrait" "head head"; }
-    .poster-congrats[data-layout="cg-22"] .cg-portrait-box { width:240px; height:240px; }
-    .poster-congrats[data-layout="cg-22"] .cg-portrait-inner { border-radius:50%; border-width:4px; }
-    .poster-congrats[data-layout="cg-22"] .cg-headline { font-size:34px; }
+    .poster-congrats[data-layout="cg-22"] .cg-portrait-box { width:240px; height:240px; } .poster-congrats[data-layout="cg-22"] .cg-portrait-inner { border-radius:50%; border-width:4px; } .poster-congrats[data-layout="cg-22"] .cg-headline { font-size:34px; }
     .poster-congrats[data-layout="cg-23"] { --cg-accent:#facc15; --cg-card:rgba(24,24,27,0.88); --cg-card-border:2px solid #facc15; --cg-pill-bg:#facc15; --cg-pill-tx:#18181b; }
     .poster-congrats[data-layout="cg-23"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "portrait details" "event event"; }
-    .poster-congrats[data-layout="cg-23"] .cg-area-head { background:#facc15; padding:7px; border-radius:6px; }
-    .poster-congrats[data-layout="cg-23"] .cg-headline { color:#18181b; text-shadow:none; font-size:34px; }
+    .poster-congrats[data-layout="cg-23"] .cg-area-head { background:#facc15; padding:7px; border-radius:6px; } .poster-congrats[data-layout="cg-23"] .cg-headline { color:#18181b; text-shadow:none; font-size:34px; }
     .poster-congrats[data-layout="cg-23"] .cg-portrait-inner { border-radius:6px; }
     .poster-congrats[data-layout="cg-24"] { --cg-accent:#ffffff; --cg-card:rgba(0,0,0,0.45); --cg-pill-bg:#ffffff; --cg-pill-tx:#0f2c59; }
     .poster-congrats[data-layout="cg-24"] .cg-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr auto; grid-template-areas:"school school" "head head" "details portrait" "event event"; }
@@ -327,19 +332,16 @@
     .ev-cell-val { font-size:12px; font-weight:600; line-height:1.32; color:var(--ev-text); white-space:pre-line; }
 
     /* 24 EVENT LAYOUTS */
-    .poster-event[data-layout="ev-1"] .ev-area-hero { align-items:flex-start; text-align:left; }
-    .poster-event[data-layout="ev-1"] .ev-hero-head-block { align-items:flex-start; }
+    .poster-event[data-layout="ev-1"] .ev-area-hero { align-items:flex-start; text-align:left; } .poster-event[data-layout="ev-1"] .ev-hero-head-block { align-items:flex-start; }
     .poster-event[data-layout="ev-2"] { --ev-accent:#1d70b8; --ev-card:rgba(253,245,228,0.90); --ev-cell:rgba(255,255,255,0.72); --ev-pill-bg:#b45309; }
-    .poster-event[data-layout="ev-2"] .ev-area-campus { border-radius:90px 90px 14px 14px; }
-    .poster-event[data-layout="ev-2"] .ev-area-details { border-radius:130px 130px 14px 14px; padding:18px 26px 14px; }
+    .poster-event[data-layout="ev-2"] .ev-area-campus { border-radius:90px 90px 14px 14px; } .poster-event[data-layout="ev-2"] .ev-area-details { border-radius:130px 130px 14px 14px; padding:18px 26px 14px; }
     .poster-event[data-layout="ev-3"] { --ev-accent:#0f766e; --ev-title:#042f2e; --ev-cell:rgba(255,255,255,0.14); --ev-pill-bg:#2dd4bf; --ev-pill-tx:#042f2e; }
     .poster-event[data-layout="ev-3"] .ev-grid { padding:18px 20px; gap:11px; grid-template-columns:1fr 224px; grid-template-rows:auto 1fr 150px; grid-template-areas:"school school" "hero details" "campus details"; }
     .poster-event[data-layout="ev-3"] .ev-area-details { background:rgba(4,47,46,0.92); border:2px solid #2dd4bf; grid-template-columns:1fr; padding:14px 12px; align-content:center; gap:9px; }
     .poster-event[data-layout="ev-3"] .ev-cell-lbl { color:#5eead4; } .poster-event[data-layout="ev-3"] .ev-cell-val { color:#f0fdfa; } .poster-event[data-layout="ev-3"] .ev-title { font-size:29px; }
     .poster-event[data-layout="ev-4"] { --ev-accent:#92400e; --ev-title:#451a03; --ev-card:rgba(255,251,235,0.92); --ev-cell:#fef3c7; --ev-pill-bg:#92400e; }
     .poster-event[data-layout="ev-4"] .ev-grid { grid-template-columns:1fr; grid-template-rows:auto 1fr 112px auto; grid-template-areas:"school" "hero" "campus" "details"; }
-    .poster-event[data-layout="ev-4"] .ev-area-details { border-top:3px dashed #b45309; border-radius:0 0 18px 18px; }
-    .poster-event[data-layout="ev-4"] .ev-area-hero { border-radius:18px 18px 0 0; border-bottom:3px dashed #b45309; }
+    .poster-event[data-layout="ev-4"] .ev-area-details { border-top:3px dashed #b45309; border-radius:0 0 18px 18px; } .poster-event[data-layout="ev-4"] .ev-area-hero { border-radius:18px 18px 0 0; border-bottom:3px dashed #b45309; }
     .poster-event[data-layout="ev-5"] { --ev-accent:#6d28d9; --ev-title:#fff; --ev-text:#f3e8ff; --ev-card:rgba(76,29,149,0.84); --ev-cell:rgba(255,255,255,0.92); --ev-pill-bg:#fde047; --ev-pill-tx:#4c1d95; }
     .poster-event[data-layout="ev-5"] .ev-grid { padding:18px 0; gap:12px; grid-template-columns:1fr; grid-template-rows:auto 1fr auto; grid-template-areas:"school" "hero" "details"; }
     .poster-event[data-layout="ev-5"] .ev-area-school { padding:0 20px; } .poster-event[data-layout="ev-5"] .ev-area-campus { display:none; }
@@ -396,8 +398,7 @@
     .poster-event[data-layout="ev-20"] { --ev-accent:#1e40af; --ev-title:#fff; --ev-text:#dbeafe; --ev-card:rgba(15,23,42,0.86); --ev-cell:#eff6ff; --ev-pill-bg:#38bdf8; --ev-pill-tx:#0f172a; }
     .poster-event[data-layout="ev-20"] .ev-grid { padding:0; gap:0; grid-template-columns:1fr; grid-template-rows:auto 1fr auto; grid-template-areas:"school" "hero" "details"; }
     .poster-event[data-layout="ev-20"] .ev-area-school { padding:16px 20px 6px; } .poster-event[data-layout="ev-20"] .ev-area-campus { display:none; }
-    .poster-event[data-layout="ev-20"] .ev-area-hero { border-radius:0; border:none; background:rgba(15,23,42,0.72); }
-    .poster-event[data-layout="ev-20"] .ev-area-details { border-radius:0; border:none; background:#fff; padding:18px 22px; }
+    .poster-event[data-layout="ev-20"] .ev-area-hero { border-radius:0; border:none; background:rgba(15,23,42,0.72); } .poster-event[data-layout="ev-20"] .ev-area-details { border-radius:0; border:none; background:#fff; padding:18px 22px; }
     .poster-event[data-layout="ev-20"] .ev-cell-lbl { color:#1e40af; } .poster-event[data-layout="ev-20"] .ev-cell-val { color:#0f172a; }
     .poster-event[data-layout="ev-21"] { --ev-accent:#713f12; --ev-title:#422006; --ev-card:rgba(254,252,232,0.92); --ev-cell:#fef9c3; --ev-pill-bg:#713f12; --ev-border:2px double #a16207; }
     .poster-event[data-layout="ev-21"] .ev-grid { padding:24px; grid-template-columns:1fr; grid-template-rows:auto 1fr 105px auto; grid-template-areas:"school" "hero" "campus" "details"; }
@@ -407,8 +408,7 @@
     .poster-event[data-layout="ev-22"] .ev-cell-lbl { color:#a3e635; } .poster-event[data-layout="ev-22"] .ev-cell-val { color:#fff; }
     .poster-event[data-layout="ev-23"] { --ev-accent:#fde68a; --ev-title:#fff; --ev-text:#ffe4e6; --ev-card:rgba(76,5,25,0.86); --ev-cell:rgba(255,255,255,0.12); --ev-pill-bg:#fde68a; --ev-pill-tx:#4c0519; --ev-border:1.5px solid #fda4af; }
     .poster-event[data-layout="ev-23"] .ev-grid { grid-template-columns:1fr; grid-template-rows:auto 1fr 105px auto; grid-template-areas:"school" "hero" "campus" "details"; }
-    .poster-event[data-layout="ev-23"] .ev-title { font-family:'Playfair Display','Anek Malayalam',serif; font-size:38px; }
-    .poster-event[data-layout="ev-23"] .ev-cell-lbl { color:#fde68a; } .poster-event[data-layout="ev-23"] .ev-cell-val { color:#fff; }
+    .poster-event[data-layout="ev-23"] .ev-title { font-family:'Playfair Display','Anek Malayalam',serif; font-size:38px; } .poster-event[data-layout="ev-23"] .ev-cell-lbl { color:#fde68a; } .poster-event[data-layout="ev-23"] .ev-cell-val { color:#fff; }
     .poster-event[data-layout="ev-24"] { --ev-accent:#0f2c59; --ev-title:#0f172a; --ev-card:rgba(255,255,255,0.86); --ev-cell:#f1f5f9; --ev-pill-bg:#0f2c59; }
     .poster-event[data-layout="ev-24"] .ev-grid { grid-template-columns:1fr; grid-template-rows:auto 1fr auto auto; grid-template-areas:"school" "campus" "hero" "details"; }
     .poster-event[data-layout="ev-24"] .ev-area-campus { opacity:0; pointer-events:none; }
@@ -416,7 +416,7 @@
     /* MODALS */
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:99; padding:12px; }
     .modal-card { background:#fff; border-radius:16px; max-width:500px; width:100%; padding:15px; box-shadow:0 24px 60px rgba(0,0,0,0.32); display:flex; flex-direction:column; gap:10px; max-height:92vh; overflow-y:auto; }
-    .modal-card h3 { font-size:0.95rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+    .modal-card h3 { font-size:0.95rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .modal-card p { font-size:0.78rem; color:#4b5563; line-height:1.45; }
     .modal-actions { display:flex; justify-content:flex-end; gap:7px; flex-wrap:wrap; }
     .camera-video { width:100%; border-radius:12px; background:#0f172a; max-height:290px; object-fit:cover; }
@@ -431,7 +431,7 @@
 
     @media (max-width:960px) {
       .studio { display:flex; flex-direction:column; height:calc(100dvh - 48px); overflow:hidden; }
-      .stage-panel { order:1; flex-shrink:0; height:auto; padding:6px 8px; gap:6px; border-bottom:1px solid var(--border); background:#eceef2; }
+      .stage-panel { order:1; flex-shrink:0; height:auto; padding:6px 8px; gap:5px; border-bottom:1px solid var(--border); background:#eceef2; }
       .inspector { order:2; flex:1; min-height:0; height:auto; border-right:none; }
       .floating-bar { padding:4px 8px; gap:5px; }
       .bar-sep, .zoom-ctrl { display:none; }
@@ -442,7 +442,7 @@
     @media print {
       @page { size:A4 portrait; margin:8mm; }
       html, body { height:auto !important; overflow:visible !important; background:#fff !important; display:block; }
-      .topbar, .inspector, .floating-bar, .modal-backdrop, .rs-handle { display:none !important; }
+      .topbar, .inspector, .floating-bar, .canvas-sel-bar, .modal-backdrop, .rs-handle { display:none !important; }
       .studio { display:block; height:auto !important; overflow:visible !important; }
       .stage-panel { height:auto !important; padding:0; background:#fff !important; }
       .poster-frame-outer { width:100% !important; height:auto !important; display:flex; justify-content:center; }
@@ -474,7 +474,7 @@
       </nav>
 
       <div class="insp-body">
-        <!-- TAB 1: 24 DESIGNS + DRAG/FREERESIZE + DESIGN TOOLS -->
+        <!-- TAB 1: 24 DESIGNS -->
         <div id="tab-layouts" style="display:flex;flex-direction:column;gap:10px;">
           <div id="layouts-cg-wrap" style="display:flex;flex-direction:column;gap:8px;">
             <span class="group-label"><span>24 Congratulation Designs</span><span>Scroll ↕</span></span>
@@ -491,11 +491,13 @@
               <button type="button" class="mini-pill" onclick="resetDesignTools()">↺ Reset All</button>
             </div>
             <div class="switch-row">
-              <div class="switch-meta"><strong>🖐 Drag &amp; Free-Resize All</strong><span>Tap any block/photo &amp; drag ↘ corner</span></div>
+              <div class="switch-meta"><strong>🖐 Drag &amp; Free-Resize All</strong><span>Tap any block/insert &amp; drag → ↓ ↘ handles</span></div>
               <label class="switch"><input type="checkbox" id="tog-drag-mode" checked /><span class="slider"></span></label>
             </div>
-            <button type="button" class="mini-pill" onclick="resetDragPositions()">↺ Reset Sizes &amp; Positions</button>
-
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="mini-pill" style="flex:1;" onclick="resetDragPositions()">↺ Reset Sizes &amp; Positions</button>
+              <button type="button" id="btn-restore-hidden-ds" class="mini-pill gold hidden" onclick="restoreHiddenBlocks()">👁 Restore Hidden</button>
+            </div>
             <div class="row-3">
               <div class="field"><label>Accent</label><input type="color" id="ds-accent" value="#fbbf24" /></div>
               <div class="field"><label>BG Tint</label><input type="color" id="ds-veil" value="#071a0e" /></div>
@@ -516,8 +518,113 @@
           </div>
         </div>
 
-        <!-- TAB 2: CONTENT -->
+        <!-- TAB 2: CONTENT + FREE-SIZE INSERT STUDIO (BOTH SECTIONS) -->
         <div id="tab-content" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="ui-card" id="free-insert-studio-card">
+            <div class="ui-card-head">
+              <span class="ui-card-title" id="insert-studio-title">✨ Free-Size Insert Studio (Congrats)</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" id="btn-restore-hidden-ins" class="mini-pill gold hidden" onclick="restoreHiddenBlocks()">👁 Restore</button>
+                <button type="button" class="mini-pill" onclick="copyInsertsToOtherMode()" title="Copy inserts to other section">⇄ Copy</button>
+                <button type="button" class="mini-pill danger" onclick="clearAllInserts()" title="Delete all inserts & reset edits">🧹 Clear</button>
+              </div>
+            </div>
+
+            <div class="insert-btn-grid">
+              <button type="button" class="insert-btn" onclick="addFreeInsert('text')"><span class="ico">➕📝</span><span>Text</span></button>
+              <button type="button" class="insert-btn" onclick="addFreeInsert('photo')"><span class="ico">➕🖼</span><span>Photo</span></button>
+              <button type="button" class="insert-btn" onclick="addFreeInsert('badge')"><span class="ico">➕🏷</span><span>Badge</span></button>
+              <button type="button" class="insert-btn" onclick="addFreeInsert('shape')"><span class="ico">➕⬜</span><span>Shape</span></button>
+              <button type="button" class="insert-btn" onclick="addFreeInsert('sticker')"><span class="ico">➕⭐</span><span>Sticker</span></button>
+            </div>
+            <input type="file" id="file-insert-photo" accept="image/*" class="hidden" />
+
+            <div id="insert-list-wrap" class="hidden" style="display:flex;flex-direction:column;gap:5px;">
+              <span class="group-label"><span>Inserted Elements (<span id="insert-count">0</span>)</span><span>Add / Modify / Delete</span></span>
+              <div id="insert-list" class="insert-list"></div>
+            </div>
+
+            <!-- MODIFY SELECTED INSERTED ELEMENT PANEL -->
+            <div id="insert-modify-box" class="modify-box hidden">
+              <div class="ui-card-head" style="border-bottom-color:#dbeafe;padding-bottom:4px;">
+                <span class="ui-card-title" id="mod-title">✎ Modify Element</span>
+                <div style="display:flex;gap:3px;flex-wrap:wrap;">
+                  <button type="button" class="mini-pill dark" onclick="addSameTypeInsert()" title="Add another">➕</button>
+                  <button type="button" class="mini-pill" onclick="moveInsertLayer(1)" title="Bring Forward">⬆</button>
+                  <button type="button" class="mini-pill" onclick="moveInsertLayer(-1)" title="Send Backward">⬇</button>
+                  <button type="button" class="mini-pill" onclick="duplicateSelectedInsert()" title="Duplicate">⧉</button>
+                  <button type="button" class="mini-pill danger" onclick="deleteSelectedInsert()" title="Delete Element">🗑</button>
+                  <button type="button" class="mini-pill" onclick="closeModifyPanel()" title="Close Modify Panel">✕</button>
+                </div>
+              </div>
+
+              <div id="mod-grp-text" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+                <div class="field"><label>Text Content</label><textarea id="mod-text"></textarea></div>
+                <div class="row-2">
+                  <div class="field"><label>Font</label><select id="mod-font"><option value="'Inter','Noto Sans Malayalam',sans-serif">Inter / Noto</option><option value="'Anek Malayalam','Plus Jakarta Sans',sans-serif">Anek / Jakarta</option><option value="'Playfair Display','Anek Malayalam',serif">Playfair Serif</option><option value="'Cormorant Garamond','Anek Malayalam',serif">Cormorant Serif</option></select></div>
+                  <div class="field"><label>Align &amp; Weight</label><div class="row-2"><select id="mod-align"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select><select id="mod-weight"><option value="800">Bold+</option><option value="700">Bold</option><option value="600">Semi</option><option value="500">Normal</option></select></div></div>
+                </div>
+                <div class="row-3">
+                  <div class="field"><label>Size <span id="lbl-mod-fsize">20px</span></label><input type="range" id="mod-fsize" min="10" max="76" value="20" /></div>
+                  <div class="field"><label>Text Color</label><input type="color" id="mod-txcolor" value="#ffffff" /></div>
+                  <div class="field"><label>BG Color</label><input type="color" id="mod-bgcolor" value="#0f2c59" /></div>
+                </div>
+              </div>
+
+              <div id="mod-grp-photo" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+                <div class="photo-source-grid">
+                  <button type="button" class="mini-pill dark" onclick="document.getElementById('file-insert-photo').click()">📁 Gallery</button>
+                  <button type="button" class="mini-pill dark" onclick="openCameraCapture('insert:' + state.selectedInsertId)">📷 Camera</button>
+                  <button type="button" class="mini-pill gold" onclick="toggleUrlDrawer('insert')">🔗 Link</button>
+                  <button type="button" class="mini-pill danger" onclick="resetSelectedInsertPhoto()" title="Clear Photo">🗑</button>
+                </div>
+                <div id="insert-url-drawer" class="url-drawer hidden">
+                  <input type="url" id="inp-insert-url" placeholder="Paste photo link (https://...)" />
+                  <button type="button" class="mini-pill dark" onclick="loadFromUrl('insert:' + state.selectedInsertId)">Load</button>
+                  <button type="button" class="mini-pill" onclick="toggleUrlDrawer('insert')">✕</button>
+                </div>
+                <div class="photo-action-grid">
+                  <button type="button" class="mini-pill purple" onclick="openBgRemover('insert:' + state.selectedInsertId)">✂ Remove BG</button>
+                  <button type="button" class="mini-pill" onclick="openPhotoEditor('insert:' + state.selectedInsertId)">🎛 Edit Photo (Full)</button>
+                </div>
+                <div class="row-2">
+                  <div class="field"><label>Image Fit</label><select id="mod-photo-fit"><option value="cover">Fill Box (Cover)</option><option value="contain">Full Image (Contain)</option></select></div>
+                  <div class="switch-row" style="padding-top:14px;"><div class="switch-meta"><strong>Soft Blend</strong></div><label class="switch"><input type="checkbox" id="mod-photo-blend" /><span class="slider"></span></label></div>
+                </div>
+              </div>
+
+              <div id="mod-grp-shape" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+                <div class="row-2">
+                  <div class="field"><label>Shape Style</label><select id="mod-shape-type"><option value="rect">Rectangle / Card</option><option value="pill">Pill / Capsule</option><option value="circle">Circle / Oval</option><option value="line-h">Horizontal Line</option><option value="line-v">Vertical Line</option></select></div>
+                  <div class="field"><label>Fill Color</label><input type="color" id="mod-shape-bg" value="#fbbf24" /></div>
+                </div>
+              </div>
+
+              <div id="mod-grp-sticker" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+                <div class="row-2">
+                  <div class="field"><label>Sticker / Icon</label><select id="mod-sticker-key"><option value="trophy">🏆 Gold Trophy</option><option value="medal">🥇 Gold Medal</option><option value="ribbon">🎖 Winner Ribbon</option><option value="star">⭐ Star Crest</option><option value="laurel">🌿 Victory Laurel</option><option value="crown">👑 Royal Crown</option><option value="shield">🛡 Champion Shield</option><option value="cap">🎓 Academic Cap</option><option value="lamp">🪔 Diya Lamp</option><option value="lotus">🪷 Lotus</option><option value="book">📖 Open Book</option><option value="music">🎵 Music Notes</option><option value="flame">🔥 Torch Flame</option><option value="heart">❤ Heart</option><option value="sparkle">✨ Sparkles</option><option value="check">✔ Check Badge</option></select></div>
+                  <div class="field"><label>Icon Tint</label><input type="color" id="mod-sticker-color" value="#fbbf24" /></div>
+                </div>
+              </div>
+
+              <div id="mod-grp-box" class="row-3">
+                <div class="field"><label>BG Opacity <span id="lbl-mod-bgop">90%</span></label><input type="range" id="mod-bgop" min="0" max="100" value="90" /></div>
+                <div class="field"><label>Border <span id="lbl-mod-bw">0px</span></label><input type="range" id="mod-bw" min="0" max="10" value="0" /></div>
+                <div class="field"><label>Border Color</label><input type="color" id="mod-bcolor" value="#ffffff" /></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>Corner Radius <span id="lbl-mod-rad">10px</span></label><input type="range" id="mod-rad" min="0" max="150" value="10" /></div>
+                <div class="field"><label>Rotate <span id="lbl-mod-rot">0°</span></label><input type="range" id="mod-rot" min="-180" max="180" value="0" /></div>
+              </div>
+              <div class="row-4">
+                <div class="field"><label>X</label><input type="number" id="mod-x" value="180" /></div>
+                <div class="field"><label>Y</label><input type="number" id="mod-y" value="220" /></div>
+                <div class="field"><label>W</label><input type="number" id="mod-w" min="3" max="640" value="220" /></div>
+                <div class="field"><label>H</label><input type="number" id="mod-h" min="3" max="854" value="60" /></div>
+              </div>
+            </div>
+          </div>
+
           <div id="content-congrats" class="ui-card">
             <div class="ui-card-head"><span class="ui-card-title">🏆 Achiever Content</span></div>
             <div class="field"><label>Headline</label><textarea id="cg-headline">ഒന്നാമതായി
@@ -548,7 +655,7 @@
                 <button type="button" class="mini-pill dark" onclick="openCameraCapture('student')">📷 Camera</button>
                 <input type="file" id="file-cg-student-cam" accept="image/*" capture="user" />
                 <button type="button" class="mini-pill gold" onclick="toggleUrlDrawer('student')">🔗 Link</button>
-                <button type="button" class="mini-pill" onclick="resetStudentPhoto()">↺</button>
+                <button type="button" class="mini-pill danger" onclick="resetStudentPhoto()" title="Delete/Reset Photo">🗑</button>
               </div>
               <div class="photo-action-grid">
                 <button type="button" class="mini-pill purple" onclick="openBgRemover('student')">✂ Remove BG</button>
@@ -557,6 +664,7 @@
               <div id="student-url-drawer" class="url-drawer hidden">
                 <input type="url" id="inp-student-url" placeholder="Paste image link (https://...)" />
                 <button type="button" class="mini-pill dark" onclick="loadFromUrl('student')">Load</button>
+                <button type="button" class="mini-pill" onclick="toggleUrlDrawer('student')">✕</button>
               </div>
             </div>
 
@@ -579,7 +687,6 @@ ARTS FEST</textarea></div>
             <div class="field"><label>Subtitle</label><input type="text" id="ev-sub-title" value="CELEBRATING TALENT &amp; TRADITION" /></div>
             <div class="field"><label>Description</label><textarea id="ev-desc">Students, parents, teachers, and alumni are cordially invited to join our campus celebration.</textarea></div>
 
-            <!-- MULTIPLE EVENT PHOTOS + REMOVE BG & FULL PHOTO EDITOR -->
             <div class="file-row">
               <div class="file-row-info" style="width:100%;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -594,7 +701,7 @@ ARTS FEST</textarea></div>
                 <button type="button" class="mini-pill dark" onclick="openCameraCapture('event')">📷 Camera</button>
                 <input type="file" id="file-ev-photo-cam" accept="image/*" capture="environment" />
                 <button type="button" class="mini-pill gold" onclick="toggleUrlDrawer('event')">🔗 Link</button>
-                <button type="button" class="mini-pill" onclick="clearEventPhotos()" title="Clear">↺</button>
+                <button type="button" class="mini-pill danger" onclick="clearEventPhotos()" title="Clear All Photos">🗑</button>
               </div>
               <div class="photo-action-grid">
                 <button type="button" class="mini-pill purple" onclick="openBgRemover('event')">✂ Remove BG</button>
@@ -603,29 +710,20 @@ ARTS FEST</textarea></div>
               <div id="event-url-drawer" class="url-drawer hidden">
                 <input type="url" id="inp-event-url" placeholder="Paste event photo URL..." />
                 <button type="button" class="mini-pill dark" onclick="loadFromUrl('event')">Add</button>
+                <button type="button" class="mini-pill" onclick="toggleUrlDrawer('event')">✕</button>
               </div>
               <div id="ev-thumb-strip" class="thumb-strip"></div>
             </div>
 
-            <div class="row-2">
-              <div class="field"><label>Date Label</label><input type="text" id="ev-date-label" value="Date & Time" /></div>
-              <div class="field"><label>Venue Label</label><input type="text" id="ev-loc-label" value="Venue" /></div>
+            <div class="ui-card-head" style="margin-top:4px;">
+              <span class="ui-card-title">📋 Detail Cards</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="mini-pill dark" onclick="addEvDetailCell()">➕ Add</button>
+                <button type="button" class="mini-pill danger" onclick="clearEvDetailCells()" title="Clear all detail cards">🧹</button>
+                <button type="button" class="mini-pill" onclick="resetEvDetailCells()" title="Restore default 4">↺</button>
+              </div>
             </div>
-            <div class="row-2">
-              <div class="field"><label>Date &amp; Time</label><textarea id="ev-date-val">25 Dec 2026
-10:00 AM – 2:00 PM</textarea></div>
-              <div class="field"><label>Venue</label><textarea id="ev-loc-val">TDTTI Auditorium
-Thuravoor</textarea></div>
-            </div>
-            <div class="row-2">
-              <div class="field"><label>Contact Label</label><input type="text" id="ev-rsvp-label" value="RSVP / Contact" /></div>
-              <div class="field"><label>Highlights Label</label><input type="text" id="ev-high-label" value="Highlights" /></div>
-            </div>
-            <div class="row-2">
-              <div class="field"><label>Contact</label><textarea id="ev-rsvp-val">Principal Office
-Ph: 0478 2564479</textarea></div>
-              <div class="field"><label>Highlights</label><textarea id="ev-high-val">Cultural Programs, Felicitation &amp; Exhibition</textarea></div>
-            </div>
+            <div id="ev-details-editor" style="display:flex;flex-direction:column;gap:7px;"></div>
           </div>
         </div>
 
@@ -644,7 +742,7 @@ Ph: 0478 2564479</textarea></div>
               <div style="display:flex;gap:4px;">
                 <label class="mini-pill dark">P1<input type="file" id="file-cg-event-logo" accept="image/*" /></label>
                 <label class="mini-pill dark">P2<input type="file" id="file-ev-event-logo" accept="image/*" /></label>
-                <button type="button" class="mini-pill" onclick="clearEventLogo('both')">↺</button>
+                <button type="button" class="mini-pill danger" onclick="clearEventLogo('both')">🗑</button>
               </div>
             </div>
           </div>
@@ -674,7 +772,7 @@ Ph: 0478 2564479</textarea></div>
           </div>
         </div>
 
-        <!-- TAB 4: SCHOOL + SCHOOL BACKGROUND + FADE STUDENT PHOTO ALL SIDES -->
+        <!-- TAB 4: SCHOOL -->
         <div id="tab-school" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="ui-card">
             <div class="ui-card-head"><span class="ui-card-title">🏫 Institution Details</span></div>
@@ -683,7 +781,7 @@ Ph: 0478 2564479</textarea></div>
             <div class="row-2"><div class="field"><label>Small Sub Head</label><input type="text" id="inp-school-place" value="Thuravoor" /></div><div class="field"><label>Phone (Top Right)</label><input type="text" id="inp-school-phone" value="0478 2564479" /></div></div>
             <div class="file-row">
               <div class="file-row-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><div class="file-row-text"><strong>School Logo</strong><span id="logo-status">Built-in SVG</span></div></div>
-              <div style="display:flex;gap:4px;"><label class="mini-pill dark">Upload<input type="file" id="file-school-logo" accept="image/*" /></label><button type="button" class="mini-pill" onclick="resetAsset('schoolLogo')">↺</button></div>
+              <div style="display:flex;gap:4px;"><label class="mini-pill dark">Upload<input type="file" id="file-school-logo" accept="image/*" /></label><button type="button" class="mini-pill danger" onclick="resetAsset('schoolLogo')">🗑</button></div>
             </div>
           </div>
 
@@ -691,7 +789,7 @@ Ph: 0478 2564479</textarea></div>
             <div class="ui-card-head"><span class="ui-card-title">🖼 School Background</span></div>
             <div class="file-row">
               <div class="file-row-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div class="file-row-text"><strong>School Photo (BG)</strong><span id="photo-status">Built-in Campus</span></div></div>
-              <div style="display:flex;gap:4px;"><label class="mini-pill dark">Upload<input type="file" id="file-school-photo" accept="image/*" /></label><button type="button" class="mini-pill" onclick="resetAsset('schoolPhoto')">↺</button></div>
+              <div style="display:flex;gap:4px;"><label class="mini-pill dark">Upload<input type="file" id="file-school-photo" accept="image/*" /></label><button type="button" class="mini-pill danger" onclick="resetAsset('schoolPhoto')">🗑</button></div>
             </div>
             <div class="row-2">
               <div class="field"><label>Photo Fit</label><select id="inp-bg-fit"><option value="contain" selected>Full Image (No Crop)</option><option value="cover">Fill Poster</option></select></div>
@@ -725,7 +823,6 @@ Ph: 0478 2564479</textarea></div>
             <div class="bg-overlay" id="cg-bg-overlay"></div>
             <div class="cg-grid">
               <div class="cg-area-school" data-drag="cg-school" id="cg-school-slot"></div>
-
               <div class="cg-area-event" data-drag="cg-event" id="cg-top-event">
                 <div class="cg-ev-logo" id="cg-ev-logo-box"></div>
                 <div class="cg-ev-text" id="cg-ev-head-text">
@@ -733,14 +830,8 @@ Ph: 0478 2564479</textarea></div>
                   <div class="cg-ev-title" id="out-cg-event-title"></div>
                   <div class="cg-ev-meta" id="out-cg-event-meta"></div>
                 </div>
-                <span class="rs-handle" data-html2canvas-ignore="true"></span>
               </div>
-
-              <div class="cg-area-head" data-drag="cg-head">
-                <div class="cg-headline" id="out-cg-headline"></div>
-                <span class="rs-handle" data-html2canvas-ignore="true"></span>
-              </div>
-
+              <div class="cg-area-head" data-drag="cg-head" id="cg-head-slot"><div class="cg-headline" id="out-cg-headline"></div></div>
               <div class="cg-area-details" data-drag="cg-details" id="cg-details-card">
                 <div class="cg-cat-pill" id="out-cg-category"></div>
                 <div class="cg-rank-row">
@@ -749,17 +840,15 @@ Ph: 0478 2564479</textarea></div>
                 </div>
                 <div class="cg-student-name" id="out-cg-student-name"></div>
                 <div class="cg-wish" id="out-cg-wish"></div>
-                <span class="rs-handle" data-html2canvas-ignore="true"></span>
               </div>
-
               <div class="cg-area-portrait">
                 <div class="cg-portrait-box" data-drag="cg-portrait" id="cg-portrait-box">
                   <div class="cg-portrait-inner"><img id="out-cg-student-img" alt="Student" /></div>
-                  <span class="rs-handle" data-html2canvas-ignore="true"></span>
                 </div>
                 <div id="cg-trophy-svg" data-drag="cg-trophy" class="cg-trophy-right"></div>
               </div>
             </div>
+            <div id="cg-free-layer" class="free-layer"></div>
           </div>
 
           <!-- POSTER 2: EVENT ANNOUNCING -->
@@ -768,7 +857,6 @@ Ph: 0478 2564479</textarea></div>
             <div class="bg-overlay" id="ev-bg-overlay"></div>
             <div class="ev-grid">
               <div class="ev-area-school" data-drag="ev-school" id="ev-school-slot"></div>
-
               <div class="ev-area-hero" data-drag="ev-hero" id="ev-hero-card">
                 <div class="ev-logo-slot" id="ev-logo-box"></div>
                 <div class="ev-hero-head-block" id="ev-hero-head-block">
@@ -777,21 +865,26 @@ Ph: 0478 2564479</textarea></div>
                   <div class="ev-sub" id="out-ev-sub-title"></div>
                 </div>
                 <div class="ev-desc" id="out-ev-desc"></div>
-                <span class="rs-handle" data-html2canvas-ignore="true"></span>
               </div>
-
               <div class="ev-area-campus" data-drag="ev-campus" id="ev-campus-box"></div>
-
-              <div class="ev-area-details" data-drag="ev-details" id="ev-details-card">
-                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-date-label"></div><div class="ev-cell-val" id="out-ev-date-val"></div></div>
-                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-loc-label"></div><div class="ev-cell-val" id="out-ev-loc-val"></div></div>
-                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-rsvp-label"></div><div class="ev-cell-val" id="out-ev-rsvp-val"></div></div>
-                <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-high-label"></div><div class="ev-cell-val" id="out-ev-high-val"></div></div>
-                <span class="rs-handle" data-html2canvas-ignore="true"></span>
-              </div>
+              <div class="ev-area-details" data-drag="ev-details" id="ev-details-card"></div>
             </div>
+            <div id="ev-free-layer" class="free-layer"></div>
           </div>
         </div>
+      </div>
+
+      <!-- SELECTION QUICK BAR (ADD / MODIFY / DELETE / CLEAR / CLOSE) -->
+      <div id="canvas-sel-bar" class="canvas-sel-bar hidden">
+        <span class="sel-bar-lbl" id="sel-bar-lbl">Selected</span>
+        <button type="button" class="sel-bar-btn add" onclick="quickAddFromBar()" title="Add New Element">➕ Add</button>
+        <button type="button" class="sel-bar-btn" id="sel-bar-mod" onclick="focusSelectedModify()" title="Modify">✎ Modify</button>
+        <button type="button" class="sel-bar-btn" id="sel-bar-up" onclick="moveInsertLayer(1)" title="Bring Forward">⬆</button>
+        <button type="button" class="sel-bar-btn" id="sel-bar-dn" onclick="moveInsertLayer(-1)" title="Send Backward">⬇</button>
+        <button type="button" class="sel-bar-btn" id="sel-bar-dup" onclick="duplicateSelectedInsert()" title="Duplicate">⧉</button>
+        <button type="button" class="sel-bar-btn" id="sel-bar-rst" onclick="resetSelectedBuiltIn()" title="Clear Size/Pos">🧹 Clear</button>
+        <button type="button" class="sel-bar-btn del" id="sel-bar-del" onclick="deleteSelectedCanvasBox()" title="Delete">🗑 Delete</button>
+        <button type="button" class="sel-bar-btn" onclick="deselectCanvasBox()" title="Close">✕</button>
       </div>
 
       <div class="floating-bar">
@@ -807,21 +900,44 @@ Ph: 0478 2564479</textarea></div>
     </section>
   </main>
 
-  <!-- 1. BACKGROUND REMOVER STUDIO -->
+  <!-- 1. BACKGROUND REMOVER MODAL -->
   <div id="bg-remove-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3><span id="bgr-modal-title">✂ Smart Background Remover</span><div style="display:flex;gap:4px;"><button type="button" class="mini-pill" onclick="setBgrBg('check')">Grid</button><button type="button" class="mini-pill" onclick="setBgrBg('dark')">Dark</button><button type="button" class="mini-pill" onclick="setBgrBg('blue')">Blue</button><button type="button" class="mini-pill" onclick="closeBgRemover()">✕</button></div></h3>
+      <h3>
+        <span id="bgr-modal-title">✂ Smart Background Remover</span>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="mini-pill" onclick="setBgrBg('check')">Grid</button>
+          <button type="button" class="mini-pill" onclick="setBgrBg('dark')">Dark</button>
+          <button type="button" class="mini-pill" onclick="setBgrBg('blue')">Blue</button>
+          <button type="button" class="mini-pill" onclick="closeBgRemover()" title="Close">✕</button>
+        </div>
+      </h3>
       <div id="bgr-stage" class="checkerboard"><canvas id="bgr-canvas"></canvas></div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="mini-pill dark" onclick="bgrAutoRemove()">⚡ Auto Remove BG</button><button type="button" class="mini-pill active" id="bgr-tool-wand" onclick="setBgrTool('wand')">🪄 Magic Wand</button><button type="button" class="mini-pill" id="bgr-tool-erase" onclick="setBgrTool('erase')">🧹 Eraser</button><button type="button" class="mini-pill" id="bgr-tool-restore" onclick="setBgrTool('restore')">🖌 Restore</button><button type="button" class="mini-pill" onclick="bgrUndo()">↩ Undo</button></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="mini-pill dark" onclick="bgrAutoRemove()">⚡ Auto Remove BG</button>
+        <button type="button" class="mini-pill active" id="bgr-tool-wand" onclick="setBgrTool('wand')">🪄 Wand</button>
+        <button type="button" class="mini-pill" id="bgr-tool-erase" onclick="setBgrTool('erase')">🧹 Eraser</button>
+        <button type="button" class="mini-pill" id="bgr-tool-restore" onclick="setBgrTool('restore')">🖌 Restore</button>
+        <button type="button" class="mini-pill" onclick="bgrUndo()">↩ Undo</button>
+        <button type="button" class="mini-pill" onclick="closeBgRemover(); openPhotoEditor(state.bgrTarget);" title="Modify in Photo Editor">✎ Modify</button>
+        <button type="button" class="mini-pill danger" onclick="clearTargetPhotoFromModal(state.bgrTarget, 'bgr')" title="Delete / Clear Photo">🗑 Delete</button>
+      </div>
       <div class="row-3"><div class="field"><label>Sensitivity <span id="lbl-bgr-tol">36</span></label><input type="range" id="bgr-tol" min="8" max="95" value="36" /></div><div class="field"><label>Edge Smooth <span id="lbl-bgr-feather">4px</span></label><input type="range" id="bgr-feather" min="0" max="10" value="4" /></div><div class="field"><label>Brush <span id="lbl-bgr-brush">24px</span></label><input type="range" id="bgr-brush" min="6" max="60" value="24" /></div></div>
-      <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="mini-pill" onclick="bgrResetOriginal()">↺ Original</button><div style="display:flex;gap:6px;"><button type="button" class="icon-btn" onclick="closeBgRemover()">Cancel</button><button type="button" class="icon-btn primary" onclick="applyBgRemoval()">✓ Apply Cutout</button></div></div>
+      <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="mini-pill" onclick="bgrResetOriginal()">↺ Clear BG Cut</button><div style="display:flex;gap:6px;"><button type="button" class="icon-btn" onclick="closeBgRemover()">✕ Close</button><button type="button" class="icon-btn primary" onclick="applyBgRemoval()">✓ Apply Cutout</button></div></div>
     </div>
   </div>
 
-  <!-- 2. FULL PHOTO EDITOR WITH LIVE PREVIEW -->
+  <!-- 2. FULL PHOTO EDITOR MODAL -->
   <div id="photo-edit-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3><span id="pe-modal-title">🎛 Photo Editor (Live Preview)</span><button type="button" class="mini-pill" onclick="closePhotoEditor()">✕</button></h3>
+      <h3>
+        <span id="pe-modal-title">🎛 Photo Editor</span>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="mini-pill dark" onclick="triggerAddOrReplaceForPe()" title="Add / Replace Photo">➕ Photo</button>
+          <button type="button" class="mini-pill danger" onclick="clearTargetPhotoFromModal(state.peTarget, 'pe')" title="Delete / Clear Photo">🗑</button>
+          <button type="button" class="mini-pill" onclick="closePhotoEditor()" title="Close">✕</button>
+        </div>
+      </h3>
       <div class="pe-preview-stage"><div class="pe-preview-box" id="pe-preview-box"><img id="pe-preview-img" alt="Preview" /></div></div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="mini-pill" onclick="applyPhotoPreset('natural')">Natural</button><button type="button" class="mini-pill" onclick="applyPhotoPreset('studio')">Studio Bright</button><button type="button" class="mini-pill" onclick="applyPhotoPreset('warm')">Warm Glow</button><button type="button" class="mini-pill" onclick="applyPhotoPreset('crisp')">Crisp HD</button><button type="button" class="mini-pill" onclick="applyPhotoPreset('bw')">B&amp;W</button><button type="button" class="mini-pill" onclick="applyPhotoPreset('vintage')">Vintage</button></div>
       <div class="row-2"><div class="field"><label>Move X <span id="lbl-pe-posx">0px</span></label><input type="range" id="pe-posx" min="-120" max="120" value="0" /></div><div class="field"><label>Move Y <span id="lbl-pe-posy">0px</span></label><input type="range" id="pe-posy" min="-120" max="120" value="0" /></div></div>
@@ -830,25 +946,25 @@ Ph: 0478 2564479</textarea></div>
       <div class="row-2"><div class="field"><label>Brightness <span id="lbl-pe-bright">100%</span></label><input type="range" id="pe-bright" min="60" max="150" value="100" /></div><div class="field"><label>Contrast <span id="lbl-pe-contrast">100%</span></label><input type="range" id="pe-contrast" min="60" max="150" value="100" /></div></div>
       <div class="row-2"><div class="field"><label>Saturation <span id="lbl-pe-sat">100%</span></label><input type="range" id="pe-sat" min="0" max="180" value="100" /></div><div class="field"><label>Warmth <span id="lbl-pe-warm">0</span></label><input type="range" id="pe-warm" min="-35" max="35" value="0" /></div></div>
       <div class="row-3"><div class="field"><label>Shape</label><select id="pe-shape"><option value="auto">Default</option><option value="circle">Circle</option><option value="arch">Arch</option><option value="rounded">Rounded</option><option value="square">Square</option><option value="none">No Frame</option></select></div><div class="field"><label>Glow</label><select id="pe-glow"><option value="default">Default</option><option value="gold">Gold Glow</option><option value="white">White Halo</option><option value="none">None</option></select></div><div class="field"><label>Border <span id="lbl-pe-bw">Auto</span></label><input type="range" id="pe-bw" min="-1" max="12" value="-1" /></div></div>
-      <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="mini-pill" onclick="resetAllPhotoEdits()">↺ Reset</button><button type="button" class="icon-btn primary" onclick="closePhotoEditor()">✓ Done</button></div>
+      <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="mini-pill" onclick="resetAllPhotoEdits()">🧹 Clear Edits</button><button type="button" class="icon-btn primary" onclick="closePhotoEditor()">✓ Done</button></div>
     </div>
   </div>
 
   <!-- 3. CAMERA MODAL -->
   <div id="camera-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3><span>📷 Capture Photo</span><button type="button" class="mini-pill" onclick="closeCameraModal()">✕</button></h3>
+      <h3><span>📷 Capture Photo</span><button type="button" class="mini-pill" onclick="closeCameraModal()" title="Close">✕</button></h3>
       <video id="cam-video" class="camera-video" autoplay playsinline muted></video>
-      <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="mini-pill" onclick="flipCamera()">🔄 Flip</button><div style="display:flex;gap:6px;"><button type="button" class="icon-btn" onclick="closeCameraModal()">Cancel</button><button type="button" class="icon-btn primary" onclick="captureCameraFrame()">📸 Capture</button></div></div>
+      <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="mini-pill" onclick="flipCamera()">🔄 Flip</button><div style="display:flex;gap:6px;"><button type="button" class="icon-btn" onclick="closeCameraModal()">✕ Close</button><button type="button" class="icon-btn primary" onclick="captureCameraFrame()">📸 Capture</button></div></div>
     </div>
   </div>
 
   <!-- 4. SHARE MODAL -->
   <div id="share-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3 id="share-modal-title">Share Poster Image</h3>
+      <h3><span id="share-modal-title">Share Poster Image</span><button type="button" class="mini-pill" onclick="closeShareModal()" title="Close">✕</button></h3>
       <p id="share-modal-body"></p>
-      <div class="modal-actions"><button class="icon-btn" onclick="closeShareModal()">Close</button><a id="share-modal-app-link" class="icon-btn wa" target="_blank" rel="noopener">Open App</a></div>
+      <div class="modal-actions"><button class="icon-btn" onclick="closeShareModal()">✕ Close</button><a id="share-modal-app-link" class="icon-btn wa" target="_blank" rel="noopener">Open App</a></div>
     </div>
   </div>
 
@@ -936,22 +1052,45 @@ Ph: 0478 2564479</textarea></div>
       cap:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><polygon points="60,28 112,52 60,76 8,52" fill="#1e293b" stroke="url(#awCap)" stroke-width="3"/><path d="M30,64 L30,90 Q60,106 90,90 L90,64" fill="#0f172a" stroke="url(#awCap)" stroke-width="3"/><path d="M98,58 L98,94" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><circle cx="98" cy="98" r="6" fill="#fde047"/></svg>`
     };
 
+    const STICKER_ICONS = {
+      ...AWARD_ICONS,
+      lamp:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M60,58 C48,42 46,26 55,14 C60,7 60,2 60,0 C71,12 73,28 64,42 C59,49 59,54 60,58 Z" fill="TINT"/><path d="M18,74 C36,70 50,62 60,50 C70,62 84,70 102,74 C92,94 76,102 60,102 C44,102 28,94 18,74 Z" fill="TINT"/></svg>`,
+      lotus:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M60,14 C75,40 75,78 60,102 C45,78 45,40 60,14 Z" fill="TINT"/><path d="M22,42 C42,52 52,76 52,102 C28,94 16,70 22,42 Z" fill="TINT" opacity="0.82"/><path d="M98,42 C78,52 68,76 68,102 C92,94 104,70 98,42 Z" fill="TINT" opacity="0.82"/></svg>`,
+      book:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M12,26 Q38,18 60,34 Q82,18 108,26 L108,92 Q82,84 60,100 Q38,84 12,92 Z" fill="TINT"/><line x1="60" y1="34" x2="60" y2="100" stroke="#fff" stroke-width="3" opacity="0.7"/></svg>`,
+      music:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M42,86 L42,26 L94,16 L94,76" fill="none" stroke="TINT" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="88" r="14" fill="TINT"/><circle cx="84" cy="78" r="14" fill="TINT"/></svg>`,
+      flame:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M60,10 C82,34 94,58 88,82 C83,100 72,110 60,110 C48,110 34,98 32,78 C30,62 42,46 50,34 C55,25 58,18 60,10 Z" fill="TINT"/></svg>`,
+      heart:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M60,104 C60,104 14,74 14,42 C14,24 28,14 42,14 C51,14 57,19 60,26 C63,19 69,14 78,14 C92,14 106,24 106,42 C106,74 60,104 60,104 Z" fill="TINT"/></svg>`,
+      sparkle:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M52,10 L60,44 L94,52 L60,60 L52,94 L44,60 L10,52 L44,44 Z" fill="TINT"/><path d="M92,70 L96,84 L110,88 L96,92 L92,106 L88,92 L74,88 L88,84 Z" fill="TINT" opacity="0.85"/></svg>`,
+      check:`<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="48" fill="TINT"/><polyline points="36,62 53,79 86,44" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
     const DEFAULT_SCHOOL_LOGO_SVG = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><path id="mottoCurve" d="M 38,162 A 78,78 0 0,0 162,162" /></defs><polygon points="100,6 97,66 103,66" fill="#00008b"/><polygon points="8,104 68,101 68,107" fill="#00008b"/><polygon points="192,104 132,101 132,107" fill="#00008b"/><polygon points="44,44 77,74 73,78" fill="#00008b"/><polygon points="156,44 123,74 127,78" fill="#00008b"/><polygon points="48,154 78,122 82,126" fill="#00008b"/><polygon points="152,154 122,122 118,126" fill="#00008b"/><path d="M100,130 C91,116 88,102 96,89 C101,81 101,75 100,69 C110,80 112,96 103,110 C98,117 98,124 100,130 Z" fill="#00008b"/><path d="M55,152 C74,149 90,141 100,128 C110,141 126,149 145,152 C133,172 118,179 100,179 C82,179 67,172 55,152 Z" fill="#00008b"/><text fill="#00008b" font-size="14.5" font-weight="700" font-family="serif" letter-spacing="0.8"><textPath href="#mottoCurve" startOffset="50%" text-anchor="middle">तमसो मा ज्योतिर्गमय</textPath></text></svg>`;
     const DEFAULT_SCHOOL_PHOTO_SVG_URI = new URL('./logo%20193.png', window.location.href).href;
     const DEFAULT_EVENT_LOGO_SVG = `<svg viewBox="0 0 80 96" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="48" r="34" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><path d="M40,20 L46,35 L62,36 L49,46 L53,62 L40,53 L27,62 L31,46 L18,36 L34,35 Z" fill="#f59e0b"/><text x="40" y="79" font-size="9" font-weight="800" fill="#92400e" text-anchor="middle">FESTIVAL</text></svg>`;
     const DEFAULT_STUDENT_SVG_DATAURI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg viewBox="0 0 320 390" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="390" fill="#e2e8f0"/><circle cx="160" cy="145" r="68" fill="#f3c6a5"/><path d="M90,145 C90,72 230,72 230,145 C212,110 108,110 90,145 Z" fill="#0f172a"/><circle cx="136" cy="142" r="5.5" fill="#111827"/><circle cx="184" cy="142" r="5.5" fill="#111827"/><path d="M138,172 Q160,192 182,172" stroke="#9a3412" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M55,390 C65,270 105,245 160,245 C215,245 255,270 265,390 Z" fill="#1e40af"/><text x="160" y="335" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Student Photo</text></svg>`);
+    const DEFAULT_INSERT_PHOTO_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg"><rect width="260" height="200" fill="#e2e8f0"/><circle cx="86" cy="68" r="22" fill="#94a3b8"/><polygon points="20,175 98,92 162,150 200,115 245,175" fill="#64748b"/><text x="130" y="34" font-family="sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">Drop / Upload Photo</text></svg>`);
 
     const LOGO_PALETTES = { gold:{bg:'#1e1b18',ring:'#f59e0b',fg:'#fef08a',sub:'#fcd34d'}, navy:{bg:'#0f2c59',ring:'#fbbf24',fg:'#fff',sub:'#fde68a'}, emerald:{bg:'#064e3b',ring:'#34d399',fg:'#fff',sub:'#a7f3d0'}, crimson:{bg:'#7f1d1d',ring:'#fde047',fg:'#fff',sub:'#fecaca'}, purple:{bg:'#4c1d95',ring:'#f472b6',fg:'#fff',sub:'#fbcfe8'}, teal:{bg:'#134e4a',ring:'#2dd4bf',fg:'#fff',sub:'#99f6e4'}, sunset:{bg:'#7c2d12',ring:'#fb923c',fg:'#fffbeb',sub:'#fed7aa'}, rose:{bg:'#881337',ring:'#fda4af',fg:'#fff1f2',sub:'#fecdd3'} };
-    const LOGO_ICONS = { lamp:`<path d="M100,82 C92,70 90,58 97,48 C101,42 101,37 100,32 C108,42 110,55 103,66 C99,72 99,77 100,82 Z" fill="CURRENT"/><path d="M68,94 C82,92 92,86 100,77 C108,86 118,92 132,94 C124,108 113,113 100,113 C87,113 76,108 68,94 Z" fill="CURRENT"/>`, trophy:`<path d="M74,42 L126,42 L119,74 C116,88 107,94 100,94 C93,94 84,88 81,74 Z" fill="CURRENT"/><rect x="95" y="93" width="10" height="14" fill="CURRENT"/><rect x="82" y="106" width="36" height="8" rx="3" fill="CURRENT"/>`, star:`<polygon points="100,32 111,62 142,63 117,82 126,112 100,94 74,112 83,82 58,63 89,62" fill="CURRENT"/>`, music:`<path d="M84,96 L84,48 L124,40 L124,88" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><circle cx="76" cy="96" r="11" fill="CURRENT"/><circle cx="116" cy="88" r="11" fill="CURRENT"/>`, book:`<path d="M58,50 Q80,44 100,56 Q120,44 142,50 L142,102 Q120,96 100,108 Q80,96 58,102 Z" fill="CURRENT"/>`, flame:`<path d="M100,30 C118,48 128,68 122,88 C118,103 110,112 100,112 C90,112 80,102 78,86 C76,72 86,60 92,50 C96,43 99,36 100,30 Z" fill="CURRENT"/>`, crown:`<path d="M62,98 L56,54 L80,72 L100,42 L120,72 L144,54 L138,98 Z" fill="CURRENT"/><rect x="62" y="102" width="76" height="9" rx="3" fill="CURRENT"/>`, cap:`<polygon points="100,42 150,64 100,86 50,64" fill="CURRENT"/><path d="M72,76 L72,98 Q100,112 128,98 L128,76" fill="none" stroke="CURRENT" stroke-width="6"/>`, lotus:`<path d="M100,36 C112,56 112,84 100,104 C88,84 88,56 100,36 Z" fill="CURRENT"/><path d="M70,58 C86,66 94,86 94,104 C76,98 66,80 70,58 Z" fill="CURRENT" opacity="0.85"/><path d="M130,58 C114,66 106,86 106,104 C124,98 134,80 130,58 Z" fill="CURRENT" opacity="0.85"/>`, medal:`<circle cx="100" cy="84" r="24" fill="none" stroke="CURRENT" stroke-width="6"/><polygon points="80,38 94,38 100,58 86,58" fill="CURRENT"/><polygon points="120,38 106,38 100,58 114,58" fill="CURRENT"/>`, palette:`<path d="M100,40 C70,40 54,62 58,86 C62,108 88,112 96,100 C102,92 98,82 108,82 C122,82 140,74 140,60 C140,46 122,40 100,40 Z" fill="CURRENT"/>`, wreath:`<path d="M76,106 C58,88 58,58 80,40" fill="none" stroke="url(#awLau)" stroke-width="7"/><path d="M76,106 C58,88 58,58 80,40" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><path d="M124,106 C142,88 142,58 120,40" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><polygon points="100,50 105,64 120,64 108,73 112,88 100,79 88,88 92,73 80,64 95,64" fill="CURRENT"/>` };
+    const LOGO_ICONS = { lamp:`<path d="M100,82 C92,70 90,58 97,48 C101,42 101,37 100,32 C108,42 110,55 103,66 C99,72 99,77 100,82 Z" fill="CURRENT"/><path d="M68,94 C82,92 92,86 100,77 C108,86 118,92 132,94 C124,108 113,113 100,113 C87,113 76,108 68,94 Z" fill="CURRENT"/>`, trophy:`<path d="M74,42 L126,42 L119,74 C116,88 107,94 100,94 C93,94 84,88 81,74 Z" fill="CURRENT"/><rect x="95" y="93" width="10" height="14" fill="CURRENT"/><rect x="82" y="106" width="36" height="8" rx="3" fill="CURRENT"/>`, star:`<polygon points="100,32 111,62 142,63 117,82 126,112 100,94 74,112 83,82 58,63 89,62" fill="CURRENT"/>`, music:`<path d="M84,96 L84,48 L124,40 L124,88" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><circle cx="76" cy="96" r="11" fill="CURRENT"/><circle cx="116" cy="88" r="11" fill="CURRENT"/>`, book:`<path d="M58,50 Q80,44 100,56 Q120,44 142,50 L142,102 Q120,96 100,108 Q80,96 58,102 Z" fill="CURRENT"/>`, flame:`<path d="M100,30 C118,48 128,68 122,88 C118,103 110,112 100,112 C90,112 80,102 78,86 C76,72 86,60 92,50 C96,43 99,36 100,30 Z" fill="CURRENT"/>`, crown:`<path d="M62,98 L56,54 L80,72 L100,42 L120,72 L144,54 L138,98 Z" fill="CURRENT"/><rect x="62" y="102" width="76" height="9" rx="3" fill="CURRENT"/>`, cap:`<polygon points="100,42 150,64 100,86 50,64" fill="CURRENT"/><path d="M72,76 L72,98 Q100,112 128,98 L128,76" fill="none" stroke="CURRENT" stroke-width="6"/>`, lotus:`<path d="M100,36 C112,56 112,84 100,104 C88,84 88,56 100,36 Z" fill="CURRENT"/><path d="M70,58 C86,66 94,86 94,104 C76,98 66,80 70,58 Z" fill="CURRENT" opacity="0.85"/><path d="M130,58 C114,66 106,86 106,104 C124,98 134,80 130,58 Z" fill="CURRENT" opacity="0.85"/>`, medal:`<circle cx="100" cy="84" r="24" fill="none" stroke="CURRENT" stroke-width="6"/><polygon points="80,38 94,38 100,58 86,58" fill="CURRENT"/><polygon points="120,38 106,38 100,58 114,58" fill="CURRENT"/>`, palette:`<path d="M100,40 C70,40 54,62 58,86 C62,108 88,112 96,100 C102,92 98,82 108,82 C122,82 140,74 140,60 C140,46 122,40 100,40 Z" fill="CURRENT"/>`, wreath:`<path d="M76,106 C58,88 58,58 80,40" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><path d="M124,106 C142,88 142,58 120,40" fill="none" stroke="CURRENT" stroke-width="7" stroke-linecap="round"/><polygon points="100,50 105,64 120,64 108,73 112,88 100,79 88,88 92,73 80,64 95,64" fill="CURRENT"/>` };
 
     function defaultEditObj() { return { zoom:100, posX:0, posY:0, rot:0, flipH:false, bright:100, contrast:100, sat:100, warm:0, shape:'auto', glow:'default', bw:-1 }; }
+    function defaultEvDetails() {
+      return [
+        { id:'ed1', label:'Date & Time', val:'25 Dec 2026\n10:00 AM – 2:00 PM' },
+        { id:'ed2', label:'Venue', val:'TDTTI Auditorium\nThuravoor' },
+        { id:'ed3', label:'RSVP / Contact', val:'Principal Office\nPh: 0478 2564479' },
+        { id:'ed4', label:'Highlights', val:'Cultural Programs, Felicitation & Exhibition' }
+      ];
+    }
 
     const state = {
       mode: 'congrats', activeTab: 'layouts', cgLayout: 'cg-1', evLayout: 'ev-1',
       bgVis: 58, bgFit: 'contain', bgZoom: 100, bgPosX: 0, bgPosY: 0, featherDepth: 55,
-      lgPalette: 'gold', previewScale: 0.68, selectedBox: null,
+      lgPalette: 'gold', previewScale: 0.68, selectedBox: null, selectedInsertId: null,
       customDesign: { active:false, accent:'#fbbf24', veil:'#071a0e', cardStyle:'auto', font:'auto', frame:'none', titleSize:36, radius:16, awardSize:82 },
-      boxEdits: {},
+      boxEdits: {}, hiddenBoxes: {},
+      cgInserts: [], evInserts: [], nextInsertSeq: 1,
+      evDetails: defaultEvDetails(),
       schoolLogo: localStorage.getItem('tdtti_school_logo') || null,
       schoolPhoto: localStorage.getItem('tdtti_school_photo') || null,
       cgEventMedia: null, evEventMedia: null,
@@ -964,12 +1103,18 @@ Ph: 0478 2564479</textarea></div>
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('topbar-logo').innerHTML = DEFAULT_SCHOOL_LOGO_SVG;
-      buildLayoutCards(); buildLogoPalettes(); initDragAndResize(); initDropZones(); initBgrListeners();
+      buildLayoutCards(); buildLogoPalettes(); initDragAndResize(); initDropZones(); initBgrListeners(); initInsertModifyListeners();
+      renderEvDetailEditor();
+
+      // Backdrop click closes modals
+      [['bg-remove-modal', closeBgRemover], ['photo-edit-modal', closePhotoEditor], ['camera-modal', closeCameraModal], ['share-modal', closeShareModal]].forEach(([id, fn]) => {
+        document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) fn(); });
+      });
 
       document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active'); state.mode = b.dataset.mode; state.selectedBox = null;
-        syncDesignInputsToLayout(); syncVisibility(); renderAll();
+        b.classList.add('active'); state.mode = b.dataset.mode; state.selectedBox = null; state.selectedInsertId = null;
+        syncDesignInputsToLayout(); syncVisibility(); renderInsertStudioUI(); renderAll();
       }));
 
       document.querySelectorAll('.insp-tab').forEach(t => t.addEventListener('click', () => {
@@ -986,7 +1131,7 @@ Ph: 0478 2564479</textarea></div>
 
       document.getElementById('tog-drag-mode').addEventListener('change', e => {
         document.getElementById('poster-canvas').classList.toggle('drag-enabled', e.target.checked);
-        if (!e.target.checked) { state.selectedBox = null; applyAllBoxEdits(); }
+        if (!e.target.checked) deselectCanvasBox();
       });
 
       [['ds-accent','accent','str'],['ds-veil','veil','str'],['ds-card-style','cardStyle','str'],['ds-font','font','str'],['ds-frame','frame','str'],['ds-title-size','titleSize','num'],['ds-radius','radius','num'],['ds-award-size','awardSize','num']].forEach(([id, key, tp]) => {
@@ -1013,7 +1158,7 @@ Ph: 0478 2564479</textarea></div>
       });
 
       document.querySelectorAll('input, textarea, select').forEach(el => {
-        if (el.type === 'file' || el.id === 'preview-zoom' || el.id.startsWith('inp-bg-') || el.id.startsWith('lg-') || el.id.startsWith('pe-') || el.id.startsWith('bgr-') || el.id.startsWith('ds-') || el.id === 'cg-photo-zoom' || el.id === 'cg-photo-posy' || el.id === 'inp-soft-feather' || el.id.includes('-url')) return;
+        if (el.type === 'file' || el.id === 'preview-zoom' || el.id.startsWith('inp-bg-') || el.id.startsWith('lg-') || el.id.startsWith('pe-') || el.id.startsWith('bgr-') || el.id.startsWith('ds-') || el.id.startsWith('mod-') || el.id === 'cg-photo-zoom' || el.id === 'cg-photo-posy' || el.id === 'inp-soft-feather' || el.id.includes('-url')) return;
         el.addEventListener('input', renderAll); el.addEventListener('change', renderAll);
       });
 
@@ -1029,67 +1174,634 @@ Ph: 0478 2564479</textarea></div>
       bindUpload('file-cg-event-logo', url => { state.cgEventMedia = url; renderAll(); });
       bindUpload('file-ev-event-logo', url => { state.evEventMedia = url; renderAll(); });
 
-      const onStudentFile = url => { state.studentPhoto = url; state.bgRemovedPhoto = null; state.renderCache = {}; document.getElementById('student-status').textContent = 'Loaded'; renderAll(); };
+      const onStudentFile = url => {
+        state.studentPhoto = url; state.bgRemovedPhoto = null; state.renderCache = {};
+        document.getElementById('student-status').textContent = 'Loaded';
+        renderAll();
+        if (!document.getElementById('photo-edit-modal').classList.contains('hidden')) openPhotoEditor(state.peTarget);
+      };
       bindUpload('file-cg-student', onStudentFile); bindUpload('file-cg-student-cam', onStudentFile);
       bindUpload('file-ev-photo-cam', url => { addEvPhotoObj(url); renderEvThumbs(); renderAll(); });
+      bindUpload('file-insert-photo', url => {
+        const it = getSelectedInsert();
+        if (it && it.type === 'photo') {
+          it.src = url; it.bgRemoved = null; delete state.renderCache['insert-' + it.id];
+          renderInsertStudioUI(); renderAll();
+          if (!document.getElementById('photo-edit-modal').classList.contains('hidden')) openPhotoEditor('insert:' + it.id);
+        }
+        document.getElementById('file-insert-photo').value = '';
+      });
 
       window.addEventListener('resize', fitPreview);
-      syncDesignInputsToLayout(); syncVisibility(); fitPreview(); renderLogoGenerator(); renderAll();
+      syncDesignInputsToLayout(); syncVisibility(); fitPreview(); renderLogoGenerator(); renderInsertStudioUI(); renderAll();
     });
 
     /* ============================================================
-       FREE DRAG & FREE RESIZE ENGINE (ALL BLOCKS & ALL IMAGES)
+       FREE-SIZE INSERT STUDIO (ADD / MODIFY / DELETE / CLEAR / CLOSE)
+       ============================================================ */
+    function getActiveInserts() { return state.mode === 'congrats' ? state.cgInserts : state.evInserts; }
+    function findInsertById(id, mode = state.mode) {
+      const list = mode === 'congrats' ? state.cgInserts : state.evInserts;
+      return list.find(x => x.id === id) || null;
+    }
+    function getSelectedInsert() { return state.selectedInsertId ? findInsertById(state.selectedInsertId) : null; }
+
+    function addFreeInsert(type) {
+      const list = getActiveInserts();
+      const n = state.nextInsertSeq++;
+      const offset = (list.length % 6) * 16;
+      const baseZ = list.length ? Math.max(...list.map(i => i.z || 1)) + 1 : 1;
+      const id = 'ins-' + n;
+
+      let item = {
+        id, type, x: 170 + offset, y: 240 + offset, w: 240, h: 64, rot: 0, z: baseZ,
+        bgColor: '#0f2c59', bgOpacity: 88, bw: 0, bColor: '#ffffff', radius: 12
+      };
+      if (type === 'text') {
+        item = { ...item, text: 'Special Note / Guest Name', font: "'Anek Malayalam','Plus Jakarta Sans',sans-serif", fontSize: 22, weight: '800', align: 'center', txColor: '#ffffff', bgColor: '#0f2c59', bgOpacity: 75, radius: 10, w: 280, h: 64 };
+      } else if (type === 'badge') {
+        item = { ...item, text: '★ SPECIAL MENTION ★', font: "'Plus Jakarta Sans','Anek Malayalam',sans-serif", fontSize: 15, weight: '800', align: 'center', txColor: '#1f2937', bgColor: '#fbbf24', bgOpacity: 100, bw: 2, bColor: '#ffffff', radius: 999, w: 230, h: 42 };
+      } else if (type === 'photo') {
+        item = { ...item, src: DEFAULT_INSERT_PHOTO_URI, bgRemoved: null, edit: defaultEditObj(), fit: 'cover', softBlend: false, bgColor: '#ffffff', bgOpacity: 0, bw: 3, bColor: '#ffffff', radius: 14, w: 190, h: 190 };
+      } else if (type === 'shape') {
+        item = { ...item, shapeType: 'rect', bgColor: '#fbbf24', bgOpacity: 85, bw: 2, bColor: '#ffffff', radius: 14, w: 220, h: 90 };
+      } else if (type === 'sticker') {
+        item = { ...item, stickerKey: 'star', stickerColor: '#fbbf24', bgColor: '#000000', bgOpacity: 0, bw: 0, bColor: '#ffffff', radius: 0, w: 96, h: 96 };
+      }
+
+      list.push(item);
+      state.selectedInsertId = id;
+      state.selectedBox = 'free:' + id;
+      renderInsertStudioUI();
+      renderAll();
+    }
+
+    function addSameTypeInsert() {
+      const it = getSelectedInsert();
+      addFreeInsert(it ? it.type : 'text');
+    }
+
+    function quickAddFromBar() {
+      const it = getSelectedInsert();
+      if (it) { addFreeInsert(it.type); return; }
+      document.querySelectorAll('.insp-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === 'content'));
+      state.activeTab = 'content';
+      syncVisibility();
+      addFreeInsert('text');
+    }
+
+    function selectInsert(id) {
+      state.selectedInsertId = id;
+      state.selectedBox = id ? ('free:' + id) : null;
+      renderInsertStudioUI();
+      applyAllBoxEdits();
+      updateCanvasSelBar();
+    }
+
+    function closeModifyPanel() {
+      state.selectedInsertId = null;
+      if (state.selectedBox && state.selectedBox.startsWith('free:')) state.selectedBox = null;
+      renderInsertStudioUI();
+      applyAllBoxEdits();
+      updateCanvasSelBar();
+    }
+
+    function deleteInsertById(id) {
+      const list = getActiveInserts();
+      const idx = list.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      list.splice(idx, 1);
+      delete state.renderCache['insert-' + id];
+      if (state.selectedInsertId === id) {
+        state.selectedInsertId = null;
+        state.selectedBox = null;
+      }
+      renderInsertStudioUI();
+      renderAll();
+    }
+
+    function deleteSelectedInsert() { if (state.selectedInsertId) deleteInsertById(state.selectedInsertId); }
+
+    function duplicateInsertById(id) {
+      const list = getActiveInserts();
+      const orig = list.find(x => x.id === id);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'ins-' + (state.nextInsertSeq++);
+      copy.x = Math.min(580, (copy.x || 0) + 18);
+      copy.y = Math.min(800, (copy.y || 0) + 18);
+      copy.z = Math.max(...list.map(i => i.z || 1)) + 1;
+      list.push(copy);
+      state.selectedInsertId = copy.id;
+      state.selectedBox = 'free:' + copy.id;
+      renderInsertStudioUI();
+      renderAll();
+    }
+
+    function duplicateSelectedInsert() { if (state.selectedInsertId) duplicateInsertById(state.selectedInsertId); }
+
+    function moveInsertLayer(dir) {
+      const item = getSelectedInsert();
+      if (!item) return;
+      item.z = Math.max(1, (item.z || 1) + dir);
+      renderAll();
+    }
+
+    function clearAllInserts() {
+      const prefix = state.mode === 'congrats' ? 'cg-' : 'ev-';
+      if (state.mode === 'congrats') state.cgInserts = [];
+      else state.evInserts = [];
+      Object.keys(state.boxEdits).forEach(k => { if (k.startsWith(prefix) || k.startsWith('free:') || (state.mode === 'event' && k.startsWith('ev-p-'))) delete state.boxEdits[k]; });
+      Object.keys(state.hiddenBoxes).forEach(k => { if (k.startsWith(prefix)) delete state.hiddenBoxes[k]; });
+      state.selectedInsertId = null;
+      state.selectedBox = null;
+      state.renderCache = {};
+      renderInsertStudioUI();
+      renderAll();
+    }
+
+    function copyInsertsToOtherMode() {
+      const src = getActiveInserts();
+      if (!src.length) { alert('No inserted elements in this section to copy.'); return; }
+      const dest = state.mode === 'congrats' ? state.evInserts : state.cgInserts;
+      src.forEach(item => {
+        const clone = JSON.parse(JSON.stringify(item));
+        clone.id = 'ins-' + (state.nextInsertSeq++);
+        dest.push(clone);
+      });
+      alert(`Copied ${src.length} element(s) to ${state.mode === 'congrats' ? 'Event' : 'Congrats'} section!`);
+    }
+
+    function resetSelectedInsertPhoto() {
+      const it = getSelectedInsert();
+      if (!it || it.type !== 'photo') return;
+      it.src = DEFAULT_INSERT_PHOTO_URI; it.bgRemoved = null; it.edit = defaultEditObj();
+      delete state.renderCache['insert-' + it.id];
+      renderInsertStudioUI(); renderAll();
+    }
+
+    function initInsertModifyListeners() {
+      const bindMod = (elId, key, tp = 'str', extraFn = null) => {
+        const el = document.getElementById(elId);
+        const fn = () => {
+          const it = getSelectedInsert(); if (!it) return;
+          it[key] = tp === 'num' ? Number(el.value) : (tp === 'bool' ? el.checked : el.value);
+          if (extraFn) extraFn(it);
+          updateModifyLabels(it);
+          renderAll();
+          updateInsertRowTitle(it);
+        };
+        el.addEventListener('input', fn);
+        el.addEventListener('change', fn);
+      };
+
+      bindMod('mod-text', 'text', 'str');
+      bindMod('mod-font', 'font', 'str');
+      bindMod('mod-align', 'align', 'str');
+      bindMod('mod-weight', 'weight', 'str');
+      bindMod('mod-fsize', 'fontSize', 'num');
+      bindMod('mod-txcolor', 'txColor', 'str');
+      bindMod('mod-bgcolor', 'bgColor', 'str');
+      bindMod('mod-photo-fit', 'fit', 'str');
+      bindMod('mod-photo-blend', 'softBlend', 'bool', it => { delete state.renderCache['insert-' + it.id]; });
+      bindMod('mod-shape-type', 'shapeType', 'str', it => {
+        if (it.shapeType === 'line-h') { it.h = Math.min(it.h, 8); it.w = Math.max(it.w, 160); }
+        if (it.shapeType === 'line-v') { it.w = Math.min(it.w, 8); it.h = Math.max(it.h, 140); }
+        if (it.shapeType === 'circle') { const s = Math.max(it.w, it.h); it.w = s; it.h = s; }
+        syncGeometryInputs(it);
+      });
+      bindMod('mod-shape-bg', 'bgColor', 'str');
+      bindMod('mod-sticker-key', 'stickerKey', 'str');
+      bindMod('mod-sticker-color', 'stickerColor', 'str');
+      bindMod('mod-bgop', 'bgOpacity', 'num');
+      bindMod('mod-bw', 'bw', 'num');
+      bindMod('mod-bcolor', 'bColor', 'str');
+      bindMod('mod-rad', 'radius', 'num');
+      bindMod('mod-rot', 'rot', 'num');
+      bindMod('mod-x', 'x', 'num');
+      bindMod('mod-y', 'y', 'num');
+      bindMod('mod-w', 'w', 'num');
+      bindMod('mod-h', 'h', 'num');
+    }
+
+    function syncGeometryInputs(it) {
+      document.getElementById('mod-x').value = Math.round(it.x || 0);
+      document.getElementById('mod-y').value = Math.round(it.y || 0);
+      document.getElementById('mod-w').value = Math.round(it.w || 100);
+      document.getElementById('mod-h').value = Math.round(it.h || 60);
+      document.getElementById('mod-rot').value = Math.round(it.rot || 0);
+      document.getElementById('lbl-mod-rot').textContent = Math.round(it.rot || 0) + '°';
+    }
+
+    function updateModifyLabels(it) {
+      if (it.fontSize !== undefined) document.getElementById('lbl-mod-fsize').textContent = it.fontSize + 'px';
+      document.getElementById('lbl-mod-bgop').textContent = (it.bgOpacity ?? 100) + '%';
+      document.getElementById('lbl-mod-bw').textContent = (it.bw || 0) + 'px';
+      document.getElementById('lbl-mod-rad').textContent = (it.radius || 0) + 'px';
+      document.getElementById('lbl-mod-rot').textContent = Math.round(it.rot || 0) + '°';
+    }
+
+    function getInsertSummary(it) {
+      if (it.type === 'text') return { icon:'📝', name: (it.text || 'Text').split('\n')[0] || 'Text' };
+      if (it.type === 'badge') return { icon:'🏷', name: (it.text || 'Badge').split('\n')[0] || 'Badge' };
+      if (it.type === 'photo') return { icon:'🖼', name: it.bgRemoved ? 'Photo (Cutout)' : 'Free Photo' };
+      if (it.type === 'shape') return { icon:'⬜', name: `Shape (${it.shapeType || 'rect'})` };
+      return { icon:'⭐', name: `Sticker (${it.stickerKey || 'star'})` };
+    }
+
+    function updateInsertRowTitle(it) {
+      const row = document.querySelector(`.insert-row[data-ins-id="${it.id}"] .insert-row-lbl`);
+      if (row) row.textContent = getInsertSummary(it).name;
+    }
+
+    function renderInsertStudioUI() {
+      const modeName = state.mode === 'congrats' ? 'Congrats' : 'Event';
+      document.getElementById('insert-studio-title').textContent = `✨ Free-Size Insert Studio (${modeName})`;
+
+      const list = getActiveInserts();
+      document.getElementById('insert-count').textContent = list.length;
+      document.getElementById('insert-list-wrap').classList.toggle('hidden', list.length === 0);
+
+      const listEl = document.getElementById('insert-list');
+      listEl.innerHTML = list.map(it => {
+        const s = getInsertSummary(it);
+        const active = it.id === state.selectedInsertId ? 'active' : '';
+        return `
+          <div class="insert-row ${active}" data-ins-id="${it.id}" onclick="selectInsert('${it.id}')">
+            <div class="insert-row-main">
+              <span>${s.icon}</span>
+              <span class="insert-row-lbl">${escapeHTML(s.name)}</span>
+              <span class="insert-row-meta">${Math.round(it.w)}×${Math.round(it.h)}</span>
+            </div>
+            <div class="insert-row-acts">
+              <button type="button" class="tiny-act" onclick="event.stopPropagation(); selectInsert('${it.id}')" title="Modify">✎</button>
+              <button type="button" class="tiny-act" onclick="event.stopPropagation(); duplicateInsertById('${it.id}')" title="Duplicate">⧉</button>
+              <button type="button" class="tiny-act del" onclick="event.stopPropagation(); deleteInsertById('${it.id}')" title="Delete">🗑</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      const modBox = document.getElementById('insert-modify-box');
+      const it = getSelectedInsert();
+      if (!it) { modBox.classList.add('hidden'); return; }
+      modBox.classList.remove('hidden');
+
+      const s = getInsertSummary(it);
+      document.getElementById('mod-title').textContent = `✎ Modify ${s.icon} ${it.type.toUpperCase()}`;
+
+      const isText = it.type === 'text' || it.type === 'badge';
+      document.getElementById('mod-grp-text').classList.toggle('hidden', !isText);
+      document.getElementById('mod-grp-photo').classList.toggle('hidden', it.type !== 'photo');
+      document.getElementById('mod-grp-shape').classList.toggle('hidden', it.type !== 'shape');
+      document.getElementById('mod-grp-sticker').classList.toggle('hidden', it.type !== 'sticker');
+      document.getElementById('mod-grp-box').classList.toggle('hidden', it.type === 'shape' && (it.shapeType === 'line-h' || it.shapeType === 'line-v'));
+
+      if (isText) {
+        document.getElementById('mod-text').value = it.text || '';
+        document.getElementById('mod-font').value = it.font || "'Inter','Noto Sans Malayalam',sans-serif";
+        document.getElementById('mod-align').value = it.align || 'center';
+        document.getElementById('mod-weight').value = it.weight || '700';
+        document.getElementById('mod-fsize').value = it.fontSize || 20;
+        document.getElementById('mod-txcolor').value = it.txColor || '#ffffff';
+        document.getElementById('mod-bgcolor').value = it.bgColor || '#0f2c59';
+      } else if (it.type === 'photo') {
+        document.getElementById('mod-photo-fit').value = it.fit || 'cover';
+        document.getElementById('mod-photo-blend').checked = !!it.softBlend;
+      } else if (it.type === 'shape') {
+        document.getElementById('mod-shape-type').value = it.shapeType || 'rect';
+        document.getElementById('mod-shape-bg').value = it.bgColor || '#fbbf24';
+      } else if (it.type === 'sticker') {
+        document.getElementById('mod-sticker-key').value = it.stickerKey || 'star';
+        document.getElementById('mod-sticker-color').value = it.stickerColor || '#fbbf24';
+      }
+
+      document.getElementById('mod-bgop').value = it.bgOpacity ?? 100;
+      document.getElementById('mod-bw').value = it.bw ?? 0;
+      document.getElementById('mod-bcolor').value = it.bColor || '#ffffff';
+      document.getElementById('mod-rad').value = it.radius ?? 10;
+      syncGeometryInputs(it);
+      updateModifyLabels(it);
+    }
+
+    function renderFreeInsertsLayer(layerId, list) {
+      const layer = document.getElementById(layerId);
+      layer.innerHTML = '';
+
+      const sorted = [...list].sort((a, b) => (a.z || 1) - (b.z || 1));
+      sorted.forEach(it => {
+        const el = document.createElement('div');
+        el.className = 'free-item' + (state.selectedBox === 'free:' + it.id ? ' box-selected' : '');
+        el.dataset.drag = 'free:' + it.id;
+        el.dataset.freeId = it.id;
+        el.style.width = (it.w || 120) + 'px';
+        el.style.height = (it.h || 60) + 'px';
+        el.style.zIndex = 10 + (it.z || 1);
+        el.style.transform = `translate(${it.x || 0}px, ${it.y || 0}px) rotate(${it.rot || 0}deg)`;
+
+        const body = document.createElement('div');
+        body.className = 'free-item-body';
+
+        let rad = (it.radius ?? 10) + 'px';
+        if (it.type === 'shape') {
+          if (it.shapeType === 'pill' || it.shapeType === 'line-h' || it.shapeType === 'line-v') rad = '999px';
+          else if (it.shapeType === 'circle') rad = '50%';
+        }
+        if (it.type === 'photo' && it.softBlend) rad = '0px';
+
+        body.style.borderRadius = rad;
+        const alpha = (it.bgOpacity ?? 100) / 100;
+        body.style.background = alpha > 0 ? hexToRgba(it.bgColor || '#0f2c59', alpha) : 'transparent';
+        if ((it.bw || 0) > 0 && !(it.type === 'photo' && it.softBlend)) {
+          body.style.border = `${it.bw}px solid ${it.bColor || '#ffffff'}`;
+        }
+
+        if (it.type === 'text' || it.type === 'badge') {
+          const txt = document.createElement('div');
+          txt.className = 'free-item-text';
+          txt.style.padding = it.type === 'badge' ? '4px 12px' : '8px 12px';
+          txt.style.fontFamily = it.font || "'Inter','Noto Sans Malayalam',sans-serif";
+          txt.style.fontSize = (it.fontSize || 20) + 'px';
+          txt.style.fontWeight = it.weight || '700';
+          txt.style.color = it.txColor || '#ffffff';
+          txt.style.textAlign = it.align || 'center';
+          txt.style.justifyContent = it.align === 'left' ? 'flex-start' : (it.align === 'right' ? 'flex-end' : 'center');
+          txt.innerHTML = nl2br(it.text || '');
+          body.appendChild(txt);
+        } else if (it.type === 'photo') {
+          const img = document.createElement('img');
+          img.className = 'free-item-img';
+          img.id = 'free-img-' + it.id;
+          body.appendChild(img);
+          const src = it.bgRemoved || it.src || DEFAULT_INSERT_PHOTO_URI;
+          const ed = it.edit || defaultEditObj();
+          if (it.fit === 'contain' && !it.softBlend && ed.bright === 100 && ed.contrast === 100 && ed.sat === 100 && ed.warm === 0 && ed.rot === 0 && !ed.flipH) {
+            fitImageCover(img, src, it.w, it.h, (ed.zoom || 100) / 100, ed.posY || 0, ed.posX || 0, 'contain');
+          } else {
+            renderProcessedPhoto(img, src, it.w, it.h, !!it.softBlend, ed, 'insert-' + it.id);
+          }
+
+          ['dragenter','dragover'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.style.outline = '2px dashed #2563eb'; }));
+          ['dragleave','drop'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.style.outline = ''; }));
+          el.addEventListener('drop', e => {
+            const f = Array.from(e.dataTransfer.files || []).find(x => x.type.startsWith('image/'));
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { it.src = ev.target.result; it.bgRemoved = null; delete state.renderCache['insert-' + it.id]; selectInsert(it.id); renderAll(); };
+            r.readAsDataURL(f);
+          });
+        } else if (it.type === 'sticker') {
+          const rawSvg = STICKER_ICONS[it.stickerKey] || STICKER_ICONS.star;
+          body.innerHTML = rawSvg.replace(/TINT/g, it.stickerColor || '#fbbf24');
+          body.style.filter = 'drop-shadow(0 6px 12px rgba(0,0,0,0.35))';
+        }
+
+        el.appendChild(body);
+        appendResizeHandles(el);
+        layer.appendChild(el);
+      });
+    }
+
+    function appendResizeHandles(el) {
+      ['rs-br', 'rs-r', 'rs-b'].forEach(cls => {
+        if (!el.querySelector(':scope > .' + cls)) {
+          const h = document.createElement('span');
+          h.className = 'rs-handle ' + cls;
+          h.setAttribute('data-html2canvas-ignore', 'true');
+          el.appendChild(h);
+        }
+      });
+    }
+
+    /* ============================================================
+       DYNAMIC EVENT DETAIL CARDS (ADD / MODIFY / DELETE / CLEAR)
+       ============================================================ */
+    function renderEvDetailEditor() {
+      const wrap = document.getElementById('ev-details-editor');
+      wrap.innerHTML = state.evDetails.map((cell, idx) => `
+        <div class="ev-det-item">
+          <div class="ev-det-top">
+            <input type="text" value="${escapeHTML(cell.label)}" placeholder="Card Label" oninput="updateEvDetailCell(${idx}, 'label', this.value)" />
+            <button type="button" class="tiny-act del" onclick="deleteEvDetailCell(${idx})" title="Delete Card">🗑</button>
+          </div>
+          <textarea placeholder="Card Details" oninput="updateEvDetailCell(${idx}, 'val', this.value)">${escapeHTML(cell.val)}</textarea>
+        </div>
+      `).join('');
+    }
+    function updateEvDetailCell(idx, field, value) { if (state.evDetails[idx]) { state.evDetails[idx][field] = value; renderAll(); } }
+    function addEvDetailCell() { state.evDetails.push({ id:'ed-'+Date.now(), label:'New Info', val:'Enter details here' }); renderEvDetailEditor(); renderAll(); }
+    function deleteEvDetailCell(idx) { state.evDetails.splice(idx, 1); renderEvDetailEditor(); renderAll(); }
+    function clearEvDetailCells() { state.evDetails = []; renderEvDetailEditor(); renderAll(); }
+    function resetEvDetailCells() { state.evDetails = defaultEvDetails(); renderEvDetailEditor(); renderAll(); }
+
+    /* ============================================================
+       CANVAS SELECTION BAR & HIDING/RESTORING BUILT-IN BLOCKS
+       ============================================================ */
+    const BUILTIN_LABELS = {
+      'cg-school':'School Header', 'cg-event':'Event Banner', 'cg-head':'Headline',
+      'cg-details':'Achiever Details', 'cg-portrait':'Student Photo', 'cg-trophy':'Award Icon',
+      'ev-school':'School Header', 'ev-hero':'Event Hero', 'ev-campus':'Event Photos', 'ev-details':'Detail Cards'
+    };
+
+    function updateCanvasSelBar() {
+      const bar = document.getElementById('canvas-sel-bar');
+      const id = state.selectedBox;
+      if (!id || !document.getElementById('tog-drag-mode').checked) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+
+      const isFree = id.startsWith('free:');
+      const isEvPhoto = id.startsWith('ev-p-');
+      if (isFree) {
+        const it = findInsertById(id.slice(5));
+        document.getElementById('sel-bar-lbl').textContent = it ? getInsertSummary(it).name : 'Element';
+      } else if (isEvPhoto) {
+        document.getElementById('sel-bar-lbl').textContent = `Event Photo #${Number(id.slice(5)) + 1}`;
+      } else {
+        document.getElementById('sel-bar-lbl').textContent = BUILTIN_LABELS[id] || id;
+      }
+
+      document.getElementById('sel-bar-mod').classList.remove('hidden');
+      document.getElementById('sel-bar-up').classList.toggle('hidden', !isFree);
+      document.getElementById('sel-bar-dn').classList.toggle('hidden', !isFree);
+      document.getElementById('sel-bar-dup').classList.toggle('hidden', !isFree);
+      document.getElementById('sel-bar-rst').classList.toggle('hidden', isFree);
+      document.getElementById('sel-bar-del').textContent = isFree ? '🗑 Delete' : (isEvPhoto ? '🗑 Reset' : '🗑 Hide');
+    }
+
+    function switchInspectorTab(tabName) {
+      document.querySelectorAll('.insp-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === tabName));
+      state.activeTab = tabName;
+      syncVisibility();
+    }
+
+    function focusSelectedModify() {
+      const id = state.selectedBox;
+      if (!id) return;
+      if (id.startsWith('free:')) {
+        switchInspectorTab('content');
+        renderInsertStudioUI();
+        const box = document.getElementById('insert-modify-box');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      if (id.startsWith('ev-p-')) {
+        state.evActiveIdx = Number(id.slice(5)) || 0;
+        renderEvThumbs();
+        openPhotoEditor('event');
+        return;
+      }
+      const targetMap = {
+        'cg-school':['school','inp-school-main'], 'ev-school':['school','inp-school-main'],
+        'cg-event':['content','cg-event-title'], 'cg-head':['content','cg-headline'],
+        'cg-details':['content','cg-student-name'], 'cg-portrait':['content','cg-drop-zone'],
+        'cg-trophy':['layouts','cg-show-trophy'], 'ev-hero':['content','ev-main-title'],
+        'ev-campus':['content','ev-drop-zone'], 'ev-details':['content','ev-details-editor']
+      };
+      const [tab, elId] = targetMap[id] || ['content', null];
+      switchInspectorTab(tab);
+      if (elId) {
+        const el = document.getElementById(elId);
+        if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); if (el.focus) el.focus(); }
+      }
+    }
+
+    function resetSelectedBuiltIn() {
+      if (!state.selectedBox || state.selectedBox.startsWith('free:')) return;
+      delete state.boxEdits[state.selectedBox];
+      applyAllBoxEdits();
+      renderAll();
+    }
+
+    function deleteSelectedCanvasBox() {
+      const id = state.selectedBox;
+      if (!id) return;
+      if (id.startsWith('free:')) {
+        deleteInsertById(id.slice(5));
+      } else if (id.startsWith('ev-p-')) {
+        delete state.boxEdits[id];
+        state.selectedBox = null;
+        renderAll();
+      } else {
+        state.hiddenBoxes[id] = true;
+        state.selectedBox = null;
+        renderAll();
+      }
+    }
+
+    function deselectCanvasBox() {
+      state.selectedBox = null;
+      state.selectedInsertId = null;
+      renderInsertStudioUI();
+      applyAllBoxEdits();
+      updateCanvasSelBar();
+    }
+
+    function restoreHiddenBlocks() {
+      const prefix = state.mode === 'congrats' ? 'cg-' : 'ev-';
+      Object.keys(state.hiddenBoxes).forEach(k => { if (k.startsWith(prefix)) delete state.hiddenBoxes[k]; });
+      renderAll();
+    }
+
+    function updateRestoreButtons() {
+      const prefix = state.mode === 'congrats' ? 'cg-' : 'ev-';
+      const count = Object.keys(state.hiddenBoxes).filter(k => k.startsWith(prefix) && state.hiddenBoxes[k]).length;
+      ['btn-restore-hidden-ds', 'btn-restore-hidden-ins'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.classList.toggle('hidden', count === 0);
+        btn.textContent = `👁 Restore (${count})`;
+      });
+    }
+
+    /* ============================================================
+       FREE DRAG & 3-HANDLE FREE RESIZE ENGINE
        ============================================================ */
     function initDragAndResize() {
       const canvas = document.getElementById('poster-canvas');
-      let mode = null, boxId = '', activeEl = null, sx = 0, sy = 0, orig = null;
+      let mode = null, rsDir = 'br', boxId = '', activeEl = null, sx = 0, sy = 0, orig = null;
 
       canvas.addEventListener('pointerdown', e => {
         if (!document.getElementById('tog-drag-mode').checked) return;
 
-        // 1. Check if user grabbed the bottom-right resize handle
         const handle = e.target.closest('.rs-handle');
         if (handle) {
           const box = handle.closest('[data-drag]');
           if (!box) return;
           e.preventDefault(); e.stopPropagation();
-          mode = 'resize'; activeEl = box; boxId = box.dataset.drag;
+          mode = 'resize';
+          rsDir = handle.classList.contains('rs-r') ? 'r' : (handle.classList.contains('rs-b') ? 'b' : 'br');
+          activeEl = box; boxId = box.dataset.drag;
           state.selectedBox = boxId;
-          const cur = state.boxEdits[boxId] || { x:0, y:0, w:box.offsetWidth, h:box.offsetHeight };
-          if (!cur.w) cur.w = box.offsetWidth;
-          if (!cur.h) cur.h = box.offsetHeight;
-          orig = { ...cur }; sx = e.clientX; sy = e.clientY;
+          state.selectedInsertId = boxId.startsWith('free:') ? boxId.slice(5) : null;
+
+          if (boxId.startsWith('free:')) {
+            const it = findInsertById(boxId.slice(5));
+            orig = it ? { x: it.x || 0, y: it.y || 0, w: it.w || box.offsetWidth, h: it.h || box.offsetHeight } : { x:0, y:0, w:box.offsetWidth, h:box.offsetHeight };
+          } else {
+            const cur = state.boxEdits[boxId] || { x:0, y:0, w:box.offsetWidth, h:box.offsetHeight };
+            if (!cur.w) cur.w = box.offsetWidth;
+            if (!cur.h) cur.h = box.offsetHeight;
+            orig = { ...cur };
+          }
+          sx = e.clientX; sy = e.clientY;
           handle.setPointerCapture(e.pointerId);
-          applyAllBoxEdits();
+          applyAllBoxEdits(); renderInsertStudioUI(); updateCanvasSelBar();
           return;
         }
 
-        // 2. Check if user grabbed a draggable box (including individual event photos!)
         const box = e.target.closest('[data-drag]');
-        if (!box) {
-          state.selectedBox = null;
-          applyAllBoxEdits();
-          return;
-        }
+        if (!box) { deselectCanvasBox(); return; }
         e.preventDefault();
         mode = 'drag'; activeEl = box; boxId = box.dataset.drag;
         state.selectedBox = boxId;
-        const cur = state.boxEdits[boxId] || { x:0, y:0, w:null, h:null };
-        orig = { ...cur }; sx = e.clientX; sy = e.clientY;
+        state.selectedInsertId = boxId.startsWith('free:') ? boxId.slice(5) : null;
+
+        if (boxId.startsWith('free:')) {
+          const it = findInsertById(boxId.slice(5));
+          orig = it ? { x: it.x || 0, y: it.y || 0, w: it.w, h: it.h } : { x:0, y:0 };
+        } else {
+          const cur = state.boxEdits[boxId] || { x:0, y:0, w:null, h:null };
+          orig = { ...cur };
+        }
+        sx = e.clientX; sy = e.clientY;
         box.setPointerCapture(e.pointerId);
-        applyAllBoxEdits();
+        applyAllBoxEdits(); renderInsertStudioUI(); updateCanvasSelBar();
       });
 
       canvas.addEventListener('pointermove', e => {
         if (!mode || !activeEl) return;
         const dx = (e.clientX - sx) / state.previewScale;
         const dy = (e.clientY - sy) / state.previewScale;
+
+        if (boxId.startsWith('free:')) {
+          const it = findInsertById(boxId.slice(5));
+          if (!it) return;
+          if (mode === 'drag') {
+            it.x = Math.round(orig.x + dx);
+            it.y = Math.round(orig.y + dy);
+            activeEl.style.transform = `translate(${it.x}px, ${it.y}px) rotate(${it.rot || 0}deg)`;
+          } else if (mode === 'resize') {
+            const minW = (it.type === 'shape' && it.shapeType === 'line-v') ? 3 : 20;
+            const minH = (it.type === 'shape' && it.shapeType === 'line-h') ? 3 : 20;
+            if (rsDir === 'br' || rsDir === 'r') it.w = Math.max(minW, Math.round(orig.w + dx));
+            if (rsDir === 'br' || rsDir === 'b') it.h = Math.max(minH, Math.round(orig.h + dy));
+            activeEl.style.width = it.w + 'px';
+            activeEl.style.height = it.h + 'px';
+            if (it.type === 'photo') {
+              const img = document.getElementById('free-img-' + it.id);
+              const ed = it.edit || defaultEditObj();
+              if (img) renderProcessedPhoto(img, it.bgRemoved || it.src || DEFAULT_INSERT_PHOTO_URI, it.w, it.h, !!it.softBlend, ed, 'insert-' + it.id);
+            }
+          }
+          syncGeometryInputs(it);
+          return;
+        }
+
         if (mode === 'drag') {
           state.boxEdits[boxId] = { ...orig, x: Math.round(orig.x + dx), y: Math.round(orig.y + dy) };
           applySingleBoxEdit(activeEl, boxId);
         } else if (mode === 'resize') {
-          const nw = Math.max(48, Math.round(orig.w + dx));
-          const nh = Math.max(44, Math.round(orig.h + dy));
+          const nw = (rsDir === 'br' || rsDir === 'r') ? Math.max(36, Math.round(orig.w + dx)) : orig.w;
+          const nh = (rsDir === 'br' || rsDir === 'b') ? Math.max(32, Math.round(orig.h + dy)) : orig.h;
           state.boxEdits[boxId] = { ...orig, w: nw, h: nh };
           applySingleBoxEdit(activeEl, boxId);
           refitBoxMedia(boxId, nw, nh);
@@ -1098,6 +1810,7 @@ Ph: 0478 2564479</textarea></div>
 
       const end = () => {
         if (mode === 'resize' && activeEl) renderAll();
+        else if (mode && boxId.startsWith('free:')) renderInsertStudioUI();
         mode = null; activeEl = null;
       };
       canvas.addEventListener('pointerup', end);
@@ -1106,6 +1819,7 @@ Ph: 0478 2564479</textarea></div>
 
     function applySingleBoxEdit(el, id) {
       el.classList.toggle('box-selected', state.selectedBox === id);
+      if (id.startsWith('free:')) return;
       const ed = state.boxEdits[id];
       if (!ed) {
         el.style.width = ''; el.style.height = ''; el.style.justifySelf = ''; el.style.alignSelf = '';
@@ -1122,12 +1836,7 @@ Ph: 0478 2564479</textarea></div>
 
     function applyAllBoxEdits() {
       document.querySelectorAll('[data-drag]').forEach(el => {
-        if (!el.querySelector(':scope > .rs-handle')) {
-          const h = document.createElement('span');
-          h.className = 'rs-handle';
-          h.setAttribute('data-html2canvas-ignore', 'true');
-          el.appendChild(h);
-        }
+        appendResizeHandles(el);
         applySingleBoxEdit(el, el.dataset.drag);
       });
     }
@@ -1147,13 +1856,12 @@ Ph: 0478 2564479</textarea></div>
       }
     }
 
-    function resetDragPositions() { state.boxEdits = {}; state.selectedBox = null; applyAllBoxEdits(); renderAll(); }
+    function resetDragPositions() { state.boxEdits = {}; state.selectedBox = null; state.selectedInsertId = null; applyAllBoxEdits(); renderInsertStudioUI(); renderAll(); }
 
     /* ============================================================
-       DROP ZONES (STUDENT FILE DROP ON SIDEBAR & POSTER + EVENT MULTI DROP)
+       DROP ZONES & MULTIPLE EVENT PHOTOS
        ============================================================ */
     function initDropZones() {
-      // 1. Student Photo Drag & Drop (both Content Dropzone AND direct onto Student Portrait on Poster!)
       const setupSingleDrop = (el) => {
         ['dragenter','dragover'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add('dragover'); }));
         ['dragleave','drop'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('dragover'); }));
@@ -1168,7 +1876,6 @@ Ph: 0478 2564479</textarea></div>
       setupSingleDrop(document.getElementById('cg-drop-zone'));
       setupSingleDrop(document.getElementById('cg-portrait-box'));
 
-      // 2. Event Multiple Images Drag & Drop (Sidebar Dropzone + Poster Campus Box)
       const setupMultiDrop = (el) => {
         ['dragenter','dragover'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add('dragover'); }));
         ['dragleave','drop'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('dragover'); }));
@@ -1181,37 +1888,21 @@ Ph: 0478 2564479</textarea></div>
       setupMultiDrop(document.getElementById('ev-campus-box'));
 
       ['file-ev-multi','file-ev-multi-btn'].forEach(id => {
-        document.getElementById(id).addEventListener('change', e => {
-          addEventFiles(Array.from(e.target.files || [])); e.target.value = '';
-        });
+        document.getElementById(id).addEventListener('change', e => { addEventFiles(Array.from(e.target.files || [])); e.target.value = ''; });
       });
     }
 
-    function addEvPhotoObj(src) {
-      state.evPhotos.push({ src, bgRemoved: null, edit: defaultEditObj() });
-      state.evActiveIdx = state.evPhotos.length - 1;
-    }
-
-    function addEventFiles(files) {
-      files.forEach(f => {
-        const r = new FileReader();
-        r.onload = ev => { addEvPhotoObj(ev.target.result); renderEvThumbs(); renderAll(); };
-        r.readAsDataURL(f);
-      });
-    }
-
+    function addEvPhotoObj(src) { state.evPhotos.push({ src, bgRemoved: null, edit: defaultEditObj() }); state.evActiveIdx = state.evPhotos.length - 1; }
+    function addEventFiles(files) { files.forEach(f => { const r = new FileReader(); r.onload = ev => { addEvPhotoObj(ev.target.result); renderEvThumbs(); renderAll(); }; r.readAsDataURL(f); }); }
     function renderEvThumbs() {
       const strip = document.getElementById('ev-thumb-strip');
-      document.getElementById('ev-photos-status').textContent = state.evPhotos.length
-        ? `${state.evPhotos.length} photo(s) • #${state.evActiveIdx + 1} selected`
-        : 'Using School Campus (0 added)';
+      document.getElementById('ev-photos-status').textContent = state.evPhotos.length ? `${state.evPhotos.length} photo(s) • #${state.evActiveIdx + 1} selected` : 'Using School Campus (0 added)';
       strip.innerHTML = state.evPhotos.map((item, idx) => `
         <div class="thumb-item ${idx === state.evActiveIdx ? 'active' : ''}" draggable="true" data-idx="${idx}" onclick="selectEvPhoto(${idx})">
           <img src="${item.bgRemoved || item.src}" alt="Event ${idx + 1}" />
           <button type="button" class="thumb-del" onclick="event.stopPropagation(); removeEvPhoto(${idx})">✕</button>
         </div>
       `).join('');
-
       let dragSrc = null;
       strip.querySelectorAll('.thumb-item').forEach(item => {
         item.addEventListener('dragstart', () => { dragSrc = Number(item.dataset.idx); });
@@ -1221,56 +1912,57 @@ Ph: 0478 2564479</textarea></div>
           if (dragSrc === null || dragSrc === dest) return;
           const moved = state.evPhotos.splice(dragSrc, 1)[0];
           state.evPhotos.splice(dest, 0, moved);
-          state.evActiveIdx = dest;
-          renderEvThumbs(); renderAll();
+          state.evActiveIdx = dest; renderEvThumbs(); renderAll();
         });
       });
     }
-
     function selectEvPhoto(idx) { state.evActiveIdx = idx; renderEvThumbs(); }
     function removeEvPhoto(idx) { state.evPhotos.splice(idx, 1); state.evActiveIdx = Math.max(0, Math.min(state.evActiveIdx, state.evPhotos.length - 1)); renderEvThumbs(); renderAll(); }
     function clearEventPhotos() { state.evPhotos = []; state.evActiveIdx = 0; renderEvThumbs(); renderAll(); }
 
     /* ============================================================
-       PHOTO EDITOR (SUPPORTS BOTH STUDENT & EVENT PHOTOS)
+       PHOTO EDITOR & MODAL HELPERS
        ============================================================ */
     function getActivePhotoEditObj(target) {
-      if (target === 'event') {
-        if (!state.evPhotos.length) return state.photoEdit;
-        return state.evPhotos[state.evActiveIdx].edit;
+      if (target && target.startsWith('insert:')) {
+        const it = findInsertById(target.slice(7));
+        if (it) { if (!it.edit) it.edit = defaultEditObj(); return it.edit; }
       }
+      if (target === 'event') return state.evPhotos.length ? state.evPhotos[state.evActiveIdx].edit : state.photoEdit;
       return state.photoEdit;
     }
 
     function syncPeInputs(ed) {
-      document.getElementById('pe-posx').value = ed.posX;
-      document.getElementById('pe-posy').value = ed.posY;
-      document.getElementById('pe-zoom').value = ed.zoom;
-      document.getElementById('pe-rot').value = ed.rot;
-      document.getElementById('pe-bright').value = ed.bright;
-      document.getElementById('pe-contrast').value = ed.contrast;
-      document.getElementById('pe-sat').value = ed.sat;
-      document.getElementById('pe-warm').value = ed.warm;
-      document.getElementById('pe-shape').value = ed.shape;
-      document.getElementById('pe-glow').value = ed.glow;
-      document.getElementById('pe-bw').value = ed.bw;
+      ['posx','posy','zoom','rot','bright','contrast','sat','warm','shape','glow','bw'].forEach(k => {
+        const map = { posx:'posX', posy:'posY', zoom:'zoom', rot:'rot', bright:'bright', contrast:'contrast', sat:'sat', warm:'warm', shape:'shape', glow:'glow', bw:'bw' };
+        document.getElementById('pe-' + k).value = ed[map[k]];
+      });
     }
 
     function openPhotoEditor(target = 'student') {
-      if (target === 'event' && !state.evPhotos.length) {
-        alert('Please add at least one Event Photo first (drag & drop or Files/Camera/Link).');
-        return;
-      }
+      if (target === 'event' && !state.evPhotos.length) { alert('Please add at least one Event Photo first.'); return; }
+      if (target.startsWith('insert:') && !findInsertById(target.slice(7))) return;
       state.peTarget = target;
       document.getElementById('pe-modal-title').textContent = target === 'event'
-        ? `🎛 Event Photo #${state.evActiveIdx + 1} Editor`
-        : '🎛 Student Photo Editor (Live Preview)';
+        ? `🎛 Event Photo #${state.evActiveIdx + 1}`
+        : (target.startsWith('insert:') ? '🎛 Inserted Photo' : '🎛 Student Photo');
       syncPeInputs(getActivePhotoEditObj(target));
       updatePhotoEditorLabels();
       document.getElementById('photo-edit-modal').classList.remove('hidden');
       renderAll();
     }
     function closePhotoEditor() { document.getElementById('photo-edit-modal').classList.add('hidden'); }
+    function triggerAddOrReplaceForPe() {
+      if (state.peTarget.startsWith('insert:')) document.getElementById('file-insert-photo').click();
+      else if (state.peTarget === 'event') document.getElementById('file-ev-multi-btn').click();
+      else document.getElementById('file-cg-student').click();
+    }
+    function clearTargetPhotoFromModal(target, modalType) {
+      if (target.startsWith('insert:')) { resetSelectedInsertPhoto(); }
+      else if (target === 'event') { removeEvPhoto(state.evActiveIdx); }
+      else { resetStudentPhoto(); }
+      if (modalType === 'bgr') closeBgRemover(); else closePhotoEditor();
+    }
     function toggleFlipH() { const ed = getActivePhotoEditObj(state.peTarget); ed.flipH = !ed.flipH; renderAll(); }
     function rotateStep90() { const ed = getActivePhotoEditObj(state.peTarget); ed.rot = ((ed.rot + 90 + 180) % 360) - 180; document.getElementById('pe-rot').value = Math.max(-45, Math.min(45, ed.rot)); renderAll(); }
     function applyPhotoPreset(name) {
@@ -1285,7 +1977,8 @@ Ph: 0478 2564479</textarea></div>
     }
     function resetAllPhotoEdits() {
       const fresh = defaultEditObj();
-      if (state.peTarget === 'event' && state.evPhotos.length) state.evPhotos[state.evActiveIdx].edit = fresh;
+      if (state.peTarget.startsWith('insert:')) { const it = findInsertById(state.peTarget.slice(7)); if (it) it.edit = fresh; }
+      else if (state.peTarget === 'event' && state.evPhotos.length) state.evPhotos[state.evActiveIdx].edit = fresh;
       else { state.photoEdit = fresh; document.getElementById('cg-photo-zoom').value = 100; document.getElementById('cg-photo-posy').value = 0; }
       syncPeInputs(fresh); renderAll();
     }
@@ -1305,7 +1998,7 @@ Ph: 0478 2564479</textarea></div>
     }
 
     /* ============================================================
-       SMART BACKGROUND REMOVER (WORKS FOR BOTH STUDENT & EVENT PHOTOS)
+       SMART BACKGROUND REMOVER
        ============================================================ */
     const bgr = { tool:'wand', drawing:false, origData:null, undoStack:[], w:0, h:0 };
     function setBgrBg(m) { document.getElementById('bgr-stage').className = 'checkerboard' + (m === 'dark' ? ' bg-dark' : m === 'blue' ? ' bg-blue' : ''); }
@@ -1325,21 +2018,20 @@ Ph: 0478 2564479</textarea></div>
     }
 
     function openBgRemover(target = 'student') {
-      if (target === 'event' && !state.evPhotos.length) {
-        alert('Please add an Event Photo first before removing its background.');
-        return;
-      }
+      if (target === 'event' && !state.evPhotos.length) { alert('Please add an Event Photo first.'); return; }
       state.bgrTarget = target;
-      document.getElementById('bgr-modal-title').textContent = target === 'event'
-        ? `✂ Remove BG — Event Photo #${state.evActiveIdx + 1}`
-        : '✂ Smart Background Remover';
-
-      const src = target === 'event'
-        ? (state.evPhotos[state.evActiveIdx].bgRemoved || state.evPhotos[state.evActiveIdx].src)
-        : (state.bgRemovedPhoto || state.studentPhoto || DEFAULT_STUDENT_SVG_DATAURI);
-      const origSrc = target === 'event'
-        ? state.evPhotos[state.evActiveIdx].src
-        : (state.studentPhoto || DEFAULT_STUDENT_SVG_DATAURI);
+      let src, origSrc;
+      if (target.startsWith('insert:')) {
+        const it = findInsertById(target.slice(7)); if (!it) return;
+        document.getElementById('bgr-modal-title').textContent = '✂ Remove BG — Inserted Photo';
+        origSrc = it.src || DEFAULT_INSERT_PHOTO_URI; src = it.bgRemoved || origSrc;
+      } else if (target === 'event') {
+        document.getElementById('bgr-modal-title').textContent = `✂ Remove BG — Event #${state.evActiveIdx + 1}`;
+        origSrc = state.evPhotos[state.evActiveIdx].src; src = state.evPhotos[state.evActiveIdx].bgRemoved || origSrc;
+      } else {
+        document.getElementById('bgr-modal-title').textContent = '✂ Smart Background Remover';
+        origSrc = state.studentPhoto || DEFAULT_STUDENT_SVG_DATAURI; src = state.bgRemovedPhoto || origSrc;
+      }
 
       const cv = document.getElementById('bgr-canvas'), ctx = cv.getContext('2d');
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -1450,7 +2142,10 @@ Ph: 0478 2564479</textarea></div>
 
     function applyBgRemoval() {
       const out = document.getElementById('bgr-canvas').toDataURL('image/png');
-      if (state.bgrTarget === 'event' && state.evPhotos.length) {
+      if (state.bgrTarget.startsWith('insert:')) {
+        const it = findInsertById(state.bgrTarget.slice(7));
+        if (it) { it.bgRemoved = out; renderInsertStudioUI(); }
+      } else if (state.bgrTarget === 'event' && state.evPhotos.length) {
         state.evPhotos[state.evActiveIdx].bgRemoved = out;
         renderEvThumbs();
       } else {
@@ -1474,7 +2169,8 @@ Ph: 0478 2564479</textarea></div>
           video.srcObject = state.camStream; modal.classList.remove('hidden'); return;
         } catch (err) {}
       }
-      document.getElementById(target === 'event' ? 'file-ev-photo-cam' : 'file-cg-student-cam').click();
+      if (target.startsWith('insert:')) document.getElementById('file-insert-photo').click();
+      else document.getElementById(target === 'event' ? 'file-ev-photo-cam' : 'file-cg-student-cam').click();
     }
     function stopCameraStream() { if (state.camStream) { state.camStream.getTracks().forEach(t => t.stop()); state.camStream = null; } }
     function closeCameraModal() { stopCameraStream(); document.getElementById('camera-modal').classList.add('hidden'); }
@@ -1483,18 +2179,29 @@ Ph: 0478 2564479</textarea></div>
       const video = document.getElementById('cam-video'), w = video.videoWidth || 640, h = video.videoHeight || 480;
       const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(video, 0, 0, w, h);
       const url = c.toDataURL('image/jpeg', 0.94);
-      if (state.camTarget === 'event') { addEvPhotoObj(url); renderEvThumbs(); }
+      if (state.camTarget.startsWith('insert:')) {
+        const it = findInsertById(state.camTarget.slice(7));
+        if (it) { it.src = url; it.bgRemoved = null; delete state.renderCache['insert-' + it.id]; renderInsertStudioUI(); }
+      } else if (state.camTarget === 'event') { addEvPhotoObj(url); renderEvThumbs(); }
       else { state.studentPhoto = url; state.bgRemovedPhoto = null; state.renderCache = {}; document.getElementById('student-status').textContent = 'Camera photo'; }
       closeCameraModal(); renderAll();
     }
-    function toggleUrlDrawer(t) { document.getElementById(t === 'event' ? 'event-url-drawer' : 'student-url-drawer').classList.toggle('hidden'); }
+    function toggleUrlDrawer(t) {
+      const id = t === 'event' ? 'event-url-drawer' : (t === 'insert' ? 'insert-url-drawer' : 'student-url-drawer');
+      document.getElementById(id).classList.toggle('hidden');
+    }
     function loadFromUrl(t) {
-      const inp = document.getElementById(t === 'event' ? 'inp-event-url' : 'inp-student-url'), url = inp.value.trim();
+      const inpId = t === 'event' ? 'inp-event-url' : (t.startsWith('insert:') ? 'inp-insert-url' : 'inp-student-url');
+      const drawerId = t === 'event' ? 'event-url-drawer' : (t.startsWith('insert:') ? 'insert-url-drawer' : 'student-url-drawer');
+      const inp = document.getElementById(inpId), url = inp.value.trim();
       if (!url) return;
       const finish = finalUrl => {
-        if (t === 'event') { addEvPhotoObj(finalUrl); renderEvThumbs(); }
+        if (t.startsWith('insert:')) {
+          const it = findInsertById(t.slice(7));
+          if (it) { it.src = finalUrl; it.bgRemoved = null; delete state.renderCache['insert-' + it.id]; renderInsertStudioUI(); }
+        } else if (t === 'event') { addEvPhotoObj(finalUrl); renderEvThumbs(); }
         else { state.studentPhoto = finalUrl; state.bgRemovedPhoto = null; state.renderCache = {}; document.getElementById('student-status').textContent = 'Link loaded'; }
-        inp.value = ''; document.getElementById(t === 'event' ? 'event-url-drawer' : 'student-url-drawer').classList.add('hidden'); renderAll();
+        inp.value = ''; document.getElementById(drawerId).classList.add('hidden'); renderAll();
       };
       const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.naturalWidth || 600; c.height = img.naturalHeight || 600; c.getContext('2d').drawImage(img, 0, 0); finish(c.toDataURL('image/png')); } catch (e) { finish(url); } };
@@ -1502,7 +2209,7 @@ Ph: 0478 2564479</textarea></div>
     }
 
     /* ============================================================
-       DESIGN SYNC, UI BUILDERS & HIGH-RES PHOTO RENDERING
+       DESIGN SYNC, UI BUILDERS & HIGH-RES RENDERING
        ============================================================ */
     function syncDesignInputsToLayout() {
       const l = state.mode === 'congrats' ? (CG_LAYOUTS.find(x => x.id === state.cgLayout) || CG_LAYOUTS[0]) : (EV_LAYOUTS.find(x => x.id === state.evLayout) || EV_LAYOUTS[0]);
@@ -1512,7 +2219,7 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('ds-frame').value = 'none'; document.getElementById('ds-title-size').value = state.customDesign.titleSize;
       document.getElementById('ds-radius').value = 16;
     }
-    function resetDesignTools() { syncDesignInputsToLayout(); state.customDesign.awardSize = 82; document.getElementById('ds-award-size').value = 82; resetDragPositions(); }
+    function resetDesignTools() { syncDesignInputsToLayout(); state.customDesign.awardSize = 82; document.getElementById('ds-award-size').value = 82; state.hiddenBoxes = {}; resetDragPositions(); }
 
     function buildLogoPalettes() {
       const row = document.getElementById('lg-swatch-row');
@@ -1556,7 +2263,7 @@ Ph: 0478 2564479</textarea></div>
     }
 
     function setPreviewScale(s) { state.previewScale = s; document.documentElement.style.setProperty('--preview-scale', s); const p = Math.round(s*100); document.getElementById('preview-zoom').value = p; document.getElementById('preview-zoom-lbl').textContent = p + '%'; }
-    function fitPreview() { const w = window.innerWidth, h = window.innerHeight; const s = w <= 960 ? Math.min((w-24)/640, Math.max(185,h*0.35)/854, 0.56) : Math.min((w-432)/640, (h-135)/854, 0.88); setPreviewScale(Math.max(0.28, Number(s.toFixed(2)))); }
+    function fitPreview() { const w = window.innerWidth, h = window.innerHeight; const s = w <= 960 ? Math.min((w-24)/640, Math.max(185,h*0.33)/854, 0.56) : Math.min((w-432)/640, (h-155)/854, 0.88); setPreviewScale(Math.max(0.28, Number(s.toFixed(2)))); }
 
     function fitImageCover(imgEl, src, boxW, boxH, zoom = 1, offsetY = 0, offsetX = 0, fitMode = 'cover') {
       if (imgEl.dataset.lastSrc !== src) {
@@ -1579,11 +2286,12 @@ Ph: 0478 2564479</textarea></div>
       const key = `${cacheId}_${src.slice(0,50)}_${src.length}_${boxW}x${boxH}_${p.zoom}_${p.posX}_${p.posY}_${p.rot}_${p.flipH}_${p.bright}_${p.contrast}_${p.sat}_${p.warm}_${isBlended}_${fd}`;
       if (state.renderCache[cacheId] && state.renderCache[cacheId].key === key) {
         applyProcessedImg(imgEl, state.renderCache[cacheId].url);
-        if (cacheId === state.peTarget || (cacheId === 'ev-' + state.evActiveIdx && state.peTarget === 'event')) updatePhotoEditorLivePreview(state.renderCache[cacheId].url, isBlended, p);
+        if (isPeCacheMatch(cacheId)) updatePhotoEditorLivePreview(state.renderCache[cacheId].url, isBlended, p);
         return;
       }
       const tmp = new Image(); if (src.startsWith('http')) tmp.crossOrigin = 'anonymous';
       tmp.onload = () => {
+        if (!document.body.contains(imgEl)) return;
         try {
           const W = Math.min(1800, Math.max(1050, Math.round(boxW * 3.5))), H = Math.min(2200, Math.max(1250, Math.round(boxH * 3.5)));
           const sf = W / Math.max(100, boxW);
@@ -1605,59 +2313,42 @@ Ph: 0478 2564479</textarea></div>
             ctx.scale(1, H / W);
             const r = W / 2;
             const g = ctx.createRadialGradient(0, 0, r * fadeStart, 0, 0, r * 0.96);
-            g.addColorStop(0, 'rgba(0,0,0,1)');
-            g.addColorStop(0.50, 'rgba(0,0,0,0.94)');
-            g.addColorStop(0.78, 'rgba(0,0,0,0.45)');
-            g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.50, 'rgba(0,0,0,0.94)'); g.addColorStop(0.78, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
           }
 
           const out = c.toDataURL('image/png');
           state.renderCache[cacheId] = { key, url: out };
           applyProcessedImg(imgEl, out);
-          if (cacheId === state.peTarget || (cacheId === 'ev-' + state.evActiveIdx && state.peTarget === 'event')) {
-            updatePhotoEditorLivePreview(out, isBlended, p);
-          }
-        } catch (err) {
-          fitImageCover(imgEl, src, boxW, boxH, p.zoom / 100, p.posY, p.posX, 'cover');
-        }
+          if (isPeCacheMatch(cacheId)) updatePhotoEditorLivePreview(out, isBlended, p);
+        } catch (err) { fitImageCover(imgEl, src, boxW, boxH, p.zoom / 100, p.posY, p.posX, 'cover'); }
       };
       tmp.src = src;
     }
 
+    function isPeCacheMatch(cacheId) {
+      if (cacheId === state.peTarget) return true;
+      if (cacheId === 'ev-' + state.evActiveIdx && state.peTarget === 'event') return true;
+      if (state.peTarget.startsWith('insert:') && cacheId === 'insert-' + state.peTarget.slice(7)) return true;
+      return false;
+    }
+
     function applyProcessedImg(imgEl, url) {
-      imgEl.dataset.lastSrc = '';
-      imgEl.style.width = '100%';
-      imgEl.style.height = '100%';
-      imgEl.style.transform = 'translate(-50%, -50%)';
-      imgEl.src = url;
+      imgEl.dataset.lastSrc = ''; imgEl.style.width = '100%'; imgEl.style.height = '100%';
+      imgEl.style.transform = 'translate(-50%, -50%)'; imgEl.src = url;
     }
 
     function updatePhotoEditorLivePreview(url, isBlended, p) {
       const modal = document.getElementById('photo-edit-modal');
       if (modal.classList.contains('hidden')) return;
-      const box = document.getElementById('pe-preview-box');
-      const img = document.getElementById('pe-preview-img');
+      const box = document.getElementById('pe-preview-box'), img = document.getElementById('pe-preview-img');
       img.src = url;
-      box.style.borderRadius = isBlended ? '0' : (
-        p.shape === 'circle' ? '50%' :
-        p.shape === 'rounded' ? '18px' :
-        p.shape === 'square' ? '4px' : '75px 75px 12px 12px'
-      );
+      box.style.borderRadius = isBlended ? '0' : (p.shape === 'circle' ? '50%' : p.shape === 'rounded' ? '18px' : p.shape === 'square' ? '4px' : '75px 75px 12px 12px');
       box.style.border = isBlended ? 'none' : `${p.bw >= 0 ? p.bw : 3}px solid #fde047`;
-      box.style.boxShadow = p.glow === 'gold' ? '0 0 20px rgba(251,191,36,0.8)'
-        : p.glow === 'white' ? '0 0 20px rgba(255,255,255,0.85)'
-        : p.glow === 'none' ? 'none' : '0 8px 20px rgba(0,0,0,0.35)';
+      box.style.boxShadow = p.glow === 'gold' ? '0 0 20px rgba(251,191,36,0.8)' : p.glow === 'white' ? '0 0 20px rgba(255,255,255,0.85)' : p.glow === 'none' ? 'none' : '0 8px 20px rgba(0,0,0,0.35)';
     }
 
-    function hexToRgba(hex, a) {
-      const n = parseInt(hex.replace('#', ''), 16);
-      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
-    }
+    function hexToRgba(hex, a) { const n = parseInt(hex.replace('#', ''), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; }
 
     function buildSchoolHeaderHTML(bg, txColor, subColor, isLight, showLogo, showPhone) {
       const main = escapeHTML(document.getElementById('inp-school-main').value);
@@ -1667,75 +2358,36 @@ Ph: 0478 2564479</textarea></div>
       const logo = state.schoolLogo ? `<img src="${state.schoolLogo}" alt="Logo" />` : DEFAULT_SCHOOL_LOGO_SVG;
       const phoneBg = isLight ? 'rgba(15,44,89,0.08)' : 'rgba(255,255,255,0.14)';
       const border = isLight ? '1px solid rgba(15,44,89,0.15)' : '1px solid rgba(255,255,255,0.22)';
-
-      return `
-        <div class="school-header" style="background:${bg}; border:${border};">
-          ${showLogo ? `<div class="school-logo-box">${logo}</div>` : ''}
-          <div class="school-meta">
-            ${(showPhone && phone) ? `<div class="school-phone-row"><span class="school-phone-pill" style="background:${phoneBg}; color:${subColor};">📞 ${phone}</span></div>` : ''}
-            <div class="school-main" style="color:${txColor};">${main}</div>
-            <div class="school-sub" style="color:${subColor};">${sub}</div>
-            <div class="school-place" style="color:${txColor};">${place}</div>
-          </div>
-        </div>
-        <span class="rs-handle" data-html2canvas-ignore="true"></span>`;
+      return `<div class="school-header" style="background:${bg}; border:${border};">${showLogo ? `<div class="school-logo-box">${logo}</div>` : ''}<div class="school-meta">${(showPhone && phone) ? `<div class="school-phone-row"><span class="school-phone-pill" style="background:${phoneBg}; color:${subColor};">📞 ${phone}</span></div>` : ''}<div class="school-main" style="color:${txColor};">${main}</div><div class="school-sub" style="color:${subColor};">${sub}</div><div class="school-place" style="color:${txColor};">${place}</div></div></div>`;
     }
 
-    /* MULTIPLE EVENT PHOTOS COLLAGE (EACH PHOTO INDIVIDUALLY DRAGGABLE & RESIZABLE) */
     function renderEventPhotoGrid(boxEl, fallbackCampusSrc) {
       const hasEv = state.evPhotos.length > 0;
-      const list = hasEv ? state.evPhotos.slice(0, 4) : [{ src: fallbackCampusSrc, bgRemoved: null, edit: defaultEditObj() }];
+      const list = hasEv ? state.evPhotos : [{ src: fallbackCampusSrc, bgRemoved: null, edit: defaultEditObj() }];
       const count = list.length;
-
       boxEl.style.gridTemplateColumns = count === 1 ? '1fr' : (count === 3 ? '1fr 1fr 1fr' : '1fr 1fr');
-      boxEl.style.gridTemplateRows = count >= 4 ? '1fr 1fr' : '1fr';
+      boxEl.style.gridTemplateRows = count >= 3 ? `repeat(${Math.ceil(count / (count === 3 ? 3 : 2))}, 1fr)` : '1fr';
+      boxEl.innerHTML = list.map((item, i) => `<div class="ev-photo-cell" data-drag="ev-p-${i}"><div class="ev-photo-inner" id="ev-photo-inner-${i}"><img id="ev-grid-img-${i}" alt="Event ${i + 1}" /></div></div>`).join('');
 
-      boxEl.innerHTML = list.map((item, i) => `
-        <div class="ev-photo-cell" data-drag="ev-p-${i}">
-          <div class="ev-photo-inner" id="ev-photo-inner-${i}">
-            <img id="ev-grid-img-${i}" alt="Event ${i + 1}" />
-          </div>
-          <span class="rs-handle" data-html2canvas-ignore="true"></span>
-        </div>
-      `).join('');
-
-      const bw = boxEl.offsetWidth || 580;
-      const bh = boxEl.offsetHeight || 130;
-      const cols = count === 1 ? 1 : (count === 3 ? 3 : 2);
-      const rows = count >= 4 ? 2 : 1;
-
+      const bw = boxEl.offsetWidth || 580, bh = boxEl.offsetHeight || 130;
+      const cols = count === 1 ? 1 : (count === 3 ? 3 : 2), rows = Math.max(1, Math.ceil(count / cols));
       list.forEach((item, i) => {
         const cellEd = state.boxEdits[`ev-p-${i}`];
-        const cw = (cellEd && cellEd.w) ? cellEd.w : (bw / cols);
-        const ch = (cellEd && cellEd.h) ? cellEd.h : (bh / rows);
-        const imgEl = document.getElementById(`ev-grid-img-${i}`);
-        const inner = document.getElementById(`ev-photo-inner-${i}`);
-        const pe = item.edit || defaultEditObj();
-
-        // Apply individual Event Photo frame styling
-        if (pe.shape === 'circle') inner.style.borderRadius = '50%';
-        else if (pe.shape === 'arch') inner.style.borderRadius = '80px 80px 10px 10px';
-        else if (pe.shape === 'square') inner.style.borderRadius = '2px';
-        else if (pe.shape === 'none') { inner.style.borderRadius = '0'; inner.style.background = 'transparent'; }
-        else inner.style.borderRadius = '10px';
-
+        const cw = (cellEd && cellEd.w) ? cellEd.w : (bw / cols), ch = (cellEd && cellEd.h) ? cellEd.h : (bh / rows);
+        const imgEl = document.getElementById(`ev-grid-img-${i}`), inner = document.getElementById(`ev-photo-inner-${i}`), pe = item.edit || defaultEditObj();
+        inner.style.borderRadius = pe.shape === 'circle' ? '50%' : pe.shape === 'arch' ? '80px 80px 10px 10px' : pe.shape === 'square' ? '2px' : pe.shape === 'none' ? '0' : '10px';
+        if (pe.shape === 'none') inner.style.background = 'transparent';
         if (pe.bw >= 0) inner.style.border = `${pe.bw}px solid #ffffff`;
         if (pe.glow === 'gold') inner.style.boxShadow = '0 0 18px rgba(251,191,36,0.8)';
         else if (pe.glow === 'white') inner.style.boxShadow = '0 0 18px rgba(255,255,255,0.85)';
-
-        if (hasEv) {
-          const src = item.bgRemoved || item.src;
-          renderProcessedPhoto(imgEl, src, cw, ch, pe.shape === 'none', pe, 'ev-' + i);
-        } else {
-          fitImageCover(imgEl, fallbackCampusSrc, cw, ch, state.bgZoom / 100, 0, 0, state.bgFit);
-        }
+        if (hasEv) renderProcessedPhoto(imgEl, item.bgRemoved || item.src, cw, ch, pe.shape === 'none', pe, 'ev-' + i);
+        else fitImageCover(imgEl, fallbackCampusSrc, cw, ch, state.bgZoom / 100, 0, 0, state.bgFit);
       });
     }
 
     function renderAll() {
       updatePhotoEditorLabels();
-      const photoLbl = state.schoolPhoto ? 'Custom Saved' : 'Default Campus View';
-      document.getElementById('photo-status').textContent = photoLbl;
+      document.getElementById('photo-status').textContent = state.schoolPhoto ? 'Custom Saved' : 'Default Campus View';
       document.getElementById('logo-status').textContent = state.schoolLogo ? 'Custom Saved' : 'Built-in SVG';
       document.getElementById('ev-logo-status').textContent = (state.cgEventMedia || state.evEventMedia) ? 'Custom / Generated' : 'Default Emblem';
 
@@ -1750,47 +2402,30 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('lbl-ds-rad').textContent = ds.radius + 'px';
       document.getElementById('lbl-ds-awsize').textContent = ds.awardSize + 'px';
 
-      const bgPhoto = state.schoolPhoto || DEFAULT_SCHOOL_PHOTO_SVG_URI;
-      const veilAlpha = Math.max(0.05, 1 - (state.bgVis / 100));
-
-      const showEventLogo = document.getElementById('tog-event-logo').checked;
-      const showSchoolLogo = document.getElementById('tog-school-logo').checked;
-      const showSchoolHead = document.getElementById('tog-school-head').checked;
-      const showSchoolPhone = document.getElementById('tog-school-phone').checked;
+      const bgPhoto = state.schoolPhoto || DEFAULT_SCHOOL_PHOTO_SVG_URI, veilAlpha = Math.max(0.05, 1 - (state.bgVis / 100));
+      const showEventLogo = document.getElementById('tog-event-logo').checked, showSchoolLogo = document.getElementById('tog-school-logo').checked;
+      const showSchoolHead = document.getElementById('tog-school-head').checked, showSchoolPhone = document.getElementById('tog-school-phone').checked;
       const showEventHead = document.getElementById('tog-event-head').checked;
-      const logoSize = Number(document.getElementById('inp-logo-size').value);
-      const logoStyle = document.getElementById('ev-logo-style').value;
+      const logoSize = Number(document.getElementById('inp-logo-size').value), logoStyle = document.getElementById('ev-logo-style').value;
       document.getElementById('lbl-logo-size').textContent = logoSize + 'px';
 
-      const borderEl = document.getElementById('poster-outer-border');
-      const accCol = ds.active ? ds.accent : '#fbbf24';
-      if (ds.frame === 'gold') borderEl.style.border = '3px solid #fbbf24';
-      else if (ds.frame === 'double') borderEl.style.border = `6px double ${accCol}`;
-      else if (ds.frame === 'white') borderEl.style.border = '10px solid #ffffff';
-      else if (ds.frame === 'accent') borderEl.style.border = `5px solid ${accCol}`;
-      else borderEl.style.border = 'none';
+      const borderEl = document.getElementById('poster-outer-border'), accCol = ds.active ? ds.accent : '#fbbf24';
+      borderEl.style.border = ds.frame === 'gold' ? '3px solid #fbbf24' : ds.frame === 'double' ? `6px double ${accCol}` : ds.frame === 'white' ? '10px solid #ffffff' : ds.frame === 'accent' ? `5px solid ${accCol}` : 'none';
 
-      /* -------- 1. CONGRATULATION POSTER -------- */
+      /* 1. CONGRATULATION POSTER */
       const cgEl = document.getElementById('tpl-congrats');
       cgEl.setAttribute('data-layout', state.cgLayout);
       const lCg = CG_LAYOUTS.find(l => l.id === state.cgLayout) || CG_LAYOUTS[0];
-
       fitImageCover(document.getElementById('cg-bg-img'), bgPhoto, 640, 854, state.bgZoom / 100, state.bgPosY, state.bgPosX, state.bgFit);
-      const cgVeil = ds.active ? ds.veil : lCg.veil;
-      document.getElementById('cg-bg-overlay').style.background = hexToRgba(cgVeil, veilAlpha);
+      document.getElementById('cg-bg-overlay').style.background = hexToRgba(ds.active ? ds.veil : lCg.veil, veilAlpha);
 
       const cgSchoolSlot = document.getElementById('cg-school-slot');
-      cgSchoolSlot.classList.toggle('hidden', !showSchoolHead);
-      cgSchoolSlot.innerHTML = showSchoolHead
-        ? buildSchoolHeaderHTML(lCg.hdrBg, lCg.hdrTx, lCg.hdrSub, lCg.light, showSchoolLogo, showSchoolPhone)
-        : '';
+      cgSchoolSlot.classList.toggle('hidden', !showSchoolHead || !!state.hiddenBoxes['cg-school']);
+      cgSchoolSlot.innerHTML = showSchoolHead ? buildSchoolHeaderHTML(lCg.hdrBg, lCg.hdrTx, lCg.hdrSub, lCg.light, showSchoolLogo, showSchoolPhone) : '';
 
-      const cgTopEvent = document.getElementById('cg-top-event');
-      const cgEvLogoBox = document.getElementById('cg-ev-logo-box');
-      const cgEvHeadText = document.getElementById('cg-ev-head-text');
-      cgTopEvent.classList.toggle('hidden', !showEventLogo && !showEventHead);
-      cgEvLogoBox.classList.toggle('hidden', !showEventLogo);
-      cgEvHeadText.classList.toggle('hidden', !showEventHead);
+      const cgTopEvent = document.getElementById('cg-top-event'), cgEvLogoBox = document.getElementById('cg-ev-logo-box'), cgEvHeadText = document.getElementById('cg-ev-head-text');
+      cgTopEvent.classList.toggle('hidden', (!showEventLogo && !showEventHead) || !!state.hiddenBoxes['cg-event']);
+      cgEvLogoBox.classList.toggle('hidden', !showEventLogo); cgEvHeadText.classList.toggle('hidden', !showEventHead);
       cgEvLogoBox.className = 'cg-ev-logo' + (logoStyle === 'photo' ? ' photo-mode' : '') + (showEventLogo ? '' : ' hidden');
       cgEvLogoBox.style.width = (logoStyle === 'photo' ? Math.round(logoSize * 1.35) : logoSize) + 'px';
       cgEvLogoBox.style.height = logoSize + 'px';
@@ -1801,6 +2436,7 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('out-cg-event-title').textContent = document.getElementById('cg-event-title').value;
       document.getElementById('out-cg-event-meta').textContent = document.getElementById('cg-event-meta').value;
 
+      document.getElementById('cg-head-slot').classList.toggle('hidden', !!state.hiddenBoxes['cg-head']);
       const cgHl = document.getElementById('out-cg-headline');
       cgHl.innerHTML = nl2br(document.getElementById('cg-headline').value);
       cgHl.style.fontSize = ds.active ? ds.titleSize + 'px' : '';
@@ -1808,20 +2444,15 @@ Ph: 0478 2564479</textarea></div>
       cgHl.style.color = ds.active ? ds.accent : '';
 
       const detCard = document.getElementById('cg-details-card');
+      detCard.classList.toggle('hidden', !!state.hiddenBoxes['cg-details']);
       detCard.style.borderRadius = ds.active ? ds.radius + 'px' : '';
       if (ds.active && ds.cardStyle !== 'auto') {
-        detCard.style.background = ds.cardStyle === 'dark' ? 'rgba(15,23,42,0.82)'
-          : ds.cardStyle === 'light' ? 'rgba(255,255,255,0.90)' : 'transparent';
+        detCard.style.background = ds.cardStyle === 'dark' ? 'rgba(15,23,42,0.82)' : ds.cardStyle === 'light' ? 'rgba(255,255,255,0.90)' : 'transparent';
         detCard.style.color = ds.cardStyle === 'light' ? '#0f172a' : '#ffffff';
       } else { detCard.style.background = ''; detCard.style.color = ''; }
 
-      if (ds.active) {
-        cgEl.style.setProperty('--cg-accent', ds.accent);
-        cgEl.style.setProperty('--cg-pill-bg', ds.accent);
-      } else {
-        cgEl.style.removeProperty('--cg-accent');
-        cgEl.style.removeProperty('--cg-pill-bg');
-      }
+      if (ds.active) { cgEl.style.setProperty('--cg-accent', ds.accent); cgEl.style.setProperty('--cg-pill-bg', ds.accent); }
+      else { cgEl.style.removeProperty('--cg-accent'); cgEl.style.removeProperty('--cg-pill-bg'); }
 
       document.getElementById('out-cg-category').textContent = document.getElementById('cg-category').value;
       document.getElementById('out-cg-rank-num').textContent = document.getElementById('cg-rank-num').value;
@@ -1831,25 +2462,16 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('out-cg-student-name').innerHTML = nl2br(document.getElementById('cg-student-name').value);
       document.getElementById('out-cg-wish').textContent = document.getElementById('cg-wish').value;
 
-      const awardChoice = document.getElementById('cg-show-trophy').value;
-      const trophyEl = document.getElementById('cg-trophy-svg');
-      trophyEl.classList.toggle('hidden', awardChoice === '0');
+      const awardChoice = document.getElementById('cg-show-trophy').value, trophyEl = document.getElementById('cg-trophy-svg');
+      trophyEl.classList.toggle('hidden', awardChoice === '0' || !!state.hiddenBoxes['cg-trophy']);
       const awEd = state.boxEdits['cg-trophy'];
-      if (!awEd || !awEd.w) {
-        trophyEl.style.width = ds.awardSize + 'px';
-        trophyEl.style.height = Math.round(ds.awardSize * 1.09) + 'px';
-      }
-      if (awardChoice !== '0') {
-        trophyEl.innerHTML = (AWARD_ICONS[awardChoice] || AWARD_ICONS.trophy) + '<span class="rs-handle" data-html2canvas-ignore="true"></span>';
-      }
+      if (!awEd || !awEd.w) { trophyEl.style.width = ds.awardSize + 'px'; trophyEl.style.height = Math.round(ds.awardSize * 1.09) + 'px'; }
+      if (awardChoice !== '0') trophyEl.innerHTML = (AWARD_ICONS[awardChoice] || AWARD_ICONS.trophy);
 
       const pBox = document.getElementById('cg-portrait-box');
-      const pInner = pBox.querySelector('.cg-portrait-inner');
-      const pe = state.photoEdit;
-      const isBlended = ['cg-5','cg-13','cg-17','cg-20','cg-24'].includes(state.cgLayout)
-        || document.getElementById('cg-soft-blend').checked
-        || pe.shape === 'none';
-
+      pBox.classList.toggle('hidden', !!state.hiddenBoxes['cg-portrait']);
+      const pInner = pBox.querySelector('.cg-portrait-inner'), pe = state.photoEdit;
+      const isBlended = ['cg-5','cg-13','cg-17','cg-20','cg-24'].includes(state.cgLayout) || document.getElementById('cg-soft-blend').checked || pe.shape === 'none';
       pBox.classList.toggle('blended-edges', isBlended);
       pInner.style.borderRadius = ''; pInner.style.borderWidth = ''; pInner.style.boxShadow = '';
       if (!isBlended) {
@@ -1862,27 +2484,20 @@ Ph: 0478 2564479</textarea></div>
         else if (pe.glow === 'white') pInner.style.boxShadow = '0 0 28px rgba(255,255,255,0.85)';
         else if (pe.glow === 'none') pInner.style.boxShadow = 'none';
       }
-
       const boxEd = state.boxEdits['cg-portrait'];
-      const pW = (boxEd && boxEd.w) ? boxEd.w : (pBox.offsetWidth || 280);
-      const pH = (boxEd && boxEd.h) ? boxEd.h : (pBox.offsetHeight || 340);
-      const stSrc = state.bgRemovedPhoto || state.studentPhoto || DEFAULT_STUDENT_SVG_DATAURI;
-      renderProcessedPhoto(document.getElementById('out-cg-student-img'), stSrc, pW, pH, isBlended, pe, 'student');
+      renderProcessedPhoto(document.getElementById('out-cg-student-img'), state.bgRemovedPhoto || state.studentPhoto || DEFAULT_STUDENT_SVG_DATAURI, (boxEd && boxEd.w) ? boxEd.w : (pBox.offsetWidth || 280), (boxEd && boxEd.h) ? boxEd.h : (pBox.offsetHeight || 340), isBlended, pe, 'student');
+      renderFreeInsertsLayer('cg-free-layer', state.cgInserts);
 
-      /* -------- 2. EVENT POSTER -------- */
+      /* 2. EVENT POSTER */
       const evEl = document.getElementById('tpl-event');
       evEl.setAttribute('data-layout', state.evLayout);
       const lEv = EV_LAYOUTS.find(l => l.id === state.evLayout) || EV_LAYOUTS[0];
-
       fitImageCover(document.getElementById('ev-bg-img'), bgPhoto, 640, 854, state.bgZoom / 100, state.bgPosY, state.bgPosX, state.bgFit);
-      const evVeil = ds.active ? ds.veil : lEv.veil;
-      document.getElementById('ev-bg-overlay').style.background = hexToRgba(evVeil, veilAlpha);
+      document.getElementById('ev-bg-overlay').style.background = hexToRgba(ds.active ? ds.veil : lEv.veil, veilAlpha);
 
       const evSchoolSlot = document.getElementById('ev-school-slot');
-      evSchoolSlot.classList.toggle('hidden', !showSchoolHead);
-      evSchoolSlot.innerHTML = showSchoolHead
-        ? buildSchoolHeaderHTML(lEv.hdrBg, lEv.hdrTx, lEv.hdrSub, lEv.light, showSchoolLogo, showSchoolPhone)
-        : '';
+      evSchoolSlot.classList.toggle('hidden', !showSchoolHead || !!state.hiddenBoxes['ev-school']);
+      evSchoolSlot.innerHTML = showSchoolHead ? buildSchoolHeaderHTML(lEv.hdrBg, lEv.hdrTx, lEv.hdrSub, lEv.light, showSchoolLogo, showSchoolPhone) : '';
 
       const evLogoBox = document.getElementById('ev-logo-box');
       evLogoBox.className = 'ev-logo-slot' + (logoStyle === 'photo' ? ' photo-mode' : '') + (showEventLogo ? '' : ' hidden');
@@ -1899,11 +2514,12 @@ Ph: 0478 2564479</textarea></div>
       evTitleEl.style.fontFamily = (ds.active && ds.font !== 'auto') ? ds.font : '';
 
       const evHero = document.getElementById('ev-hero-card'), evDet = document.getElementById('ev-details-card');
+      evHero.classList.toggle('hidden', !!state.hiddenBoxes['ev-hero']);
+      evDet.classList.toggle('hidden', !!state.hiddenBoxes['ev-details'] || state.evDetails.length === 0);
       [evHero, evDet].forEach(c => {
         c.style.borderRadius = ds.active ? ds.radius + 'px' : '';
-        if (ds.active && ds.cardStyle !== 'auto') {
-          c.style.background = ds.cardStyle === 'dark' ? 'rgba(15,23,42,0.84)' : ds.cardStyle === 'light' ? 'rgba(255,255,255,0.92)' : 'transparent';
-        } else c.style.background = '';
+        if (ds.active && ds.cardStyle !== 'auto') c.style.background = ds.cardStyle === 'dark' ? 'rgba(15,23,42,0.84)' : ds.cardStyle === 'light' ? 'rgba(255,255,255,0.92)' : 'transparent';
+        else c.style.background = '';
       });
       if (ds.active) { evEl.style.setProperty('--ev-accent', ds.accent); evEl.style.setProperty('--ev-pill-bg', ds.accent); }
       else { evEl.style.removeProperty('--ev-accent'); evEl.style.removeProperty('--ev-pill-bg'); }
@@ -1911,14 +2527,16 @@ Ph: 0478 2564479</textarea></div>
       document.getElementById('out-ev-sub-title').textContent = document.getElementById('ev-sub-title').value;
       document.getElementById('out-ev-desc').innerHTML = nl2br(document.getElementById('ev-desc').value);
 
-      renderEventPhotoGrid(document.getElementById('ev-campus-box'), bgPhoto);
+      const evCampusBox = document.getElementById('ev-campus-box');
+      evCampusBox.classList.toggle('hidden', !!state.hiddenBoxes['ev-campus']);
+      renderEventPhotoGrid(evCampusBox, bgPhoto);
 
-      ['date','loc','rsvp','high'].forEach(k => {
-        document.getElementById(`out-ev-${k}-label`).textContent = document.getElementById(`ev-${k}-label`).value;
-        document.getElementById(`out-ev-${k}-val`).textContent = document.getElementById(`ev-${k}-val`).value;
-      });
+      evDet.innerHTML = state.evDetails.map(cell => `<div class="ev-cell"><div class="ev-cell-lbl">${escapeHTML(cell.label)}</div><div class="ev-cell-val">${escapeHTML(cell.val)}</div></div>`).join('');
+      renderFreeInsertsLayer('ev-free-layer', state.evInserts);
 
       applyAllBoxEdits();
+      updateCanvasSelBar();
+      updateRestoreButtons();
     }
 
     function escapeHTML(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
