@@ -102,7 +102,7 @@
     .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .icon-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .icon-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .icon-btn.accent-soft { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .icon-btn.accent-soft, .icon-btn.active-orient { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
     .icon-btn.accent-soft:hover:not(:disabled) { background: #dbeafe; }
     .icon-btn.save-btn { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     .icon-btn.save-btn:hover:not(:disabled) { background: #d1fae5; }
@@ -114,7 +114,12 @@
     .icon-btn.round { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
     .icon-btn.sq { width: 34px; height: 34px; padding: 0; }
 
-    /* DESKTOP & LANDSCAPE STUDIO SHELL */
+    /* Hide Change Orientation button only on large non-touch desktop monitors */
+    @media (min-width: 1200px) and (pointer: fine) {
+      #btn-toggle-orientation { display: none; }
+    }
+
+    /* DESKTOP & LANDSCAPE STUDIO SHELL (DEFAULT) */
     .studio {
       flex: 1;
       min-height: 0;
@@ -282,12 +287,7 @@
       flex-direction: column;
       gap: 7px;
     }
-    .logo-src-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
+    .logo-src-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .logo-src-title { font-size: 0.73rem; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 5px; }
     .logo-src-icons { display: flex; align-items: center; gap: 5px; }
 
@@ -478,73 +478,21 @@
       font-size: 0.64rem; font-weight: 800;
       background: rgba(255,255,255,0.92); color: #0f172a;
     }
-    .saved-card-meta {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
+    .saved-card-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .saved-card-title { font-size: 0.82rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .saved-card-date { font-size: 0.69rem; font-weight: 600; color: var(--text-muted); }
-    .saved-card-actions {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 6px;
-      padding: 0 12px 12px;
-    }
+    .saved-card-actions { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; padding: 0 12px 12px; }
     .saved-empty {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
+      text-align: center; padding: 48px 20px; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
 
     /* CUSTOM INSERTED MODULES */
-    .custom-mod-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 18;
-      pointer-events: none;
-    }
-    .custom-mod {
-      position: absolute;
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 36px;
-      min-height: 28px;
-    }
-    .custom-mod-inner {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-    }
-    .custom-mod-inner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      display: block;
-    }
-    .custom-mod-text {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      white-space: pre-line;
-      word-break: break-word;
-      line-height: 1.22;
-    }
+    .custom-mod-layer { position: absolute; inset: 0; z-index: 18; pointer-events: none; }
+    .custom-mod { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: center; min-width: 36px; min-height: 28px; }
+    .custom-mod-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .custom-mod-inner img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+    .custom-mod-text { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; white-space: pre-line; word-break: break-word; line-height: 1.22; }
     .edit-handle {
       display: none; position: absolute; left: -9px; top: -9px;
       width: 22px; height: 22px; border-radius: 50%; background: #0f2c59; color: #fff;
@@ -560,25 +508,12 @@
       letter-spacing: 0.06em; color: var(--accent); margin-top: 6px;
       display: flex; align-items: center; gap: 6px;
     }
-    .ins-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
+    .ins-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .ins-item-btn {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 9px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      font-family: inherit;
-      text-align: center;
-      transition: 0.14s;
+      border: 1px solid var(--border); background: #f8fafc; border-radius: 10px;
+      padding: 9px 6px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; cursor: pointer; font-family: inherit;
+      text-align: center; transition: 0.14s;
     }
     .ins-item-btn:hover { background: #eff6ff; border-color: #93c5fd; }
     .ins-item-btn:active { transform: scale(0.96); }
@@ -889,195 +824,208 @@
     .pe-preview-box { width: 146px; height: 176px; position: relative; overflow: hidden; border: 3px solid #fde047; border-radius: 75px 75px 12px 12px; }
     .pe-preview-box img { width: 100%; height: 100%; display: block; image-rendering: high-quality; }
 
-    /* MOBILE & TABLET LANDSCAPE = DESKTOP STUDIO LAYOUT */
-    @media (orientation: landscape) and (max-width: 1023px) {
-      :root { --topbar-h: 44px; }
-      .studio {
-        display: grid;
-        grid-template-columns: clamp(295px, 41vw, 392px) 1fr;
-      }
-      .brand-title { display: none; }
-      .seg-btn { padding: 5px 8px; font-size: 0.7rem; }
-      .icon-btn { height: 31px; padding: 0 7px; font-size: 0.69rem; }
-      .icon-btn.round, .icon-btn.sq { width: 31px; height: 31px; }
-      .stage-panel { padding: 6px 10px; gap: 5px; }
-      .floating-bar { padding: 4px 8px; gap: 5px; }
-      .insp-tab { padding: 7px 3px; font-size: 0.68rem; }
-      .insp-tab svg { width: 15px; height: 15px; }
-      .insp-body { padding: 9px 10px 20px; gap: 8px; }
-      .layout-grid { grid-template-columns: repeat(3, 1fr); }
+    /* ============================================================
+       COMPACT LANDSCAPE / FORCED DESKTOP-LIKE MODE ON MOBILE & TABLET
+       ============================================================ */
+    body.is-landscape-compact { --topbar-h: 44px; }
+    body.is-landscape-compact .studio {
+      display: grid;
+      grid-template-columns: clamp(270px, 41vw, 392px) 1fr;
     }
+    body.is-landscape-compact .brand-title { display: none; }
+    body.is-landscape-compact .seg-btn { padding: 5px 8px; font-size: 0.7rem; }
+    body.is-landscape-compact .icon-btn { height: 31px; padding: 0 7px; font-size: 0.69rem; }
+    body.is-landscape-compact .icon-btn.round,
+    body.is-landscape-compact .icon-btn.sq { width: 31px; height: 31px; }
+    body.is-landscape-compact .stage-panel { padding: 6px 10px; gap: 5px; }
+    body.is-landscape-compact .floating-bar { padding: 4px 8px; gap: 5px; }
+    body.is-landscape-compact .insp-tab { padding: 7px 3px; font-size: 0.68rem; }
+    body.is-landscape-compact .insp-tab svg { width: 15px; height: 15px; }
+    body.is-landscape-compact .insp-body { padding: 9px 10px 20px; gap: 8px; }
+    body.is-landscape-compact .layout-grid { grid-template-columns: repeat(3, 1fr); }
+
+    /* When user forces Desktop/Landscape UI while holding a narrow portrait phone */
+    body.is-forced-narrow-land .studio {
+      grid-template-columns: clamp(190px, 49vw, 340px) 1fr;
+    }
+    body.is-forced-narrow-land .layout-grid { grid-template-columns: repeat(2, 1fr); }
+    body.is-forced-narrow-land .row-3 { grid-template-columns: 1fr 1fr; }
+    body.is-forced-narrow-land .photo-source-grid { grid-template-columns: 1fr 1fr; }
+    body.is-forced-narrow-land .logo-maker-top { grid-template-columns: 1fr; }
+    body.is-forced-narrow-land .logo-studio-preview { margin: 0 auto; }
+    body.is-forced-narrow-land .top-actions .hide-mob-top,
+    body.is-forced-narrow-land .icon-btn .btn-lbl { display: none; }
+    body.is-forced-narrow-land .icon-btn.primary .btn-lbl { display: inline; }
 
     @media (orientation: landscape) and (max-height: 460px) {
       .zoom-ctrl .zoom-lbl-hide, .zoom-ctrl input[type="range"] { display: none; }
       .bar-sep { display: none; }
     }
 
-    /* MOBILE & TABLET PORTRAIT = MOBILE-FIRST UI & UX */
-    @media (orientation: portrait) and (max-width: 1023px) {
-      :root {
-        --topbar-h: 52px;
-        --sheet-h: 39dvh;
-      }
+    /* ============================================================
+       PORTRAIT MOBILE & TABLET = MOBILE-FIRST BOTTOM-SHEET UI & UX
+       ============================================================ */
+    body.is-portrait-ui {
+      --topbar-h: 52px;
+      --sheet-h: 39dvh;
+    }
+    body.is-portrait-ui .topbar { padding: 0 8px; gap: 5px; }
+    body.is-portrait-ui .brand-title { display: none; }
+    body.is-portrait-ui .brand-logo { width: 30px; height: 30px; }
+    body.is-portrait-ui .seg-btn { padding: 6px 7px; font-size: 0.7rem; }
+    body.is-portrait-ui .top-actions { gap: 4px; }
+    body.is-portrait-ui .top-actions .hide-mob-top { display: none; }
+    body.is-portrait-ui .icon-btn { height: 35px; min-width: 35px; padding: 0 8px; border-radius: 10px; }
+    body.is-portrait-ui .icon-btn.sq { width: 35px; height: 35px; }
+    body.is-portrait-ui .icon-btn .btn-lbl { display: none; }
+    body.is-portrait-ui .icon-btn.primary .btn-lbl { display: inline; font-size: 0.72rem; }
 
-      .topbar { padding: 0 8px; gap: 5px; }
-      .brand-title { display: none; }
-      .brand-logo { width: 30px; height: 30px; }
-      .seg-btn { padding: 6px 7px; font-size: 0.7rem; }
-      .top-actions { gap: 4px; }
-      .top-actions .hide-mob-top { display: none; }
-      .icon-btn { height: 35px; min-width: 35px; padding: 0 8px; border-radius: 10px; }
-      .icon-btn.sq { width: 35px; height: 35px; }
-      .icon-btn .btn-lbl { display: none; }
-      .icon-btn.primary .btn-lbl { display: inline; font-size: 0.72rem; }
-
-      .studio {
-        display: flex;
-        flex-direction: column;
-        height: calc(100dvh - var(--topbar-h));
-      }
-
-      .stage-panel {
-        order: 1;
-        flex: 1 1 auto;
-        min-height: 130px;
-        padding: 8px 8px 6px;
-        gap: 6px;
-      }
-
-      .floating-bar {
-        padding: 5px 8px;
-        gap: 6px;
-        box-shadow: 0 2px 10px rgba(15,23,42,0.08);
-      }
-      .floating-bar .icon-btn.round { width: 34px; height: 34px; }
-      .bar-sep { display: none; }
-      .zoom-ctrl input[type="range"],
-      .zoom-ctrl #preview-zoom-lbl { display: none; }
-      .zoom-ctrl .mini-pill { min-height: 32px; padding: 0 10px; font-size: 0.78rem; }
-
-      .inspector {
-        order: 2;
-        flex: 0 0 auto;
-        width: 100%;
-        height: auto;
-        border-right: none;
-        border-top: 1px solid #cbd5e1;
-        border-radius: 18px 18px 0 0;
-        background: #f8fafc;
-        box-shadow: 0 -8px 28px rgba(15,23,42,0.12);
-        z-index: 35;
-      }
-
-      .sheet-bar {
-        order: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 14px 14px 6px;
-        background: #ffffff;
-        border-bottom: 1px solid #f1f5f9;
-        border-radius: 18px 18px 0 0;
-        cursor: pointer;
-        touch-action: none;
-        flex-shrink: 0;
-        position: relative;
-      }
-      .sheet-grip {
-        position: absolute; left: 50%; transform: translateX(-50%);
-        top: 6px; width: 38px; height: 4px; border-radius: 99px; background: #cbd5e1;
-      }
-      .sheet-title {
-        font-size: 0.78rem; font-weight: 800; color: var(--accent);
-        display: flex; align-items: center; gap: 6px;
-      }
-      .sheet-controls { display: flex; align-items: center; gap: 6px; }
-      .sheet-ctrl-btn {
-        border: 1px solid var(--border); background: #f8fafc; color: #334155;
-        height: 28px; padding: 0 10px; border-radius: 999px;
-        font-family: inherit; font-size: 0.69rem; font-weight: 700; cursor: pointer;
-        display: inline-flex; align-items: center; gap: 3px;
-      }
-      .sheet-ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-      .insp-body {
-        order: 2;
-        flex: 0 0 auto;
-        height: var(--sheet-h);
-        padding: 10px 12px 22px;
-        gap: 10px;
-        transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s ease;
-      }
-
-      .inspector.sheet-collapsed .insp-body {
-        height: 0 !important;
-        padding-top: 0;
-        padding-bottom: 0;
-        overflow: hidden;
-      }
-      .inspector.sheet-expanded .insp-body {
-        height: 64dvh;
-      }
-
-      .insp-tabs {
-        order: 3;
-        border-bottom: none;
-        border-top: 1px solid var(--border);
-        padding: 4px 6px calc(4px + var(--safe-b));
-        background: #ffffff;
-        box-shadow: 0 -2px 10px rgba(15,23,42,0.04);
-      }
-      .insp-tab {
-        border-bottom: none;
-        border-radius: 10px;
-        padding: 6px 4px;
-        font-size: 0.69rem;
-        gap: 3px;
-      }
-      .insp-tab svg { width: 19px; height: 19px; }
-      .insp-tab.active { background: var(--accent-soft); color: var(--accent); border-bottom: none; }
-
-      .field input[type="text"],
-      .field input[type="url"],
-      .field textarea,
-      .field select {
-        font-size: 16px;
-        padding: 9px 11px;
-        min-height: 42px;
-        border-radius: 10px;
-      }
-      .field input[type="color"] { height: 40px; }
-      .field input[type="range"] { height: 28px; }
-      .mini-pill { min-height: 38px; padding: 7px 11px; font-size: 0.74rem; border-radius: 9px; }
-      .mini-pill.icon-only { width: 38px; min-width: 38px; }
-      .drop-zone { padding: 14px 10px; font-size: 0.78rem; }
-      .thumb-item { width: 62px; height: 62px; }
-      .thumb-del { width: 22px; height: 22px; font-size: 12px; }
-      .pal-dot { width: 28px; height: 28px; }
-
-      .saved-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-
-      .modal-backdrop { padding: 0; align-items: flex-end; }
-      .modal-card {
-        border-radius: 20px 20px 0 0;
-        max-width: 100%;
-        max-height: 90dvh;
-        padding: 16px 14px calc(16px + var(--safe-b));
-      }
-      .modal-actions .icon-btn { height: 42px; padding: 0 14px; font-size: 0.8rem; }
+    body.is-portrait-ui .studio {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - var(--topbar-h));
     }
 
-    @media (orientation: portrait) and (max-width: 380px) {
-      .seg-btn { padding: 5px 6px; font-size: 0.66rem; }
-      .layout-grid { grid-template-columns: repeat(2, 1fr); }
-      .photo-source-grid { grid-template-columns: 1fr 1fr; }
-      .ins-grid { grid-template-columns: repeat(2, 1fr); }
+    body.is-portrait-ui .stage-panel {
+      order: 1;
+      flex: 1 1 auto;
+      min-height: 130px;
+      padding: 8px 8px 6px;
+      gap: 6px;
     }
 
-    @media (orientation: portrait) and (min-width: 600px) and (max-width: 1023px) {
-      .layout-grid { grid-template-columns: repeat(4, 1fr); }
-      .saved-grid { grid-template-columns: repeat(3, 1fr); }
-      :root { --sheet-h: 36dvh; }
+    body.is-portrait-ui .floating-bar {
+      padding: 5px 8px;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.08);
+    }
+    body.is-portrait-ui .floating-bar .icon-btn.round { width: 34px; height: 34px; }
+    body.is-portrait-ui .bar-sep { display: none; }
+    body.is-portrait-ui .zoom-ctrl input[type="range"],
+    body.is-portrait-ui .zoom-ctrl #preview-zoom-lbl { display: none; }
+    body.is-portrait-ui .zoom-ctrl .mini-pill { min-height: 32px; padding: 0 10px; font-size: 0.78rem; }
+
+    body.is-portrait-ui .inspector {
+      order: 2;
+      flex: 0 0 auto;
+      width: 100%;
+      height: auto;
+      border-right: none;
+      border-top: 1px solid #cbd5e1;
+      border-radius: 18px 18px 0 0;
+      background: #f8fafc;
+      box-shadow: 0 -8px 28px rgba(15,23,42,0.12);
+      z-index: 35;
+    }
+
+    body.is-portrait-ui .sheet-bar {
+      order: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px 6px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+      border-radius: 18px 18px 0 0;
+      cursor: pointer;
+      touch-action: none;
+      flex-shrink: 0;
+      position: relative;
+    }
+    body.is-portrait-ui .sheet-grip {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      top: 6px; width: 38px; height: 4px; border-radius: 99px; background: #cbd5e1;
+    }
+    body.is-portrait-ui .sheet-title {
+      font-size: 0.78rem; font-weight: 800; color: var(--accent);
+      display: flex; align-items: center; gap: 6px;
+    }
+    body.is-portrait-ui .sheet-controls { display: flex; align-items: center; gap: 6px; }
+    body.is-portrait-ui .sheet-ctrl-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: #334155;
+      height: 28px; padding: 0 10px; border-radius: 999px;
+      font-family: inherit; font-size: 0.69rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    body.is-portrait-ui .sheet-ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    body.is-portrait-ui .insp-body {
+      order: 2;
+      flex: 0 0 auto;
+      height: var(--sheet-h);
+      padding: 10px 12px 22px;
+      gap: 10px;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s ease;
+    }
+
+    body.is-portrait-ui .inspector.sheet-collapsed .insp-body {
+      height: 0 !important;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+    body.is-portrait-ui .inspector.sheet-expanded .insp-body {
+      height: 64dvh;
+    }
+
+    body.is-portrait-ui .insp-tabs {
+      order: 3;
+      border-bottom: none;
+      border-top: 1px solid var(--border);
+      padding: 4px 6px calc(4px + var(--safe-b));
+      background: #ffffff;
+      box-shadow: 0 -2px 10px rgba(15,23,42,0.04);
+    }
+    body.is-portrait-ui .insp-tab {
+      border-bottom: none;
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 0.69rem;
+      gap: 3px;
+    }
+    body.is-portrait-ui .insp-tab svg { width: 19px; height: 19px; }
+    body.is-portrait-ui .insp-tab.active { background: var(--accent-soft); color: var(--accent); border-bottom: none; }
+
+    body.is-portrait-ui .field input[type="text"],
+    body.is-portrait-ui .field input[type="url"],
+    body.is-portrait-ui .field textarea,
+    body.is-portrait-ui .field select {
+      font-size: 16px;
+      padding: 9px 11px;
+      min-height: 42px;
+      border-radius: 10px;
+    }
+    body.is-portrait-ui .field input[type="color"] { height: 40px; }
+    body.is-portrait-ui .field input[type="range"] { height: 28px; }
+    body.is-portrait-ui .mini-pill { min-height: 38px; padding: 7px 11px; font-size: 0.74rem; border-radius: 9px; }
+    body.is-portrait-ui .mini-pill.icon-only { width: 38px; min-width: 38px; }
+    body.is-portrait-ui .drop-zone { padding: 14px 10px; font-size: 0.78rem; }
+    body.is-portrait-ui .thumb-item { width: 62px; height: 62px; }
+    body.is-portrait-ui .thumb-del { width: 22px; height: 22px; font-size: 12px; }
+    body.is-portrait-ui .pal-dot { width: 28px; height: 28px; }
+
+    body.is-portrait-ui .saved-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    body.is-portrait-ui .modal-backdrop { padding: 0; align-items: flex-end; }
+    body.is-portrait-ui .modal-card {
+      border-radius: 20px 20px 0 0;
+      max-width: 100%;
+      max-height: 90dvh;
+      padding: 16px 14px calc(16px + var(--safe-b));
+    }
+    body.is-portrait-ui .modal-actions .icon-btn { height: 42px; padding: 0 14px; font-size: 0.8rem; }
+
+    @media (max-width: 380px) {
+      body.is-portrait-ui .seg-btn { padding: 5px 6px; font-size: 0.66rem; }
+      body.is-portrait-ui .layout-grid { grid-template-columns: repeat(2, 1fr); }
+      body.is-portrait-ui .photo-source-grid { grid-template-columns: 1fr 1fr; }
+      body.is-portrait-ui .ins-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 600px) and (max-width: 1023px) {
+      body.is-portrait-ui { --sheet-h: 36dvh; }
+      body.is-portrait-ui .layout-grid { grid-template-columns: repeat(4, 1fr); }
+      body.is-portrait-ui .saved-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
     @media print {
@@ -1093,6 +1041,13 @@
   </style>
 </head>
 <body class="notranslate" translate="no">
+  <script>
+    if (window.innerWidth < 1024 && window.innerHeight > window.innerWidth) {
+      document.body.classList.add('is-portrait-ui');
+    } else if (window.innerWidth < 1024) {
+      document.body.classList.add('is-landscape-compact');
+    }
+  </script>
 
   <!-- TOP BAR -->
   <header class="topbar">
@@ -1108,8 +1063,12 @@
     </div>
 
     <div class="top-actions">
+      <!-- INSERT NEW MODULE & CHANGE ORIENTATION (MOBILE & TABLET) -->
       <button id="btn-add-module" class="icon-btn sq accent-soft" onclick="openInsertModuleModal()" title="Insert New Module / Section (Image, Text, Sticker, Design)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </button>
+      <button id="btn-toggle-orientation" class="icon-btn sq" onclick="toggleOrientationMode()" title="Change Orientation (Portrait / Landscape)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="9" height="15" rx="2"/><path d="M14 9h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4"/><path d="M17 3l2.5 2.5L17 8"/><path d="M19.5 5.5H16"/></svg>
       </button>
       <button id="btn-undo" class="icon-btn sq" onclick="undoAction()" title="Undo" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
@@ -1296,7 +1255,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
 
         <!-- TAB 3: LOGO & HEAD (SEPARATE FOR CONGRATS AND EVENT) -->
         <div id="tab-logo" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-          <!-- CONGRATS LOGO & HEAD SETTINGS -->
           <div id="logo-congrats" style="display:flex;flex-direction:column;gap:10px;">
             <div class="ui-card">
               <div class="ui-card-head"><span class="ui-card-title">🏆 Congrats Logo Section</span></div>
@@ -1317,7 +1275,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
             </div>
           </div>
 
-          <!-- EVENT LOGO & HEAD SETTINGS -->
           <div id="logo-event" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
             <div class="ui-card">
               <div class="ui-card-head"><span class="ui-card-title">🎉 Event Logo Section</span></div>
@@ -1338,7 +1295,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
             </div>
           </div>
 
-          <!-- EVENT LOGO MAKER (MODE-SPECIFIC UPLOAD & EDIT) -->
+          <!-- EVENT LOGO MAKER -->
           <div class="ui-card">
             <div class="ui-card-head"><span class="ui-card-title">✨ Event Logo Maker</span><div style="display:flex;gap:5px;"><button type="button" class="mini-pill" onclick="copyGeneratedLogoPNG()" title="Copy Logo PNG">📋</button><button type="button" class="mini-pill" onclick="downloadGeneratedLogoPNG()" title="Download Logo PNG">⬇</button></div></div>
             <div class="logo-maker-top"><div class="logo-studio-preview" id="logo-gen-preview"></div><div style="display:flex;flex-direction:column;gap:7px;"><div class="field"><label>Title</label><input type="text" id="lg-title" value="കലോത്സവം" /></div><div class="field"><label>Year / Sub</label><input type="text" id="lg-sub" value="TDTTI • 2026" /></div></div></div>
@@ -1350,7 +1307,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
               <button type="button" class="mini-pill" onclick="applyGeneratedLogo('both')">➜ Both</button>
             </div>
 
-            <!-- CONGRATS LOGO UPLOAD (ICONS ONLY) + REMOVE BG + EDIT PHOTO FULL -->
             <div id="logo-src-cg" class="logo-src-box">
               <div class="logo-src-top">
                 <span class="logo-src-title">🏆 Congrats Logo (P1)</span>
@@ -1379,7 +1335,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
               </div>
             </div>
 
-            <!-- EVENT LOGO UPLOAD (ICONS ONLY) + REMOVE BG + EDIT PHOTO FULL -->
             <div id="logo-src-ev" class="logo-src-box hidden">
               <div class="logo-src-top">
                 <span class="logo-src-title">🎉 Event Logo (P2)</span>
@@ -1412,7 +1367,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
 
         <!-- TAB 4: SCHOOL (SEPARATE FOR CONGRATS AND EVENT; DEFAULTS: FILL POSTER + 100% BG VISIBILITY) -->
         <div id="tab-school" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-          <!-- CONGRATS SCHOOL SETTINGS -->
           <div id="school-congrats" style="display:flex;flex-direction:column;gap:10px;">
             <div class="ui-card">
               <div class="ui-card-head"><span class="ui-card-title">🏆 Congrats — Institution Details</span></div>
@@ -1445,7 +1399,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
             </div>
           </div>
 
-          <!-- EVENT SCHOOL SETTINGS -->
           <div id="school-event" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
             <div class="ui-card">
               <div class="ui-card-head"><span class="ui-card-title">🎉 Event — Institution Details</span></div>
@@ -1782,7 +1735,8 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       medal:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awMed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><polygon points="34,10 54,10 64,52 44,52" fill="#dc2626"/><polygon points="86,10 66,10 56,52 76,52" fill="#1d4ed8"/><circle cx="60" cy="78" r="36" fill="url(#awMed)" stroke="#fef08a" stroke-width="3"/><circle cx="60" cy="78" r="28" fill="none" stroke="#92400e" stroke-width="2" stroke-dasharray="4 3"/><polygon points="60,55 66,70 82,71 70,81 74,97 60,88 46,97 50,81 38,71 54,70" fill="#fef08a"/></svg>`,
       ribbon:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awRib" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><polygon points="36,72 24,122 44,112 56,124 58,72" fill="#b91c1c"/><polygon points="84,72 96,122 76,112 64,124 62,72" fill="#dc2626"/><circle cx="60" cy="52" r="36" fill="url(#awRib)" stroke="#fef08a" stroke-width="4" stroke-dasharray="9 4"/><circle cx="60" cy="52" r="27" fill="#7c2d12" stroke="#fde047" stroke-width="2.5"/><polygon points="60,33 65,45 78,46 68,54 71,67 60,60 49,67 52,54 42,46 55,45" fill="#fde047"/></svg>`,
       star:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><polygon points="60,12 73,42 106,44 80,66 89,98 60,80 31,98 40,66 14,44 47,42" fill="url(#awStar)" stroke="#fef08a" stroke-width="2"/><path d="M36,102 L84,102 L92,118 L28,118 Z" fill="url(#awStar)"/><rect x="24" y="116" width="72" height="8" rx="3" fill="#451a03"/></svg>`,
-      laurel:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awLau" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M52,108 C24,94 18,54 44,24" fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><path d="M68,108 C96,94 102,54 76,24" fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="64" r="7" fill="#fde047"/><circle cx="34" cy="44" r="6" fill="#fde047"/><circle cx="36" cy="84" r="7" fill="#fde047"/><circle cx="90" cy="64" r="7" fill="#fde047"/><circle cx="86" cy="44" r="6" fill="#fde047"/><circle cx="84" cy="84" r="7" fill="#fde047"/><polygon points="60,36 66,52 83,53 70,63 74,79 60,70 46,79 50,63 37,53 54,52" fill="url(#awLau)"/></svg>`,
+      laurel:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awLau" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M52,108 C24,94 18,54 44,24" 
+fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><path d="M68,108 C96,94 102,54 76,24" fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="64" r="7" fill="#fde047"/><circle cx="34" cy="44" r="6" fill="#fde047"/><circle cx="36" cy="84" r="7" fill="#fde047"/><circle cx="90" cy="64" r="7" fill="#fde047"/><circle cx="86" cy="44" r="6" fill="#fde047"/><circle cx="84" cy="84" r="7" fill="#fde047"/><polygon points="60,36 66,52 83,53 70,63 74,79 60,70 46,79 50,63 37,53 54,52" fill="url(#awLau)"/></svg>`,
       crown:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awCrn" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><path d="M18,92 L12,40 L42,64 L60,26 L78,64 L108,40 L102,92 Z" fill="url(#awCrn)" stroke="#fef08a" stroke-width="2"/><rect x="16" y="96" width="88" height="14" rx="4" fill="url(#awCrn)"/><circle cx="12" cy="36" r="6" fill="#fde047"/><circle cx="60" cy="22" r="7" fill="#ef4444" stroke="#fde047" stroke-width="2"/><circle cx="108" cy="36" r="6" fill="#fde047"/></svg>`,
       shield:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awShd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><path d="M18,20 L102,20 L102,66 C102,98 60,118 60,118 C60,118 18,98 18,66 Z" fill="#0f2c59" stroke="url(#awShd)" stroke-width="6"/><polygon points="60,42 66,57 82,58 70,68 74,83 60,74 46,83 50,68 38,58 54,57" fill="url(#awShd)"/></svg>`,
       cap:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><polygon points="60,28 112,52 60,76 8,52" fill="#1e293b" stroke="url(#awCap)" stroke-width="3"/><path d="M30,64 L30,90 Q60,106 90,90 L90,64" fill="#0f172a" stroke="url(#awCap)" stroke-width="3"/><path d="M98,58 L98,94" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><circle cx="98" cy="98" r="6" fill="#fde047"/></svg>`
@@ -1802,6 +1756,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
 
     const state = {
       mode:'congrats', lastPosterMode:'congrats', activeTab:'layouts', sheetState:'half',
+      orientationOverride:null,
       cgLayout:'cg-1', evLayout:'ev-1',
       cgBg:defaultBgObj(), evBg:defaultBgObj(), featherDepth:55,
       lgPalette:'gold', previewScale:0.68, selectedBox:null,
@@ -1827,6 +1782,75 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       logo: '⭐ Logos & Headings',
       school: '🏫 School & Blend'
     };
+
+    /* ============================================================
+       ORIENTATION CONTROL FOR MOBILE & TABLET
+       ============================================================ */
+    function isEffectiveLandscape() {
+      if (state.orientationOverride === 'landscape') return true;
+      if (state.orientationOverride === 'portrait') return false;
+      return window.innerWidth >= 1024 || window.innerWidth > window.innerHeight;
+    }
+
+    function applyOrientationClasses() {
+      const effLand = isEffectiveLandscape();
+      const usePortraitUI = !effLand && (state.orientationOverride === 'portrait' || window.innerWidth < 1024);
+      const useCompactLand = effLand && (window.innerWidth < 1024 || state.orientationOverride === 'landscape');
+      const useNarrowForcedLand = effLand && window.innerWidth < 600;
+
+      document.body.classList.toggle('is-portrait-ui', usePortraitUI);
+      document.body.classList.toggle('is-landscape-compact', useCompactLand);
+      document.body.classList.toggle('is-forced-narrow-land', useNarrowForcedLand);
+
+      const btn = document.getElementById('btn-toggle-orientation');
+      if (btn) {
+        btn.title = effLand ? 'Switch to Portrait Mobile View' : 'Switch to Landscape / Desktop View';
+        btn.classList.toggle('active-orient', Boolean(state.orientationOverride));
+      }
+    }
+
+    async function toggleOrientationMode() {
+      const currentlyLandscape = isEffectiveLandscape();
+      const target = currentlyLandscape ? 'portrait' : 'landscape';
+
+      let nativeLocked = false;
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        try {
+          if (target === 'landscape') {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            }
+            await screen.orientation.lock('landscape');
+            nativeLocked = true;
+            state.orientationOverride = null;
+          } else {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            }
+            if (typeof screen.orientation.unlock === 'function') {
+              screen.orientation.unlock();
+            }
+            state.orientationOverride = window.innerWidth > window.innerHeight ? 'portrait' : null;
+          }
+        } catch (err) {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            try { await document.exitFullscreen(); } catch (e) {}
+          }
+          nativeLocked = false;
+        }
+      }
+
+      if (!nativeLocked) {
+        if (target === 'landscape') {
+          state.orientationOverride = window.innerWidth > window.innerHeight ? null : 'landscape';
+        } else {
+          state.orientationOverride = window.innerWidth > window.innerHeight ? 'portrait' : null;
+        }
+      }
+
+      applyOrientationClasses();
+      setTimeout(fitPreview, 100);
+    }
 
     function loadSavedPostersFromStorage() {
       try {
@@ -2043,6 +2067,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('topbar-logo').innerHTML = DEFAULT_SCHOOL_LOGO_SVG;
+      applyOrientationClasses();
       buildLayoutCards(); buildLogoPalettes(); initDragAndResize(); initDropZones(); initBgrListeners(); initMobileSheetGestures();
       updateSavedBadge();
 
@@ -2072,7 +2097,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
         syncVisibility();
       }));
 
-      /* Mode-specific School Background listeners (Congrats & Event independent) */
       document.getElementById('cg-bg-fit').addEventListener('change', e => { pushHistory(); state.cgBg.fit = e.target.value; renderAll(); });
       document.getElementById('cg-bg-opacity').addEventListener('input', e => { state.cgBg.vis = Number(e.target.value); renderAll(); });
       document.getElementById('cg-bg-zoom').addEventListener('input', e => { state.cgBg.zoom = Number(e.target.value); renderAll(); });
@@ -2153,7 +2177,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
 
       document.getElementById('preview-zoom').addEventListener('input', e => setPreviewScale(e.target.value / 100));
 
-      /* Mode-specific School Photo & School Logo uploads */
       bindUpload('file-cg-school-photo', url => { pushHistory(); state.cgSchoolPhoto = url; try { localStorage.setItem('tdtti_cg_school_photo', url); } catch (e) {} renderAll(); });
       bindUpload('file-cg-school-logo', url => { pushHistory(); state.cgSchoolLogo = url; try { localStorage.setItem('tdtti_cg_school_logo', url); } catch (e) {} renderAll(); });
       bindUpload('file-ev-school-photo', url => { pushHistory(); state.evSchoolPhoto = url; try { localStorage.setItem('tdtti_ev_school_photo', url); } catch (e) {} renderAll(); });
@@ -2162,7 +2185,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       bindUpload('file-cg-event-logo', url => { pushHistory(); state.cgEventMedia = url; state.cgEventLogoOrig = url; state.renderCache = {}; renderAll(); });
       bindUpload('file-ev-event-logo', url => { pushHistory(); state.evEventMedia = url; state.evEventLogoOrig = url; state.renderCache = {}; renderAll(); });
 
-      /* Event Logo Maker icon-only file & camera inputs for both Congrats & Event */
       bindUpload('file-lg-cg-files', url => { pushHistory(); document.getElementById('cg-tog-event-logo').checked = true; state.cgEventMedia = url; state.cgEventLogoOrig = url; state.renderCache = {}; renderAll(); });
       bindUpload('file-lg-cg-cam', url => { pushHistory(); document.getElementById('cg-tog-event-logo').checked = true; state.cgEventMedia = url; state.cgEventLogoOrig = url; state.renderCache = {}; renderAll(); });
       bindUpload('file-lg-ev-files', url => { pushHistory(); document.getElementById('ev-tog-event-logo').checked = true; state.evEventMedia = url; state.evEventLogoOrig = url; state.renderCache = {}; renderAll(); });
@@ -2187,8 +2209,12 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
           }
         }).observe(vp);
       }
-      window.addEventListener('resize', fitPreview);
-      window.addEventListener('orientationchange', () => setTimeout(fitPreview, 180));
+
+      window.addEventListener('resize', () => { applyOrientationClasses(); fitPreview(); });
+      window.addEventListener('orientationchange', () => {
+        state.orientationOverride = null;
+        setTimeout(() => { applyOrientationClasses(); fitPreview(); }, 180);
+      });
 
       syncDesignInputsToLayout(); syncVisibility(); fitPreview(); renderLogoGenerator(); renderAll(); updateActionButtons();
     });
@@ -2606,7 +2632,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
     function clearEventPhotos() { pushHistory(); state.evPhotos = []; state.evActiveIdx = 0; state.renderCache = {}; renderThumbs('event'); renderAll(); }
 
     /* ============================================================
-       PHOTO EDITOR (STUDENT, EVENT, CONGRATS LOGO, EVENT LOGO, CUSTOM IMAGE)
+       PHOTO EDITOR
        ============================================================ */
     const fallbackStudentEdit = defaultEditObj();
     function getActivePhotoEditObj(target) {
@@ -3000,16 +3026,13 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       document.getElementById('tab-logo').classList.toggle('hidden', state.activeTab !== 'logo');
       document.getElementById('tab-school').classList.toggle('hidden', state.activeTab !== 'school');
 
-      /* Designs tab mode-specific */
       document.getElementById('layouts-cg-wrap').classList.toggle('hidden', !isCg);
       document.getElementById('layouts-ev-wrap').classList.toggle('hidden', isCg);
       document.getElementById('ds-award-row').classList.toggle('hidden', !isCg);
 
-      /* Content tab mode-specific */
       document.getElementById('content-congrats').classList.toggle('hidden', !isCg);
       document.getElementById('content-event').classList.toggle('hidden', isCg);
 
-      /* Logo tab mode-specific */
       document.getElementById('logo-congrats').classList.toggle('hidden', !isCg);
       document.getElementById('logo-event').classList.toggle('hidden', isCg);
       document.getElementById('logo-src-cg').classList.toggle('hidden', !isCg);
@@ -3017,7 +3040,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       document.getElementById('btn-apply-lg-cg').classList.toggle('hidden', !isCg);
       document.getElementById('btn-apply-lg-ev').classList.toggle('hidden', isCg);
 
-      /* School tab mode-specific */
       document.getElementById('school-congrats').classList.toggle('hidden', !isCg);
       document.getElementById('school-event').classList.toggle('hidden', isCg);
     }
@@ -3038,7 +3060,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       const availW = Math.max(120, rect.width - 12);
       const availH = Math.max(120, rect.height - 8);
       const s = Math.min(availW / 640, availH / 854, 0.92);
-      setPreviewScale(Math.max(0.22, Number(s.toFixed(3))));
+      setPreviewScale(Math.max(0.20, Number(s.toFixed(3))));
     }
 
     function fitImageCover(imgEl, src, boxW, boxH, zoom = 1, offsetY = 0, offsetX = 0, fitMode = 'cover') {
@@ -3311,7 +3333,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
     function renderAll() {
       updatePhotoEditorLabels();
 
-      /* Status labels for Congrats & Event School/Logo tabs */
       document.getElementById('cg-photo-status').textContent = state.cgSchoolPhoto ? 'Custom Saved' : 'Default Campus View';
       document.getElementById('cg-logo-status').textContent = state.cgSchoolLogo ? 'Custom Saved' : 'Built-in SVG';
       document.getElementById('cg-ev-logo-status').textContent = state.cgEventMedia ? 'Custom / Generated' : 'Default Emblem';
@@ -3507,7 +3528,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
     async function downloadGeneratedLogoPNG() { const a = document.createElement('a'); a.download = 'TDTTI_Event_Logo.png'; a.href = await logoSvgToPngDataUrl(); a.click(); }
 
     /* ============================================================
-       SAVED POSTERS SYSTEM (CREATED, COMPLETED & SAVED WITH DATE)
+       SAVED POSTERS SYSTEM
        ============================================================ */
     const TEXT_FIELD_IDS = [
       'cg-headline','cg-category','cg-rank-num','cg-rank-suffix','cg-grade','cg-with','cg-wish','cg-student-name',
