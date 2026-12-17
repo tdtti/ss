@@ -119,18 +119,18 @@
       #btn-toggle-orientation { display: none; }
     }
 
-    /* DESKTOP & LANDSCAPE STUDIO SHELL (DEFAULT) */
+    /* DESKTOP & LANDSCAPE STUDIO SHELL (LEFT PREVIEW 30% : RIGHT INSPECTOR 70%) */
     .studio {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 392px 1fr;
+      grid-template-columns: minmax(0, 30%) minmax(0, 70%);
       overflow: hidden;
     }
 
     .inspector {
       background: #f8fafc;
-      border-right: 1px solid var(--border);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -328,7 +328,7 @@
     }
     .logo-studio-preview svg { width: 100%; height: 100%; }
 
-    .layout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .layout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; }
     .layout-card {
       border: 1.5px solid var(--border); border-radius: 10px; padding: 6px;
       background: #fff; cursor: pointer; display: flex; flex-direction: column;
@@ -343,7 +343,7 @@
     .layout-name { font-size: 0.64rem; font-weight: 700; color: #1e293b; line-height: 1.15; }
     .layout-sub { font-size: 0.56rem; color: #64748b; line-height: 1.1; }
 
-    /* PINNED CANVAS STAGE */
+    /* PINNED LEFT CANVAS STAGE (30%) */
     .stage-panel {
       height: 100%;
       min-height: 0;
@@ -351,7 +351,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 14px;
+      padding: 10px 10px;
       gap: 8px;
       background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #e2e8f0 100%);
       overflow: hidden;
@@ -390,12 +390,12 @@
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      justify-content: flex-start;
+      gap: 5px;
       background: rgba(255,255,255,0.96);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       box-shadow: 0 4px 16px rgba(15,23,42,0.08);
       max-width: 100%;
@@ -403,9 +403,10 @@
       scrollbar-width: none;
     }
     .floating-bar::-webkit-scrollbar { display: none; }
+    .floating-bar .icon-btn.round { flex-shrink: 0; }
     .bar-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
     .zoom-ctrl {
-      display: flex; align-items: center; gap: 5px;
+      display: flex; align-items: center; gap: 4px;
       font-size: 0.72rem; font-weight: 700; color: var(--text-muted); flex-shrink: 0;
     }
     .hidden { display: none !important; }
@@ -825,28 +826,29 @@
     .pe-preview-box img { width: 100%; height: 100%; display: block; image-rendering: high-quality; }
 
     /* ============================================================
-       COMPACT LANDSCAPE / FORCED DESKTOP-LIKE MODE ON MOBILE & TABLET
+       COMPACT LANDSCAPE / FORCED DESKTOP-LIKE MODE ON MOBILE & TABLET (30:70)
        ============================================================ */
     body.is-landscape-compact { --topbar-h: 44px; }
     body.is-landscape-compact .studio {
       display: grid;
-      grid-template-columns: clamp(270px, 41vw, 392px) 1fr;
+      grid-template-columns: minmax(0, 30%) minmax(0, 70%);
     }
     body.is-landscape-compact .brand-title { display: none; }
     body.is-landscape-compact .seg-btn { padding: 5px 8px; font-size: 0.7rem; }
     body.is-landscape-compact .icon-btn { height: 31px; padding: 0 7px; font-size: 0.69rem; }
     body.is-landscape-compact .icon-btn.round,
     body.is-landscape-compact .icon-btn.sq { width: 31px; height: 31px; }
-    body.is-landscape-compact .stage-panel { padding: 6px 10px; gap: 5px; }
-    body.is-landscape-compact .floating-bar { padding: 4px 8px; gap: 5px; }
+    body.is-landscape-compact .stage-panel { padding: 6px 8px; gap: 5px; }
+    body.is-landscape-compact .floating-bar { padding: 4px 6px; gap: 4px; }
+    body.is-landscape-compact .floating-bar .icon-btn.round { width: 28px; height: 28px; }
     body.is-landscape-compact .insp-tab { padding: 7px 3px; font-size: 0.68rem; }
     body.is-landscape-compact .insp-tab svg { width: 15px; height: 15px; }
     body.is-landscape-compact .insp-body { padding: 9px 10px 20px; gap: 8px; }
-    body.is-landscape-compact .layout-grid { grid-template-columns: repeat(3, 1fr); }
+    body.is-landscape-compact .layout-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
 
     /* When user forces Desktop/Landscape UI while holding a narrow portrait phone */
     body.is-forced-narrow-land .studio {
-      grid-template-columns: clamp(190px, 49vw, 340px) 1fr;
+      grid-template-columns: minmax(0, 30%) minmax(0, 70%);
     }
     body.is-forced-narrow-land .layout-grid { grid-template-columns: repeat(2, 1fr); }
     body.is-forced-narrow-land .row-3 { grid-template-columns: 1fr 1fr; }
@@ -895,6 +897,7 @@
     }
 
     body.is-portrait-ui .floating-bar {
+      justify-content: center;
       padding: 5px 8px;
       gap: 6px;
       box-shadow: 0 2px 10px rgba(15,23,42,0.08);
@@ -910,7 +913,7 @@
       flex: 0 0 auto;
       width: 100%;
       height: auto;
-      border-right: none;
+      border-left: none;
       border-top: 1px solid #cbd5e1;
       border-radius: 18px 18px 0 0;
       background: #f8fafc;
@@ -986,6 +989,8 @@
     body.is-portrait-ui .insp-tab svg { width: 19px; height: 19px; }
     body.is-portrait-ui .insp-tab.active { background: var(--accent-soft); color: var(--accent); border-bottom: none; }
 
+    body.is-portrait-ui .layout-grid { grid-template-columns: repeat(3, 1fr); }
+
     body.is-portrait-ui .field input[type="text"],
     body.is-portrait-ui .field input[type="url"],
     body.is-portrait-ui .field textarea,
@@ -1057,9 +1062,9 @@
     </div>
 
     <div class="segmented">
-      <button class="seg-btn active" data-mode="congrats">🏆 <span>Congrats</span></button>
-      <button class="seg-btn" data-mode="event">🎉 <span>Event</span></button>
-      <button class="seg-btn" data-mode="saved">🗂 <span>Saved</span> <span class="saved-badge" id="saved-count-badge">0</span></button>
+      <button class="seg-btn active" data-mode="congrats">🏆 <span>CON</span></button>
+      <button class="seg-btn" data-mode="event">🎉 <span>EVE</span></button>
+      <button class="seg-btn" data-mode="saved">🗂 <span>SVD</span> <span class="saved-badge" id="saved-count-badge">0</span></button>
     </div>
 
     <div class="top-actions">
@@ -1081,11 +1086,11 @@
       </button>
       <button id="btn-save-poster" class="icon-btn save-btn" onclick="saveCurrentPoster('Saved')" title="Save Poster to Saved Posters">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span class="btn-lbl">Save</span>
+        <span class="btn-lbl"></span>
       </button>
       <button class="icon-btn primary" onclick="exportPoster('png')" title="Download PNG">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span class="btn-lbl">PNG</span>
+        <span class="btn-lbl"></span>
       </button>
       <button class="icon-btn sq hide-mob-top" onclick="exportPoster('jpeg')" title="JPG">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -1096,9 +1101,83 @@
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
+  <!-- MAIN WORKSPACE (LEFT 30% PREVIEW : RIGHT 70% INSPECTOR) -->
   <main class="studio">
-    <!-- INSPECTOR -->
+    <!-- PINNED LEFT LIVE PREVIEW STAGE (30%) -->
+    <section class="stage-panel" id="stage-panel">
+      <div class="stage-viewport" id="stage-viewport">
+        <div class="poster-frame-outer">
+          <div id="poster-canvas" class="drag-enabled">
+            <div id="poster-outer-border" class="poster-outer-border"></div>
+
+            <!-- POSTER 1: CONGRATULATION -->
+            <div id="tpl-congrats" class="poster-congrats" data-layout="cg-1">
+              <div class="bg-layer"><img id="cg-bg-img" alt="School Background" /></div>
+              <div class="bg-overlay" id="cg-bg-overlay"></div>
+              <div class="cg-grid">
+                <div class="cg-area-school" data-drag="cg-school" id="cg-school-slot"></div>
+                <div class="cg-area-event" data-drag="cg-event" id="cg-top-event">
+                  <div class="cg-ev-logo" id="cg-ev-logo-box"></div>
+                  <div class="cg-ev-text" id="cg-ev-head-text"><div class="cg-ev-super" id="out-cg-event-super"></div><div class="cg-ev-title" id="out-cg-event-title"></div><div class="cg-ev-meta" id="out-cg-event-meta"></div></div>
+                </div>
+                <div class="cg-area-head" data-drag="cg-head" id="cg-head-box"><div class="cg-headline" id="out-cg-headline"></div></div>
+                <div class="cg-area-details" data-drag="cg-details" id="cg-details-card">
+                  <div class="cg-cat-pill" id="out-cg-category"></div>
+                  <div class="cg-rank-row"><div><span class="cg-rank-num" id="out-cg-rank-num">1</span><span class="cg-rank-suf" id="out-cg-rank-suffix">st</span></div><div class="cg-grade-col"><span class="cg-with" id="out-cg-with">with</span><span class="cg-grade" id="out-cg-grade">A grade</span></div></div>
+                  <div class="cg-student-name" id="out-cg-student-name"></div>
+                  <div class="cg-wish" id="out-cg-wish"></div>
+                </div>
+                <div class="cg-area-portrait">
+                  <div class="cg-portrait-box" data-drag="cg-portrait" id="cg-portrait-box"></div>
+                  <div id="cg-trophy-svg" data-drag="cg-trophy" class="cg-trophy-right"></div>
+                </div>
+              </div>
+              <div class="custom-mod-layer" id="cg-custom-mods"></div>
+            </div>
+
+            <!-- POSTER 2: EVENT ANNOUNCING -->
+            <div id="tpl-event" class="poster-event hidden" data-layout="ev-1">
+              <div class="bg-layer"><img id="ev-bg-img" alt="School Background" /></div>
+              <div class="bg-overlay" id="ev-bg-overlay"></div>
+              <div class="ev-grid">
+                <div class="ev-area-school" data-drag="ev-school" id="ev-school-slot"></div>
+                <div class="ev-area-hero" data-drag="ev-hero" id="ev-hero-card">
+                  <div class="ev-logo-slot" id="ev-logo-box"></div>
+                  <div class="ev-hero-head-block" id="ev-hero-head-block"><div class="ev-pill" id="out-ev-tagline"></div><div class="ev-title" id="out-ev-main-title"></div><div class="ev-sub" id="out-ev-sub-title"></div></div>
+                  <div class="ev-desc" id="out-ev-desc"></div>
+                </div>
+                <div class="ev-area-campus" data-drag="ev-campus" id="ev-campus-box"></div>
+                <div class="ev-area-details" data-drag="ev-details" id="ev-details-card">
+                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-date-label"></div><div class="ev-cell-val" id="out-ev-date-val"></div></div>
+                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-loc-label"></div><div class="ev-cell-val" id="out-ev-loc-val"></div></div>
+                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-rsvp-label"></div><div class="ev-cell-val" id="out-ev-rsvp-val"></div></div>
+                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-high-label"></div><div class="ev-cell-val" id="out-ev-high-val"></div></div>
+                </div>
+              </div>
+              <div class="custom-mod-layer" id="ev-custom-mods"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING QUICK SHARE & ZOOM BAR -->
+      <div class="floating-bar">
+        <button class="icon-btn wa round" onclick="sharePosterDirect('whatsapp')" title="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.01c-.25.7-1.44 1.34-1.99 1.42-.51.07-1.16.1-1.87-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.48.12.66-.07.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.12.08.7-.17 1.4z"/></svg></button>
+        <button class="icon-btn fb round" onclick="sharePosterDirect('facebook')" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></button>
+        <button class="icon-btn ig round" onclick="sharePosterDirect('instagram')" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></button>
+        <button class="icon-btn round" onclick="copyPosterImage()" title="Copy Image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button class="icon-btn round" onclick="exportPoster('jpeg')" title="JPG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+        <button class="icon-btn round" onclick="printPosterWithSave()" title="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+        <span class="bar-sep"></span>
+        <div class="zoom-ctrl">
+          <input type="range" id="preview-zoom" min="15" max="100" value="68" style="width:54px;" />
+          <span id="preview-zoom-lbl" class="zoom-lbl-hide">68%</span>
+          <button class="mini-pill" onclick="fitPreview()" title="Fit to Screen">⊡</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT INSPECTOR (70%) -->
     <aside class="inspector" id="inspector-panel">
       <div class="sheet-bar" id="mobile-sheet-bar">
         <span class="sheet-grip"></span>
@@ -1111,7 +1190,7 @@
       </div>
 
       <nav class="insp-tabs">
-        <button class="insp-tab active" data-tab="layouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>24 Designs</span></button>
+        <button class="insp-tab active" data-tab="layouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Designs</span></button>
         <button class="insp-tab" data-tab="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Content</span></button>
         <button class="insp-tab" data-tab="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Logo</span></button>
         <button class="insp-tab" data-tab="school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><span>School</span></button>
@@ -1428,80 +1507,6 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       </div>
     </aside>
 
-    <!-- PINNED LIVE PREVIEW STAGE -->
-    <section class="stage-panel" id="stage-panel">
-      <div class="stage-viewport" id="stage-viewport">
-        <div class="poster-frame-outer">
-          <div id="poster-canvas" class="drag-enabled">
-            <div id="poster-outer-border" class="poster-outer-border"></div>
-
-            <!-- POSTER 1: CONGRATULATION -->
-            <div id="tpl-congrats" class="poster-congrats" data-layout="cg-1">
-              <div class="bg-layer"><img id="cg-bg-img" alt="School Background" /></div>
-              <div class="bg-overlay" id="cg-bg-overlay"></div>
-              <div class="cg-grid">
-                <div class="cg-area-school" data-drag="cg-school" id="cg-school-slot"></div>
-                <div class="cg-area-event" data-drag="cg-event" id="cg-top-event">
-                  <div class="cg-ev-logo" id="cg-ev-logo-box"></div>
-                  <div class="cg-ev-text" id="cg-ev-head-text"><div class="cg-ev-super" id="out-cg-event-super"></div><div class="cg-ev-title" id="out-cg-event-title"></div><div class="cg-ev-meta" id="out-cg-event-meta"></div></div>
-                </div>
-                <div class="cg-area-head" data-drag="cg-head" id="cg-head-box"><div class="cg-headline" id="out-cg-headline"></div></div>
-                <div class="cg-area-details" data-drag="cg-details" id="cg-details-card">
-                  <div class="cg-cat-pill" id="out-cg-category"></div>
-                  <div class="cg-rank-row"><div><span class="cg-rank-num" id="out-cg-rank-num">1</span><span class="cg-rank-suf" id="out-cg-rank-suffix">st</span></div><div class="cg-grade-col"><span class="cg-with" id="out-cg-with">with</span><span class="cg-grade" id="out-cg-grade">A grade</span></div></div>
-                  <div class="cg-student-name" id="out-cg-student-name"></div>
-                  <div class="cg-wish" id="out-cg-wish"></div>
-                </div>
-                <div class="cg-area-portrait">
-                  <div class="cg-portrait-box" data-drag="cg-portrait" id="cg-portrait-box"></div>
-                  <div id="cg-trophy-svg" data-drag="cg-trophy" class="cg-trophy-right"></div>
-                </div>
-              </div>
-              <div class="custom-mod-layer" id="cg-custom-mods"></div>
-            </div>
-
-            <!-- POSTER 2: EVENT ANNOUNCING -->
-            <div id="tpl-event" class="poster-event hidden" data-layout="ev-1">
-              <div class="bg-layer"><img id="ev-bg-img" alt="School Background" /></div>
-              <div class="bg-overlay" id="ev-bg-overlay"></div>
-              <div class="ev-grid">
-                <div class="ev-area-school" data-drag="ev-school" id="ev-school-slot"></div>
-                <div class="ev-area-hero" data-drag="ev-hero" id="ev-hero-card">
-                  <div class="ev-logo-slot" id="ev-logo-box"></div>
-                  <div class="ev-hero-head-block" id="ev-hero-head-block"><div class="ev-pill" id="out-ev-tagline"></div><div class="ev-title" id="out-ev-main-title"></div><div class="ev-sub" id="out-ev-sub-title"></div></div>
-                  <div class="ev-desc" id="out-ev-desc"></div>
-                </div>
-                <div class="ev-area-campus" data-drag="ev-campus" id="ev-campus-box"></div>
-                <div class="ev-area-details" data-drag="ev-details" id="ev-details-card">
-                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-date-label"></div><div class="ev-cell-val" id="out-ev-date-val"></div></div>
-                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-loc-label"></div><div class="ev-cell-val" id="out-ev-loc-val"></div></div>
-                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-rsvp-label"></div><div class="ev-cell-val" id="out-ev-rsvp-val"></div></div>
-                  <div class="ev-cell"><div class="ev-cell-lbl" id="out-ev-high-label"></div><div class="ev-cell-val" id="out-ev-high-val"></div></div>
-                </div>
-              </div>
-              <div class="custom-mod-layer" id="ev-custom-mods"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- FLOATING QUICK SHARE & ZOOM BAR -->
-      <div class="floating-bar">
-        <button class="icon-btn wa round" onclick="sharePosterDirect('whatsapp')" title="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.01c-.25.7-1.44 1.34-1.99 1.42-.51.07-1.16.1-1.87-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.48.12.66-.07.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.12.08.7-.17 1.4z"/></svg></button>
-        <button class="icon-btn fb round" onclick="sharePosterDirect('facebook')" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></button>
-        <button class="icon-btn ig round" onclick="sharePosterDirect('instagram')" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></button>
-        <button class="icon-btn round" onclick="copyPosterImage()" title="Copy Image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-        <button class="icon-btn round" onclick="exportPoster('jpeg')" title="JPG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
-        <button class="icon-btn round" onclick="printPosterWithSave()" title="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
-        <span class="bar-sep"></span>
-        <div class="zoom-ctrl">
-          <input type="range" id="preview-zoom" min="25" max="100" value="68" style="width:60px;" />
-          <span id="preview-zoom-lbl" class="zoom-lbl-hide">68%</span>
-          <button class="mini-pill" onclick="fitPreview()" title="Fit to Screen">⊡</button>
-        </div>
-      </div>
-    </section>
-
     <!-- SAVED POSTERS GALLERY VIEW -->
     <section id="saved-posters-view" class="saved-gallery-view hidden">
       <div class="saved-gal-head">
@@ -1735,8 +1740,7 @@ Ph: 0478 2564479</textarea></div><div class="field"><label>Highlights</label><te
       medal:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awMed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><polygon points="34,10 54,10 64,52 44,52" fill="#dc2626"/><polygon points="86,10 66,10 56,52 76,52" fill="#1d4ed8"/><circle cx="60" cy="78" r="36" fill="url(#awMed)" stroke="#fef08a" stroke-width="3"/><circle cx="60" cy="78" r="28" fill="none" stroke="#92400e" stroke-width="2" stroke-dasharray="4 3"/><polygon points="60,55 66,70 82,71 70,81 74,97 60,88 46,97 50,81 38,71 54,70" fill="#fef08a"/></svg>`,
       ribbon:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awRib" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><polygon points="36,72 24,122 44,112 56,124 58,72" fill="#b91c1c"/><polygon points="84,72 96,122 76,112 64,124 62,72" fill="#dc2626"/><circle cx="60" cy="52" r="36" fill="url(#awRib)" stroke="#fef08a" stroke-width="4" stroke-dasharray="9 4"/><circle cx="60" cy="52" r="27" fill="#7c2d12" stroke="#fde047" stroke-width="2.5"/><polygon points="60,33 65,45 78,46 68,54 71,67 60,60 49,67 52,54 42,46 55,45" fill="#fde047"/></svg>`,
       star:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><polygon points="60,12 73,42 106,44 80,66 89,98 60,80 31,98 40,66 14,44 47,42" fill="url(#awStar)" stroke="#fef08a" stroke-width="2"/><path d="M36,102 L84,102 L92,118 L28,118 Z" fill="url(#awStar)"/><rect x="24" y="116" width="72" height="8" rx="3" fill="#451a03"/></svg>`,
-      laurel:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awLau" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M52,108 C24,94 18,54 44,24" 
-fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><path d="M68,108 C96,94 102,54 76,24" fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="64" r="7" fill="#fde047"/><circle cx="34" cy="44" r="6" fill="#fde047"/><circle cx="36" cy="84" r="7" fill="#fde047"/><circle cx="90" cy="64" r="7" fill="#fde047"/><circle cx="86" cy="44" r="6" fill="#fde047"/><circle cx="84" cy="84" r="7" fill="#fde047"/><polygon points="60,36 66,52 83,53 70,63 74,79 60,70 46,79 50,63 37,53 54,52" fill="url(#awLau)"/></svg>`,
+      laurel:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awLau" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M52,108 C24,94 18,54 44,24" fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><path d="M68,108 C96,94 102,54 76,24" fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="64" r="7" fill="#fde047"/><circle cx="34" cy="44" r="6" fill="#fde047"/><circle cx="36" cy="84" r="7" fill="#fde047"/><circle cx="90" cy="64" r="7" fill="#fde047"/><circle cx="86" cy="44" r="6" fill="#fde047"/><circle cx="84" cy="84" r="7" fill="#fde047"/><polygon points="60,36 66,52 83,53 70,63 74,79 60,70 46,79 50,63 37,53 54,52" fill="url(#awLau)"/></svg>`,
       crown:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awCrn" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><path d="M18,92 L12,40 L42,64 L60,26 L78,64 L108,40 L102,92 Z" fill="url(#awCrn)" stroke="#fef08a" stroke-width="2"/><rect x="16" y="96" width="88" height="14" rx="4" fill="url(#awCrn)"/><circle cx="12" cy="36" r="6" fill="#fde047"/><circle cx="60" cy="22" r="7" fill="#ef4444" stroke="#fde047" stroke-width="2"/><circle cx="108" cy="36" r="6" fill="#fde047"/></svg>`,
       shield:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awShd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><path d="M18,20 L102,20 L102,66 C102,98 60,118 60,118 C60,118 18,98 18,66 Z" fill="#0f2c59" stroke="url(#awShd)" stroke-width="6"/><polygon points="60,42 66,57 82,58 70,68 74,83 60,74 46,83 50,68 38,58 54,57" fill="url(#awShd)"/></svg>`,
       cap:`<svg viewBox="0 0 120 130" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="awCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><polygon points="60,28 112,52 60,76 8,52" fill="#1e293b" stroke="url(#awCap)" stroke-width="3"/><path d="M30,64 L30,90 Q60,106 90,90 L90,64" fill="#0f172a" stroke="url(#awCap)" stroke-width="3"/><path d="M98,58 L98,94" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><circle cx="98" cy="98" r="6" fill="#fde047"/></svg>`
@@ -3057,10 +3061,10 @@ fill="none" stroke="url(#awLau)" stroke-width="9" stroke-linecap="round"/><path 
       if (!vp || state.mode === 'saved') return;
       const rect = vp.getBoundingClientRect();
       if (rect.width < 40 || rect.height < 40) return;
-      const availW = Math.max(120, rect.width - 12);
-      const availH = Math.max(120, rect.height - 8);
+      const availW = Math.max(80, rect.width - 12);
+      const availH = Math.max(80, rect.height - 8);
       const s = Math.min(availW / 640, availH / 854, 0.92);
-      setPreviewScale(Math.max(0.20, Number(s.toFixed(3))));
+      setPreviewScale(Math.max(0.14, Number(s.toFixed(3))));
     }
 
     function fitImageCover(imgEl, src, boxW, boxH, zoom = 1, offsetY = 0, offsetX = 0, fitMode = 'cover') {
